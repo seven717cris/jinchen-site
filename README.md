@@ -1,11 +1,11 @@
 # JINCHEN website
 
-Static Astro site for JINCHEN (construction steel parts made to drawing, Nanjing), hosted on Cloudflare. Product lines shown are examples until the owner decides.
+Static Astro site for JINCHEN (welded steel structures made to the buyer's drawing, Nanjing), hosted on Cloudflare. Not online yet.
 
-Start with [AGENTS.md](AGENTS.md): it has the red lines, the architecture and who does what.
+Start with [AGENTS.md](AGENTS.md) (rules) and [docs/handoff.md](docs/handoff.md) (where work stands). Both apply to people and to every AI tool.
 
 ```
-npm install
+npm ci
 npm run dev
 ```
 
@@ -14,3 +14,7 @@ Preview build (banner and photo notes on; inquiries off; noindex):
 ```
 PUBLIC_PREVIEW=true npm run build
 ```
+
+- Common tasks: [docs/tasks/](docs/tasks/)
+- Inquiry API and deployment: [docs/api-inquiry.md](docs/api-inquiry.md)
+- Keys and accounts (names only): [docs/secrets-checklist.md](docs/secrets-checklist.md)
