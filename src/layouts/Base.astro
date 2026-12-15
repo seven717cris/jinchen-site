@@ -21,6 +21,7 @@ const organization = {
   '@type': 'Organization',
   name: site.legalName,
   alternateName: site.brand,
+  brand: { '@type': 'Brand', name: site.brand },
   description: site.about,
   url: new URL('/', Astro.site).href,
   ...(site.email ? { email: site.email } : {}),

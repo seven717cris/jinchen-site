@@ -2,6 +2,8 @@
 title: Formwork tie rod
 category: formwork-accessories
 order: 1
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Threaded steel bar that holds opposite formwork faces together against concrete pressure. Wing nuts and bearing plates on request.
 images:
   - src: /drawings/tie-rod.svg

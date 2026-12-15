@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProductImage from '../components/ProductImage.astro';
+import { partTypes } from '../data/site';
+
+/*
+ * Kinds of parts we make, by process. No sizes, specifications or
+ * certifications on this page: every part is quoted from the buyer's drawing.
+ */
+const origin = Astro.site!;
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', origin).href },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'What we make',
+      item: new URL('/what-we-make/', origin).href,
+    },
+  ],
+};
+---
+
+<Base
+  title="What we make"
+  description="Steel parts made to your drawing in Nanjing: brackets and angles, clamps and pipe hangers, base plates and embeds, welded frames, threaded rods and tube assemblies."
+  jsonLd={[breadcrumbLd]}
+>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/what-we-make/', label: 'What we make' },
+      ]}
+    />
+    <h1>What we make</h1>
+    <p class="lede">
+      We don't sell from a catalogue. These are the kinds of steel parts our machines make, and
+      every order is made to your drawing. Send your drawing for a quote.
+    </p>
+  </div>
+
+  <section class="types-section" aria-label="Part types">
+    <div class="wrap">
+      <ul class="types">
+        {
+          partTypes.map((t) => (
+            <li class="type" id={t.id}>
+              <ProductImage image={t.drawing} />
+              <h2>{t.name}</h2>
+              <p class="muted">{t.text}</p>
+              <a class="quote-link" href={`/contact/?type=${t.id}`}>
+                Send your drawing for a quote
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta on-deep" aria-labelledby="cta-title">
+    <div class="wrap cta-inner">
+      <h2 id="cta-title" class="cta-title">Something else on your drawing?</h2>
+      <div class="cta-side">
+        <p class="lede">
+          Send it anyway. We tell you before quoting if anything can't be made as drawn.
+        </p>
+        <a class="btn btn-primary" href="/contact/?type=other">Send your drawing for a quote</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .types-section {
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+  .types {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(36px, 4vw, 56px) clamp(20px, 2.4vw, 32px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .type {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 12px;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .type :global(.frame) {
+    margin-bottom: 6px;
+  }
+  .type h2 {
+    font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+    font-stretch: 76%;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .type .muted {
+    max-width: 42ch;
+  }
+  .quote-link {
+    justify-self: start;
+    color: var(--link);
+    font-weight: 600;
+  }
+  .cta {
+    padding-block: clamp(72px, 9vw, 128px);
+  }
+  .cta-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 28px 64px;
+    align-items: end;
+  }
+  .cta-title {
+    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    font-stretch: 72%;
+    font-weight: 720;
+    line-height: 1;
+  }
+  .cta-side {
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+  }
+  @media (max-width: 1000px) {
+    .types {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .types {
+      grid-template-columns: 1fr;
+    }
+    .cta-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,6 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import { site } from '../data/site';
+import { otherPartType, partTypes, site } from '../data/site';
 
 /**
  * Posts to POST /api/inquiry (Worker, see AGENTS.md "Inquiry API").
@@ -8,14 +7,7 @@ import { site } from '../data/site';
  * 303 redirect to /thank-you/). With JavaScript it posts JSON and shows
  * field errors in place.
  */
-const products = (await getCollection('products', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
-const groups = categories.map((c) => ({
-  title: c.data.title,
-  items: products.filter((p) => p.data.category.id === c.id),
-}));
+const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPartType];
 ---
 
 <form
@@ -73,25 +65,14 @@ const groups = categories.map((c) => ({
     <p class="error" id="e-phone" hidden></p>
   </div>
 
-  <fieldset class="field products">
-    <legend>Products you're asking about <span class="opt">optional</span></legend>
-    {
-      groups.map((g) => (
-        <div class="group">
-          <p class="group-title">{g.title}</p>
-          <div class="checks">
-            {g.items.map((p) => (
-              <label class="check">
-                <input type="checkbox" name="products" value={p.id} />
-                <span>{p.data.title}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      ))
-    }
+  <div class="field">
+    <label for="f-products">Type of part <span class="opt">optional</span></label>
+    <select id="f-products" name="products">
+      <option value="">Choose one</option>
+      {choices.map((c) => <option value={c.id}>{c.name}</option>)}
+    </select>
     <p class="error" id="e-products" hidden></p>
-  </fieldset>
+  </div>
 
   <div class="field">
     <label for="f-quantity">Quantity <span class="opt">optional</span></label>
@@ -170,13 +151,11 @@ const groups = categories.map((c) => ({
     const preview = form.dataset.preview === 'true';
     const fallbackEmail = form.dataset.fallbackEmail || '';
 
-    // Pre-tick the product the visitor came from (?product=<id>).
-    const wanted = new URLSearchParams(location.search).getAll('product');
-    for (const id of wanted) {
-      const box = form.querySelector<HTMLInputElement>(
-        `input[name="products"][value="${CSS.escape(id)}"]`,
-      );
-      if (box) box.checked = true;
+    // Pre-select the part type the visitor came from (?type=<id>).
+    const select = form.querySelector<HTMLSelectElement>('select[name="products"]');
+    const wanted = new URLSearchParams(location.search).get('type');
+    if (select && wanted && Array.from(select.options).some((o) => o.value === wanted)) {
+      select.value = wanted;
     }
 
     const showErrors = (errors: FieldErrors) => {
@@ -239,7 +218,7 @@ const groups = categories.map((c) => ({
         company: String(data.get('company') ?? '').trim() || undefined,
         country: String(data.get('country') ?? '').trim() || undefined,
         phone: String(data.get('phone') ?? '').trim() || undefined,
-        products: data.getAll('products').map(String),
+        products: data.getAll('products').map(String).filter(Boolean),
         quantity: String(data.get('quantity') ?? '').trim() || undefined,
         message: String(data.get('message')).trim(),
         consent: true,
@@ -300,8 +279,7 @@ const groups = categories.map((c) => ({
     gap: 6px;
     min-width: 0;
   }
-  label,
-  legend {
+  label {
     font-weight: 600;
     font-stretch: 104%;
   }
@@ -312,6 +290,7 @@ const groups = categories.map((c) => ({
   input[type='text'],
   input[type='email'],
   input[type='tel'],
+  select,
   textarea {
     width: 100%;
     min-height: 48px;
@@ -326,6 +305,7 @@ const groups = categories.map((c) => ({
     resize: vertical;
   }
   input:focus-visible,
+  select:focus-visible,
   textarea:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
@@ -343,26 +323,8 @@ const groups = categories.map((c) => ({
     font-size: 0.92rem;
     font-weight: 550;
   }
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  legend {
-    padding: 0;
-  }
-  .group + .group {
-    margin-top: 14px;
-  }
-  .group-title {
-    margin: 8px 0 6px;
-    color: var(--fg-2);
-    font-size: 0.92rem;
-  }
-  .checks {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 8px;
+  select {
+    max-width: 420px;
   }
   .check {
     display: flex;

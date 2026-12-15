@@ -2,6 +2,8 @@
 title: Ground screw, nut head
 category: ground-screws
 order: 3
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Ground screw with a welded hex nut on top, for bolting brackets, rails or base plates with a threaded rod or bolt.
 images:
   - src: /drawings/ground-screw-nut-head.svg
@@ -45,7 +47,7 @@ applications:
   - Light structures that bolt to a single point
 faqs:
   - q: Will the thread still run freely after galvanizing?
-    a: Threads are cleaned or re-tapped after hot-dip galvanizing so the bolt runs freely. Tell us if you need a specific thread tolerance.
+    a: After hot-dip galvanizing, threads are cleaned or re-tapped.
   - q: Can you weld a different nut or a threaded stud?
     a: Yes. Send the size and we'll draw the head for your approval.
 seoTitle: Nut head ground screw M16 to M24, galvanized

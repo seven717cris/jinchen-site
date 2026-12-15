@@ -1,84 +1,26 @@
 ---
 /**
- * Product lines as a list of large rows. With a mouse, a picture of the
- * line follows the pointer; on touch screens each row shows a thumbnail.
+ * The kinds of parts we make, as a list of large rows. Each row links to its
+ * part type on /what-we-make/, where the illustration and its caption are.
  */
-import { getCollection } from 'astro:content';
-
-const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
-const products = await getCollection('products', ({ data }) => !data.draft);
-const lines = categories.map((c) => ({
-  category: c,
-  count: products.filter((p) => p.data.category.id === c.id).length,
-}));
+import { partTypes } from '../data/site';
 ---
 
-<ul class="lines" data-lines>
+<ul class="lines">
   {
-    lines.map(({ category, count }) => (
+    partTypes.map((t) => (
       <li>
-        <a class="row" href={`/products/${category.id}/`} data-preview={category.data.image.src}>
-          <span class="title">{category.data.title}</span>
-          <span class="meta">
-            {count} {count === 1 ? 'item' : 'items'}
+        <a class="row" href={`/what-we-make/#${t.id}`}>
+          <span class="title">{t.name}</span>
+          <span class="meta" aria-hidden="true">
+            &rarr;
           </span>
-          <span class="summary">{category.data.summary}</span>
-          <img
-            class="thumb"
-            src={category.data.image.src}
-            alt=""
-            width={category.data.image.width}
-            height={category.data.image.height}
-            loading="lazy"
-            decoding="async"
-          />
+          <span class="summary">{t.text}</span>
         </a>
       </li>
     ))
   }
 </ul>
-<div class="float" aria-hidden="true" data-float>
-  <img alt="" />
-</div>
-
-<script>
-  const list = document.querySelector<HTMLElement>('[data-lines]');
-  const float = document.querySelector<HTMLElement>('[data-float]');
-  const img = float?.querySelector('img');
-  if (
-    list &&
-    float &&
-    img &&
-    matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    let x = 0;
-    let y = 0;
-    let cx = 0;
-    let cy = 0;
-    let raf = 0;
-    const loop = () => {
-      cx += (x - cx) * 0.18;
-      cy += (y - cy) * 0.18;
-      float.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.5 ? requestAnimationFrame(loop) : 0;
-    };
-    list.querySelectorAll<HTMLAnchorElement>('[data-preview]').forEach((row) => {
-      row.addEventListener('mouseenter', (e) => {
-        img.src = row.dataset.preview ?? '';
-        x = cx = e.clientX;
-        y = cy = e.clientY;
-        float.classList.add('is-on');
-      });
-      row.addEventListener('mouseleave', () => float.classList.remove('is-on'));
-    });
-    list.addEventListener('mousemove', (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-  }
-</script>
 
 <style>
   .lines {
@@ -116,9 +58,6 @@ const lines = categories.map((c) => ({
     max-width: 60ch;
     color: var(--fg-2);
   }
-  .thumb {
-    display: none;
-  }
   .row:hover {
     padding-left: 14px;
   }
@@ -127,39 +66,7 @@ const lines = categories.map((c) => ({
     text-decoration-thickness: 2px;
     text-underline-offset: 0.12em;
   }
-  .float {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 40;
-    width: 300px;
-    margin: -110px 0 0 28px;
-    background: #fff;
-    border: 1px solid var(--rule);
-    box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.5);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s var(--ease);
-  }
-  .float.is-on {
-    opacity: 1;
-  }
   @media (hover: none), (pointer: coarse) {
-    .row {
-      grid-template-columns: minmax(0, 1fr) 96px;
-    }
-    .thumb {
-      display: block;
-      grid-column: 2;
-      grid-row: 1 / span 3;
-      align-self: center;
-      width: 96px;
-      background: #fff;
-      border: 1px solid var(--rule);
-    }
-    .meta {
-      grid-column: 1;
-    }
     .row:hover {
       padding-left: 0;
     }

@@ -4,8 +4,12 @@ import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 
 export async function getStaticPaths() {
+  // Only categories with at least one published product get a page.
   const categories = await getCollection('categories');
-  return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
+  const products = await getCollection('products', ({ data }) => !data.draft);
+  return categories
+    .filter((category) => products.some((p) => p.data.category.id === category.id))
+    .map((category) => ({ params: { category: category.id }, props: { category } }));
 }
 
 interface Props {
@@ -27,7 +31,7 @@ const breadcrumbLd = {
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', origin).href },
-    { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/products/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'What we make', item: new URL('/what-we-make/', origin).href },
     {
       '@type': 'ListItem',
       position: 3,
@@ -47,7 +51,7 @@ const breadcrumbLd = {
     <Breadcrumbs
       items={[
         { href: '/', label: 'Home' },
-        { href: '/products/', label: 'Products' },
+        { href: '/what-we-make/', label: 'What we make' },
         { href: `/products/${category.id}/`, label: category.data.title },
       ]}
     />

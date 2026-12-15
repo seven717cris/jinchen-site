@@ -9,7 +9,7 @@ Read this file before changing anything in the repository. It is the single sour
 - Company: Nanjing JINCHEN Import & Export Co., Ltd. (brand shown as JINCHEN) is the trading company. Our factory is in the same city, Nanjing. Say it this way on the site; the wording lives in `src/data/site.ts` (`about`).
 - Audience: overseas buyers of construction hardware: distributors, contractors' purchasing teams, solar and fencing installers.
 - Job of the site: show that we can make the product to the buyer's drawing, and turn visits into quote requests.
-- Product lines: **not decided yet.** Formwork accessories and ground screws are example content so the pages can be reviewed. Everything is made to order.
+- Product lines: **not decided yet.** The site shows what we make by part type (/what-we-make/: brackets and angles, clamps and pipe hangers, base plates and embeds, welded frames, threaded rods, tube assemblies), with illustrations and no sizes. The 8 example products (formwork accessories, ground screws) were never made by us and were taken offline on 15 Dec 2026: they stay in `src/content/products/` as `draft: true`, and their old URLs redirect to /what-we-make/. Everything is made to order.
 - Status: v2 preview (redesign with real factory photos, 14 Dec 2026). Contact details, domain and Turnstile keys are not set yet (see section 8). Where work stands: section 11.
 - Background (the friend's site we took structure from, the owner's requirements, candidate product lines, machines): [docs/background.md](docs/background.md).
 
@@ -20,8 +20,8 @@ These come from a signed supply agreement with an existing OEM customer and from
 1. **Never name, show or hint at the existing OEM customer.** No names, logos, photos, renders, drawings, specifications or "we supply an Australian brand" style references. The customer's names are kept out of the repository: the lint reads them from the `COMPLIANCE_PRIVATE_TERMS` secret. Keep this repository private anyway. This rule also covers factory photos and videos: no goods made for that customer may be visible.
 2. **Stay out of the customer's product categories.** No products in these areas: guardrails and edge protection, scaffolding and scaffold parts, ladders, stairs, work platforms, walkways, ramps and bridges for access, temporary fencing, hoarding, crowd control, steel props, gratings. Adding anything close to these needs the owner's written OK first, because the agreement requires one month's notice before marketing similar or competing products.
 3. **Never use the customer's material.** Their drawings, specifications, tooling and fixture designs, and anything developed while making their goods, stay out of this repository and out of product content.
-4. **No claim without evidence.** Certifications, standards compliance, load ratings, coating thickness, stock levels, sales figures, superlatives ("leading", "No.1"), years in business and customer counts are only allowed when `compliance/evidence.json` lists a document we hold. Until then, write what we do ("we can test samples"), not what a test would show.
-5. **Label every image honestly.** Renders are captioned "3D rendering". Drawings are captioned "not to scale". Photos must be of our own products or factory and listed in `compliance/photos.json`. The `ProductImage` and `Photo` components write these captions; don't bypass them.
+4. **No claim without evidence.** Certifications, standards compliance, load ratings, coating thickness, stock levels, sales figures, superlatives ("leading", "No.1"), years in business and customer counts are only allowed when `compliance/evidence.json` lists a document we hold. Until then, write what we do ("we can test samples"), not what a test would show. Sizes, weights and areas with a unit (mm, kg, m² and so on) count as claims too: none may appear on a public page or in JSON-LD unless `compliance/evidence.json` lists that value (`dimensions` in `compliance/rules.json`).
+5. **Label every image honestly.** Renders are captioned "3D rendering". Drawings and illustrations are captioned "Illustration, not to scale". Photos must be of our own products or factory and listed in `compliance/photos.json`. The `ProductImage` and `Photo` components write these captions; don't bypass them.
 6. **Check design patents before copying any other company's product appearance**, in China and in the target markets. Prefer generic, standard shapes and our own design details.
 7. **Photos show our own factory and machines only.** Crop out goods made for other customers (galvanized panels, posts with base plates, barriers, mesh panels, frames), die and fixture shelves (customer tooling belongs to the customer) and people. Crop out or paint out our factory's name (name signs, nameplates, logos), phone numbers, readable screen content, customer labels, shipping marks and customer brands, vehicle plates and container numbers. **Equipment makers' brands, model numbers and trademarks on our machines may stay** (owner's decision, 14 Dec 2026). Strip location data. See section 5c.
 8. **Borrow style, not content.** The site takes its structure from award-winning industrial sites and a friend's site (wenzhouroller.com). Never copy their text, images, code or brand colours (black, red, white).
@@ -32,7 +32,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Security and cache headers: `public/_headers`.
-- Product illustrations: `tools/drawings.py` generates `public/drawings/*.svg` (example products). Factory photos: `tools/photos.py` (section 5c).
+- Illustrations: `tools/drawings.py` generates `public/drawings/types/*.svg` (part types on /what-we-make/). Factory photos: `tools/photos.py` (section 5c).
 
 ## 4. Directory map
 
@@ -43,11 +43,12 @@ src/
   content/products/      one Markdown file per product
   data/site.ts           company facts and in-house processes; null = hidden
   layouts/Base.astro     <head>, SEO, JSON-LD Organization, preview banner
-  components/            Header, Footer, Band (scrolling words), LineList (product lines),
+  components/            Header, Footer, Band (scrolling words), LineList (part types on the home page),
                          ProcessStory, Photo, ProductImage, SizeTable, InquiryForm,
                          ...
-  pages/                 routes; products/[category]/[slug].astro is the product page
-public/                  fonts, drawings, images/factory (photos), favicon, _headers
+  pages/                 routes; what-we-make.astro lists the part types; products/[category]/[slug].astro
+                         is the product page template (no pages while every product is a draft)
+public/                  fonts, drawings/types, images/factory (photos), favicon, _headers, _redirects
 compliance/              rules.json, evidence.json, photos.json
 tools/drawings.py        illustration generator
 tools/photos.py          photo crop and export (config: tools/photos.config.json)
@@ -70,10 +71,16 @@ To add a product: copy an existing file in `src/content/products/`, keep the sam
 
 ## 5a. Changing the product lineup
 
-The framework, inquiry flow and compliance checks don't depend on the products. To change the lineup:
+Rules for real product pages (owner, 15 Dec 2026):
 
-1. Delete or replace the files in `src/content/categories/` and `src/content/products/`. Start new ones from `docs/templates/`.
-2. Put renders or photos in `public/images/products/<product-id>/` (WebP or JPEG, 800 and 1600 px wide). Drawings go in `public/drawings/`.
+- Choose products only from the candidate list in [docs/background.md](docs/background.md) section 3 ("Priority"; "Watching" needs the agreement check and written confirmation first).
+- Show them with 3D renderings captioned "3D rendering" (or photos of our own samples, registered in `compliance/photos.json`).
+- Every size, specification and tolerance must be confirmed by the factory first, and every figure with a unit must be listed in `compliance/evidence.json` (red line 4).
+
+The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the inquiry form offers the same list plus "Other / my own drawing". The framework, inquiry flow and compliance checks don't depend on the products. To change the lineup:
+
+1. Delete or replace the files in `src/content/categories/` and `src/content/products/`. Start new ones from `docs/templates/`. A product with `draft: true` gets no page; a category gets a page only when it has a published product.
+2. Put renders or photos in `public/images/products/<product-id>/` (WebP or JPEG, 800 and 1600 px wide). Drawings go in `public/drawings/`. Decide the product URLs then: `public/_redirects` and `redirects` in `astro.config.mjs` send the old `/products/` URLs to /what-we-make/.
 3. Update `home` in `src/data/site.ts`: headline, lede, description, `heroPhoto` and the band words.
 4. Run the build, the compliance lint and the link check. Nothing else in `src/` should need to change.
 
@@ -110,7 +117,7 @@ Request: `application/json`, or `application/x-www-form-urlencoded` from the no-
 | company | string | optional, max 150 |
 | country | string | optional, max 80 |
 | phone | string | optional, max 40 |
-| products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$` (product ids) |
+| products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field |
 | quantity | string | optional, max 200 |
 | message | string | required, 10 to 5000 chars |
 | consent | true / "true" | required |

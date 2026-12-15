@@ -1,9 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
-import { site } from '../data/site';
+import { partTypes, site } from '../data/site';
 
 const path = Astro.url.pathname;
-const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
 const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 ---
 
@@ -14,30 +12,32 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     <nav class="nav" aria-label="Main">
       <ul class="nav-list">
         <li class="has-sub" data-sub>
-          <a class="nav-link" href="/products/" aria-current={current('/products/')}>Products</a>
+          <a class="nav-link" href="/what-we-make/" aria-current={current('/what-we-make/')}
+            >What we make</a
+          >
           <button
             class="sub-toggle"
             type="button"
             aria-expanded="false"
-            aria-controls="sub-products"
+            aria-controls="sub-types"
             data-sub-toggle
           >
-            <span class="sr-only">Show product lines</span>
+            <span class="sr-only">Show part types</span>
             <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
               <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
               ></path>
             </svg>
           </button>
-          <div class="sub" id="sub-products" hidden data-sub-panel>
+          <div class="sub" id="sub-types" hidden data-sub-panel>
             <ul>
               {
-                categories.map((c) => (
+                partTypes.map((t) => (
                   <li>
-                    <a href={`/products/${c.id}/`}>{c.data.title}</a>
+                    <a href={`/what-we-make/#${t.id}`}>{t.name}</a>
                   </li>
                 ))
               }
-              <li class="sub-all"><a href="/products/">All products</a></li>
+              <li class="sub-all"><a href="/contact/?type=other">Other / my own drawing</a></li>
             </ul>
           </div>
         </li>
@@ -65,12 +65,12 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   <nav class="wrap mm" aria-label="Main">
     <ul class="mm-list">
       <li>
-        <a href="/products/">Products</a>
+        <a href="/what-we-make/">What we make</a>
         <ul class="mm-sub">
           {
-            categories.map((c) => (
+            partTypes.map((t) => (
               <li>
-                <a href={`/products/${c.id}/`}>{c.data.title}</a>
+                <a href={`/what-we-make/#${t.id}`}>{t.name}</a>
               </li>
             ))
           }

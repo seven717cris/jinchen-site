@@ -2,6 +2,8 @@
 title: Waler clamp for double tubes
 category: formwork-accessories
 order: 3
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Pressed steel clamp that locks a pair of round steel tubes to the tie rod. It is tightened by the wing nut or hex nut on the rod.
 images:
   - src: /drawings/waler-clamp.svg

@@ -94,12 +94,15 @@ const words = home.statement.split(' ');
   <section class="section lines-section" aria-labelledby="lines-title">
     <div class="wrap">
       <div class="section-head split-head">
-        <h2 id="lines-title">Product lines</h2>
+        <h2 id="lines-title">What we make</h2>
         <p class="lede">
-          Standard sizes or your own drawing. Every item is made to order and quoted per size.
+          Steel parts made to your drawing, not from a catalogue. Send your drawing for a quote.
         </p>
       </div>
       <LineList />
+      <p class="lines-more">
+        <a class="btn btn-secondary" href="/what-we-make/">See what we make</a>
+      </p>
     </div>
   </section>
 
@@ -352,6 +355,9 @@ const words = home.statement.split(' ');
 
   .lines-section {
     background: var(--surface);
+  }
+  .lines-more {
+    margin-top: clamp(28px, 3vw, 40px);
   }
   .split-head {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

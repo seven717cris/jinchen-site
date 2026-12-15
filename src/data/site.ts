@@ -67,6 +67,70 @@ export const photos = {
 };
 
 /**
+ * Kinds of parts we make, shown on /what-we-make/, in the header menu, on the
+ * home page and as choices in the inquiry form (`id` is the value the form
+ * sends). Generic part types by process only: no sizes, specifications or
+ * certifications. Real product pages come later, from the candidate list in
+ * docs/background.md (see AGENTS.md 5a).
+ */
+export type PartType = {
+  id: string;
+  name: string;
+  text: string;
+  drawing: { src: string; alt: string; kind: 'drawing'; width: number; height: number };
+};
+
+const drawing = (id: string, alt: string): PartType['drawing'] => ({
+  src: `/drawings/types/${id}.svg`,
+  alt,
+  kind: 'drawing',
+  width: 800,
+  height: 500,
+});
+
+export const partTypes: PartType[] = [
+  {
+    id: 'brackets-angles',
+    name: 'Brackets & angles',
+    text: 'Steel plate cut, punched or drilled, then bent into angles, U-brackets and connector plates.',
+    drawing: drawing('brackets-angles', 'Illustration of an angle bracket with a slotted hole and a U-bracket with round holes'),
+  },
+  {
+    id: 'clamps-pipe-hangers',
+    name: 'Clamps & pipe hangers',
+    text: 'Flat bar rolled into clamps and pipe hangers, punched or drilled for the bolts.',
+    drawing: drawing('clamps-pipe-hangers', 'Illustration of a two-part pipe clamp hanging from a threaded rod'),
+  },
+  {
+    id: 'base-plates-embeds',
+    name: 'Base plates & embeds',
+    text: 'Plates cut to shape and drilled, with studs or anchors welded on where your drawing shows them.',
+    drawing: drawing('base-plates-embeds', 'Illustration of a base plate with four holes and an embed plate with headed studs'),
+  },
+  {
+    id: 'welded-frames',
+    name: 'Welded frames',
+    text: 'Frames of tube, angle or flat bar, cut, drilled and welded to your drawing.',
+    drawing: drawing('welded-frames', 'Illustration of a rectangular frame of square tube with a cross member'),
+  },
+  {
+    id: 'threaded-rods',
+    name: 'Threaded rods & parts',
+    text: 'Bars with rolled threads, cut to length and bent or welded where the drawing calls for it.',
+    drawing: drawing('threaded-rods', 'Illustration of a threaded rod with a nut and washer, and a U-bolt with two nuts'),
+  },
+  {
+    id: 'tube-assemblies',
+    name: 'Tube assemblies',
+    text: 'Tube cut on the laser tube cutter, then bent and welded into assemblies with tabs and plates.',
+    drawing: drawing('tube-assemblies', 'Illustration of a bent tube with welded tabs and a flattened, drilled end'),
+  },
+];
+
+/** Extra choice in the inquiry form, after the part types. */
+export const otherPartType = { id: 'other', name: 'Other / my own drawing' };
+
+/**
  * Home page copy. This is the only place outside src/content/ that changes
  * when the product lines change.
  */

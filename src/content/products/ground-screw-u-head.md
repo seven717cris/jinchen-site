@@ -2,6 +2,8 @@
 title: Ground screw, U-head
 category: ground-screws
 order: 2
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Ground screw with a U-shaped bracket on top that holds square timber posts for fences, decks and pergolas.
 images:
   - src: /drawings/ground-screw-u-head.svg
@@ -58,7 +60,7 @@ faqs:
   - q: Can the bracket be adjustable?
     a: We can make a slotted or bolt-on bracket. Send your requirement and we'll draw it for your approval.
   - q: Which post sizes do you cover?
-    a: Any square post size. Tell us the post size and we set the bracket's inner width to suit.
+    a: We set the bracket's inner width from the post size on your drawing, and confirm it with you before we quote.
 seoTitle: U-head ground screw for timber posts
 seoDescription: Hot-dip galvanized ground screws with a U-shaped bracket for 70, 89, 90 and 100 mm timber posts. Sizes to your drawing. Made in Nanjing, China.
 ---

@@ -77,6 +77,14 @@
       }
     ]
   },
+  "dimensions": {
+    "$comment": "Added 15 Dec 2026. No size, weight or area figure with a unit may appear on a public page (built HTML text, alt, title and aria-label text, meta tags and JSON-LD) unless compliance/evidence.json has an entry with claim 'dimension' whose 'values' list holds the same text (spaces normalised). Page CSS and scripts other than JSON-LD are not scanned. Product sizes stay off the site until the factory has confirmed them.",
+    "scan": [
+      "dist/**/*.html"
+    ],
+    "pattern": "(?<![\\w.,])\\d+(?:[.,]\\d+)*\\s?(?:mm|cm|km|m|m²|m2|m³|m3|sq\\.?\\s?m|sqm|kg|g|t|tons?|tonnes?|kN|N|MPa|µm|μm|um|microns?|inch(?:es)?|ft|feet|°)(?![\\w²³])",
+    "allowedBy": "evidence entries with claim 'dimension'"
+  },
   "images": {
     "$comment": "Every <img data-kind=\"render\"> in dist must sit in a <figure> whose <figcaption> starts with '3D rendering'. Every <img data-kind=\"drawing\"> caption must contain 'not to scale'. Images with data-kind=\"photo\" must be listed in compliance/photos.json with what they show and when they were taken (proof that they are our own product or factory).",
     "renderCaption": "^3D rendering",

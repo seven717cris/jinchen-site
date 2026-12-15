@@ -2,6 +2,8 @@
 title: Flat tie for aluminium formwork
 category: formwork-accessories
 order: 5
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Steel strip tie that holds opposite aluminium wall panels at the wall thickness. Long pins lock it through the holes at each end.
 images:
   - src: /drawings/flat-tie.svg

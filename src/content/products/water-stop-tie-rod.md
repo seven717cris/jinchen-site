@@ -2,6 +2,8 @@
 title: Water-stop tie rod
 category: formwork-accessories
 order: 2
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Tie rod with a steel plate welded at the middle. It is cast into basement and tank walls so water can't follow the rod through the concrete.
 images:
   - src: /drawings/water-stop-tie-rod.svg

@@ -2,6 +2,8 @@
 title: Pin and wedge for aluminium formwork
 category: formwork-accessories
 order: 4
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Steel pins and wedges that lock aluminium formwork panels together through their edge holes.
 images:
   - src: /drawings/pin-wedge.svg

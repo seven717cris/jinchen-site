@@ -8,8 +8,18 @@ import { loadEnv } from 'vite';
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 const site = process.env.SITE_URL || env.SITE_URL || 'https://www.example.com';
 
+// Old URLs of the example products, taken offline on 15 Dec 2026. On
+// Cloudflare, public/_redirects answers these with a 301 first; the pages
+// Astro writes for them are the fallback on any other static host.
+const redirects = {
+  '/products': '/what-we-make/',
+  '/products/formwork-accessories': '/what-we-make/',
+  '/products/ground-screws': '/what-we-make/',
+};
+
 export default defineConfig({
   site,
+  redirects,
   trailingSlash: 'always',
   // The dev server's floating toolbar sits on top of photos in the preview.
   devToolbar: { enabled: false },

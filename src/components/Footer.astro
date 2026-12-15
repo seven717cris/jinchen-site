@@ -1,8 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
-import { site } from '../data/site';
+import { partTypes, site } from '../data/site';
 
-const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
 ---
 
@@ -11,17 +9,16 @@ const year = new Date().getFullYear();
     <div class="intro">
       <p class="line">Construction steel parts, made to your drawing in Nanjing.</p>
     </div>
-    <nav class="col" aria-label="Products">
-      <p class="head">Products</p>
+    <nav class="col" aria-label="What we make">
+      <p class="head">What we make</p>
       <ul>
         {
-          categories.map((c) => (
+          partTypes.map((t) => (
             <li>
-              <a href={`/products/${c.id}/`}>{c.data.title}</a>
+              <a href={`/what-we-make/#${t.id}`}>{t.name}</a>
             </li>
           ))
         }
-        <li><a href="/products/">All products</a></li>
       </ul>
     </nav>
     <nav class="col" aria-label="Company">
@@ -53,7 +50,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="legal">
       <p>{`© ${year} ${site.legalName}`}</p>
-      <p>Product illustrations are not to scale. Sizes are confirmed per order.</p>
+      <p>Illustrations are not to scale. Sizes are confirmed per order.</p>
       <a href="#top">Back to top</a>
     </div>
   </div>

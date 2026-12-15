@@ -2,6 +2,8 @@
 title: Ground screw, flange head
 category: ground-screws
 order: 1
+# Example content only: never made by us, kept offline (owner, 15 Dec 2026).
+draft: true
 summary: Helical steel pile with a square flange plate on top. It screws into the ground to carry posts, frames and light structures without concrete.
 images:
   - src: /drawings/ground-screw-flange.svg

@@ -38,7 +38,7 @@ Edge cases to cover: message of exactly 5000 chars passes and 5001 fails; consen
 Acceptance criteria:
 - Tests cover every case in AGENTS.md section 6 and the edge cases above: valid JSON 200, form post 303, honeypot fake success with no row, each validation rule, Turnstile failure, 6th request within an hour gets 429, 405, 413, 415, email failure gives 200 with notified = 0, D1 failure with email success gives 200.
 - No raw IP stored or logged.
-- npm test passes, the worker type-checks, npm run build still passes, and wrangler dev serves the static pages at / and /products/.
+- npm test passes, the worker type-checks, npm run build still passes, and wrangler dev serves the static pages at / and /what-we-make/, and /products/ answers with a 301 to /what-we-make/ (public/_redirects).
 
 Test commands:
 npm install
@@ -60,7 +60,8 @@ Files (create or modify only these):
 - scripts/compliance-lint.mjs: implements compliance/rules.json.
   a) forbidden patterns: scan the source globs as raw text, and dist HTML with tags stripped but keeping alt and title attributes, meta content and JSON-LD text. Decode HTML entities before matching. Any match is an error with file, line (for source files) and a 60-character excerpt.
   b) entries with "fromEnv" read a JSON array of regex strings from that environment variable (COMPLIANCE_PRIVATE_TERMS). In CI (CI=true) a missing or invalid value is an error; locally it is a warning. Never print the patterns' values in output.
-  c) claims patterns: an error unless compliance/evidence.json has an entry with the same claim id whose files include the source file. For dist pages, map /products/<category>/<id>/ to src/content/products/<id>.md, category pages to src/content/categories/<id>.md, and other pages to their .astro file.
+  c) claims patterns: an error unless compliance/evidence.json has an entry with the same claim id whose files include the source file. For dist pages, map /products/<category>/<id>/ to src/content/products/<id>.md, category pages to src/content/categories/<id>.md, and other pages to their .astro file. Entries may also back a claim with an owner's confirmation ("basis": "owner-confirmation", with "confirmedOn"); treat them like documents.
+  h) dimensions (added 15 Dec 2026): in dist HTML text, alt, title and aria-label text, meta content and JSON-LD (not CSS, not other scripts), every match of rules.json dimensions.pattern is an error unless an evidence.json entry with claim "dimension" lists the same text in "values" (compare with whitespace collapsed). Report the page and a 60-character excerpt.
   d) images in dist: <img data-kind="render"> must sit in a <figure> whose <figcaption> matches ^3D rendering; data-kind="drawing" captions must contain "not to scale"; data-kind="photo": the src and every srcset URL must be listed in compliance/photos.json (entries list files as public/... paths, so prefix the URL with public).
   g) production mode: dist must not contain preview-only markup (class photo-slot, the text "Preview build").
   e) no file under public/ whose path matches a forbidden pattern.
