@@ -46,13 +46,16 @@ Basis (processes we already run):
 
 Priority (outside the red zone):
 
-- Seismic bracing and utility tunnel fittings: strut channel fittings, pipe clamps, angle brackets, U-brackets, slotted connector plates.
+- Seismic bracing and utility tunnel fittings: strut channel fittings, pipe clamps, angle brackets, U-brackets, slotted connector plates. On the site these are shown as support fittings only: no "seismic" and no performance claims unless we hold the certification documents (AGENTS.md red line 4).
 - Solar mounting parts: roof hooks, rail connectors, bases.
 - Embedded parts and connectors for curtain walls and steel structures: embed plates, anchor bolts, angle brackets.
-- Site material cages and stacking stillages: stackable stillages, material cages, tool cages. For storing and moving material only; never sold or shown as barriers, hoarding or protection.
 - Clamps: clamps for light poles and sign posts, pipe hangers.
 
-Watching (before anything goes on the site, check the supply agreement and get written confirmation): post bases, bollards.
+Watching (before anything goes on the site, check the supply agreement and get written confirmation):
+
+- post bases;
+- bollards;
+- site material cages and stacking stillages: stackable stillages, material cages, tool cages. For storing and moving material only; never sold or shown as barriers, hoarding or protection.
 
 Excluded (red zone): guardrails and edge protection; scaffolding and its parts, including adjustable U-head jacks and screw base jacks; ladders; stairs; platforms; temporary fencing; road barriers; steel props; gratings.
 
