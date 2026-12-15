@@ -91,6 +91,7 @@ The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the 
 - Type: Archivo only. Display sizes use the condensed end of the width axis (68–76%), the wordmark the wide end (125%). Sentence case; no all-caps labels.
 - Motion: one load movement (hero lines settle from wide to condensed), the scrolling band (with a pause control, remembered per visitor), the statement lighting up word by word, the process story. All of it stops under `prefers-reduced-motion`. Don't add fade-ins to every section.
 - Photos get one shared grade (`.photo` in global.css: lower saturation, soft-light tint from the palette). Product pictures sit in plain white frames (`.frame`).
+- Preview-only markup, styles and attributes (`PUBLIC_PREVIEW=true`) stay out of production builds: preview styles live in `src/styles/preview.css`, which `Base.astro` inlines in preview builds only; preview text is rendered only behind `site.preview`. In the preview the inquiry form is a demo with no action and a disabled send button.
 
 ## 5c. Photos
 

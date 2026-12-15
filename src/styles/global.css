@@ -540,36 +540,3 @@ details.faq > div {
     opacity: 0;
   }
 }
-
-/* Preview only: where a photo will go, and what to shoot for it. */
-.photo-slot {
-  position: relative;
-  display: grid;
-  align-content: end;
-  gap: 8px;
-  aspect-ratio: var(--ratio, 3 / 2);
-  padding: clamp(18px, 2.4vw, 28px);
-  background:
-    linear-gradient(var(--fg-2), var(--fg-2)) top left / 18px 1px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) top left / 1px 18px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) top right / 18px 1px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) top right / 1px 18px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) bottom left / 18px 1px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) bottom left / 1px 18px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) bottom right / 18px 1px no-repeat,
-    linear-gradient(var(--fg-2), var(--fg-2)) bottom right / 1px 18px no-repeat,
-    color-mix(in srgb, var(--fg) 6%, transparent);
-}
-.slot-title {
-  color: var(--fg);
-  font-weight: 620;
-}
-.slot-note {
-  color: var(--fg-2);
-  max-width: 34em;
-}
-.slot-foot {
-  color: var(--fg-2);
-  font-size: 0.8rem;
-  opacity: 0.8;
-}

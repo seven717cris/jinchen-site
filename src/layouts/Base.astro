@@ -4,6 +4,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { site } from '../data/site';
+// Preview-only styles as text: inlined below in preview builds, never bundled.
+import previewCss from '../styles/preview.css?raw';
 
 interface Props {
   title: string;
@@ -69,6 +71,7 @@ const organization = {
       })();
     </script>
     <JsonLd data={[organization, ...jsonLd]} />
+    {site.preview && <style is:inline set:html={previewCss} />}
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -76,8 +79,7 @@ const organization = {
       site.preview && (
         <div class="preview-banner" role="note">
           <div class="wrap">
-            Preview build. Products and figures are examples, contact details are placeholders,
-            and sending inquiries is turned off.
+            Preview build. Contact details are placeholders, and the inquiry form can't be sent.
           </div>
         </div>
       )
@@ -89,12 +91,3 @@ const organization = {
     <Footer />
   </body>
 </html>
-
-<style>
-  .preview-banner {
-    padding: 9px 0;
-    background: var(--deep);
-    color: var(--on-deep-2);
-    font-size: 0.86rem;
-  }
-</style>

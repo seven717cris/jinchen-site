@@ -3,21 +3,30 @@ import { otherPartType, partTypes, site } from '../data/site';
 
 /**
  * Posts to POST /api/inquiry (Worker, see AGENTS.md "Inquiry API").
- * Works without JavaScript as a normal form post (the Worker answers with a
- * 303 redirect to /thank-you/). With JavaScript it posts JSON and shows
- * field errors in place.
+ * Works without JavaScript as a normal form post with the browser's own
+ * field checks (the Worker answers with a 303 redirect to /thank-you/).
+ * With JavaScript it posts JSON and shows field errors in place.
+ *
+ * Preview builds render a demo: no action and a disabled send button, so
+ * nothing can be sent with or without JavaScript.
  */
 const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPartType];
 ---
 
 <form
   class="inquiry"
-  action={site.inquiryEndpoint}
+  action={site.preview ? undefined : site.inquiryEndpoint}
   method="post"
-  novalidate
-  data-preview={site.preview ? 'true' : 'false'}
-  data-fallback-email={site.email ?? ''}
+  aria-describedby={site.preview ? 'demo-note' : undefined}
+  data-fallback-email={site.email ?? undefined}
 >
+  {
+    site.preview && (
+      <p class="preview-note" id="demo-note">
+        Preview build: this form is a demo and can't be sent.
+      </p>
+    )
+  }
   <div class="row two">
     <div class="field">
       <label for="f-name">Your name</label>
@@ -130,7 +139,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   </div>
 
   <div class="submit">
-    <button class="btn btn-primary" type="submit">Send inquiry</button>
+    <button class="btn btn-primary" type="submit" disabled={site.preview}>Send inquiry</button>
     <p class="status" role="status" aria-live="polite"></p>
   </div>
 </form>
@@ -144,12 +153,14 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 <script>
   type FieldErrors = Record<string, string>;
 
-  const form = document.querySelector<HTMLFormElement>('form.inquiry');
+  // A form without an action is the preview demo: leave it alone.
+  const form = document.querySelector<HTMLFormElement>('form.inquiry[action]');
   if (form) {
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const preview = form.dataset.preview === 'true';
     const fallbackEmail = form.dataset.fallbackEmail || '';
+    // Field errors are shown in place by this script; without it, the browser checks the fields.
+    form.noValidate = true;
 
     // Pre-select the part type the visitor came from (?type=<id>).
     const select = form.querySelector<HTMLSelectElement>('select[name="products"]');
@@ -206,11 +217,6 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         return;
       }
       showErrors({});
-
-      if (preview) {
-        status.textContent = 'Sending is turned off in this preview. Nothing was sent.';
-        return;
-      }
 
       const body = {
         name: String(data.get('name')).trim(),
