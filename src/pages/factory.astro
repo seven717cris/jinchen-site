@@ -94,7 +94,6 @@ const alsoText =
         </p>
         <p>
           If anything on the drawing can't be made as shown, we tell you before quoting, not after.
-          {commitments.samples}
         </p>
       </div>
     </div>
@@ -107,19 +106,36 @@ const alsoText =
         <ul class="marks">
           {commitments.inspections.map((d) => <li>{d}</li>)}
         </ul>
+        <p class="muted">{commitments.zinc}</p>
         <p class="muted">{commitments.threads}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="samples">
+    <div class="wrap split">
+      <h2 id="samples">{commitments.samples}</h2>
+      <p>{commitments.approval}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="packing">
+    <div class="wrap split">
+      <h2 id="packing">Packed in steel stillages</h2>
+      <div class="stack">
+        <p>{commitments.packing}</p>
+        <p>{commitments.photos}</p>
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="documents">
     <div class="wrap split">
-      <h2 id="documents">Documents and samples</h2>
+      <h2 id="documents">Documents we can supply</h2>
       <div class="stack">
         <ul class="marks">
           {commitments.documents.map((d) => <li>{d}</li>)}
         </ul>
-        <p class="muted">{commitments.samples}</p>
       </div>
     </div>
   </section>

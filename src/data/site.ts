@@ -152,7 +152,7 @@ export const home = {
   heroFacts: [
     { label: 'Office and factory', value: 'Both in Nanjing, China' },
     { label: 'How we sell', value: 'Made to order, quoted per size' },
-    { label: 'Samples', value: 'Free; freight agreed separately' },
+    { label: 'Samples', value: 'Free samples, shipping included' },
   ],
   /** Photo beside the hero headline. null shows the headline alone. */
   heroPhoto: photos.laserPortrait as Media | null,
@@ -211,13 +211,26 @@ export const figures: {
 
 /**
  * Commitments the owner confirmed on 15 Dec 2026, registered in
- * compliance/evidence.json. Use this wording; don't extend it.
+ * compliance/evidence.json. Use this wording; don't extend it. No zinc
+ * thickness figures, standard numbers or instruments; no sizes, loads or
+ * stacking heights for the stillages.
  */
 export const commitments = {
-  /** General process note: never tie it to a particular product (owner, 15 Dec 2026). */
+  inspections: [
+    'Incoming material inspection',
+    'First-article inspection',
+    'Inspection before galvanizing',
+    'Inspection before packing',
+    'Pre-shipment inspection',
+  ],
+  zinc: 'We measure the zinc coating thickness ourselves, and the galvanizing plant sends its report with the goods.',
+  /** General process note: never tie it to a particular product. */
   threads: 'Threaded parts are cleaned or re-tapped after hot-dip galvanizing.',
-  inspections: ['Incoming material inspection', 'First-article inspection', 'Pre-shipment inspection'],
-  samples: 'Samples are free; freight is agreed separately.',
+  samples: 'Free samples, shipping included',
+  approval: 'We make samples first and start volume production after you approve them.',
+  photos: 'We send you packing photos and videos before shipment.',
+  packing:
+    'Parts ship in galvanized steel stillages, included free with every order. No timber pallets, no fumigation.',
   documents: ['Material test reports', 'Inspection reports'],
 };
 
@@ -227,15 +240,15 @@ export const faqs: { q: string; a: string }[] = [
     q: 'Do you sell from a catalogue?',
     a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
   },
+  { q: 'Can we have samples?', a: `${commitments.samples}. ${commitments.approval}` },
   {
     q: 'How do you inspect an order?',
-    a: 'At three fixed points: incoming material inspection, first-article inspection and pre-shipment inspection.',
+    a: 'At five fixed points: incoming material, first article, before galvanizing, before packing and before shipment.',
   },
-  {
-    q: 'What happens to threaded parts after hot-dip galvanizing?',
-    a: commitments.threads,
-  },
-  { q: 'Can we have samples?', a: `Yes. ${commitments.samples}` },
+  { q: 'How do you check the zinc coating?', a: commitments.zinc },
+  { q: 'What happens to threaded parts after hot-dip galvanizing?', a: commitments.threads },
+  { q: 'How are the parts packed?', a: commitments.packing },
+  { q: 'Can we see the goods before they ship?', a: `Yes. ${commitments.photos}` },
   { q: 'Which documents can you supply?', a: 'Material test reports and inspection reports.' },
 ];
 
@@ -259,7 +272,7 @@ export const steps: {
     name: 'Drawing review',
     where: 'Trading office, Nanjing',
     detail:
-      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote. Tooling is made in house.',
+      'We check your drawing, steel grade and finish, and confirm anything unclear in writing before we quote. Tooling is made in house.',
     shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
     media: null,
   },
@@ -311,7 +324,7 @@ export const steps: {
     where: 'Partner plants',
     equipment: 'Partner hot-dip galvanizing plants',
     detail:
-      'Hot-dip galvanizing is done by partner plants. Threaded parts are cleaned or re-tapped after hot-dip galvanizing. Other finishes on request.',
+      'Hot-dip galvanizing is done by partner plants. We measure the zinc coating thickness ourselves. Threaded parts are cleaned or re-tapped after hot-dip galvanizing. Other finishes on request.',
     shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
     media: null,
   },
@@ -319,8 +332,8 @@ export const steps: {
     name: 'Checks and packing',
     where: 'Factory, Nanjing',
     detail:
-      'Inspected at three fixed points: incoming material, the first article and the goods before shipment. Packed to your instructions, with export documents prepared.',
-    shot: '特写：拿卡尺量零件的手；或者打好包、贴好标签的托盘。',
+      'Five fixed inspection points, the last three before galvanizing, before packing and before shipment. Parts ship in galvanized steel stillages, included free with every order, with export documents prepared.',
+    shot: '特写：拿卡尺量零件的手。不要拍装着货物的堆垛架。',
     media: null,
   },
 ];
@@ -328,13 +341,16 @@ export const steps: {
 /** The order process shown on the home page. */
 export const orderSteps = [
   { title: 'Send your drawing or size list', text: 'Include quantities, finish and the destination port.' },
-  { title: 'Get a written quote', text: 'Material, finish, packing and lead time, item by item.' },
-  { title: 'Check samples', text: 'Samples are free; freight is agreed separately.' },
+  { title: 'Get a written quote', text: 'Material, finish and lead time, item by item.' },
+  { title: 'Approve samples', text: 'Free samples, shipping included. Volume production starts after you approve them.' },
   {
     title: 'Production and checks',
-    text: 'Inspected at three fixed points: incoming material, the first article and before shipment.',
+    text: 'Inspected at five fixed points: incoming material, first article, before galvanizing, before packing and before shipment.',
   },
-  { title: 'Shipment', text: 'Packed to your instructions, with export documents prepared.' },
+  {
+    title: 'Shipment',
+    text: 'You get packing photos and videos first. Parts ship in galvanized steel stillages, included free.',
+  },
 ];
 
 /**

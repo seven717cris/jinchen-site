@@ -77,22 +77,7 @@
     {
       "id": "commitment-inspections",
       "claim": "commitment",
-      "text": "Fixed inspection points: incoming material inspection, first-article inspection and pre-shipment inspection.",
-      "basis": "owner-confirmation",
-      "confirmedBy": "owner",
-      "confirmedOn": "2026-12-15",
-      "document": null,
-      "files": [
-        "src/data/site.ts",
-        "src/pages/factory.astro",
-        "src/pages/what-we-make.astro"
-      ],
-      "summary": "The three inspection points every order goes through. No test standards are named."
-    },
-    {
-      "id": "commitment-samples",
-      "claim": "commitment",
-      "text": "Samples are free; freight is agreed separately.",
+      "text": "Fixed inspection points: incoming material inspection, first-article inspection, inspection before galvanizing, inspection before packing and pre-shipment inspection.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-15",
@@ -103,7 +88,69 @@
         "src/pages/what-we-make.astro",
         "src/components/Band.astro"
       ],
-      "summary": "Free samples, freight to be agreed."
+      "summary": "The five inspection points. No test standards are named. Replaces the earlier three points."
+    },
+    {
+      "id": "commitment-zinc",
+      "claim": "commitment",
+      "text": "We measure the zinc coating thickness ourselves, and the galvanizing plant sends its report with the goods.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "Who measures the coating, and that the plant's report comes with the goods. No thickness figures, standard numbers or instruments."
+    },
+    {
+      "id": "commitment-samples",
+      "claim": "commitment",
+      "text": "Free samples, shipping included. We make samples first and start volume production after you approve them.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro",
+        "src/components/Band.astro"
+      ],
+      "summary": "We pay for the samples and for sending them. Replaces the earlier wording on freight."
+    },
+    {
+      "id": "commitment-photos",
+      "claim": "commitment",
+      "text": "We send you packing photos and videos before shipment.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "Photos and videos of the packing, sent to the customer before dispatch."
+    },
+    {
+      "id": "commitment-packing",
+      "claim": "commitment",
+      "text": "Parts ship in galvanized steel stillages, included free with every order. No timber pallets, no fumigation.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro",
+        "src/components/Band.astro"
+      ],
+      "summary": "Packing for all orders. No stillage sizes, loads or stacking heights, and no photos of loaded stillages."
     },
     {
       "id": "commitment-documents",
