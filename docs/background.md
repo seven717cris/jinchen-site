@@ -2,7 +2,7 @@
 
 Why the site looks the way it does, what the owner asked for, which product lines are being considered, and what the factory can make. Read with AGENTS.md; where the two differ, AGENTS.md wins.
 
-> 给老板的一句话：这份是背景资料，记录设计参考、你的要求、候选产品和设备。产品还没定，这里的清单不代表网站上要卖什么。
+> 给老板的一句话：这份是背景资料，记录设计参考、你的要求、候选产品和设备。第 3 节是你 2026-12-15 定的产品方向；其中的生产能力只供内部参考，不上网站。
 
 ## 1. Style reference: the friend's site
 
@@ -31,38 +31,72 @@ What we did not take: its colours, its typeface and its content (text, images, c
 - The factory videos are not sharp enough, so no video for now.
 - Low-saturation colours only, nothing harsh on the eye.
 
-## 3. Candidate product lines (not decided)
+## 3. Candidate product lines (owner, 15 Dec 2026)
 
-Directions only. No sizes, loads or other figures until the factory has confirmed them.
+### Strategy
 
-Basis (processes we already run):
+- Position: a factory for medium and large welded steel structures made to the buyer's drawing. Every product follows that one line, welded structures, and is added in batches. Nothing unrelated.
+- A product page shows an example of a kind of part ("we fabricate similar parts"): one page per kind, no separate pages for variants.
+- After the first batch is online, inquiries decide the order of the second.
 
-- welded mesh panels on square-tube frames;
-- steel plate laser cut, punched or slotted, then bent into U- and L-shaped brackets;
-- flat bar rolled into clamps;
-- bent tube with a welded base plate or connector;
-- thread-rolled rods with base plates;
-- welded tube assemblies.
+### What we never make
 
-Priority (outside the red zone):
+The existing customer is excluded as a whole group: head office, every branch and foreign company, and every division. Their names and countries are not written here (AGENTS.md red line 1); the owner keeps the full list outside the repository. Anything that belongs to these product lines, or is a part or accessory for them, is out, whatever the part looks like:
 
-- Seismic bracing and utility tunnel fittings: strut channel fittings, pipe clamps, angle brackets, U-brackets, slotted connector plates. On the site these are shown as support fittings only: no "seismic" and no performance claims unless we hold the certification documents (AGENTS.md red line 4).
-- Solar mounting parts: roof hooks, rail connectors, bases.
-- Embedded parts and connectors for curtain walls and steel structures: embed plates, anchor bolts, angle brackets.
-- Clamps: clamps for light poles and sign posts, pipe hangers.
+- ladders, including platform and telescopic ladders;
+- scaffolding of every kind (aluminium, mobile, H-frame, modular), its parts and accessories;
+- work platforms, including lifting platforms;
+- stairs, including temporary stair towers and work stairs;
+- access ramps, walkways and temporary access bridges;
+- edge protection, enclosures and guardrail systems, including guardrail systems clamped to beam edges;
+- construction hoists;
+- aircraft boarding and maintenance stands;
+- custom maintenance access structures for defence and mining;
+- order pickers;
+- floor and surface protection products;
+- shrink-wrap products.
 
-Watching (before anything goes on the site, check the supply agreement and get written confirmation):
+The earlier red zone stays: temporary fencing, road barriers, steel props, gratings.
 
-- post bases;
-- bollards;
-- site material cages and stacking stillages: stackable stillages, material cages, tool cages. For storing and moving material only; never sold or shown as barriers, hoarding or protection.
+Design limits:
 
-Excluded (red zone): guardrails and edge protection; scaffolding and its parts, including adjustable U-head jacks and screw base jacks; ladders; stairs; platforms; temporary fencing; road barriers; steel props; gratings.
+- no couplers, base plates or adjustable U-heads that fit 48.3 mm scaffold tube;
+- no clamps that grip a beam edge to carry a guardrail;
+- no product that people can stand or walk on.
 
-Rules:
+### First batch
 
-- Every new product is our own design. Never start from a customer's drawings, tooling or samples and change them.
-- Product pictures on the site are 3D renderings (captioned "3D rendering") or photos of our own samples, nothing else.
+1. Solar ground-mount structures: posts, rafters, braces, purlins.
+2. Pipe supports and pipe racks: portal and H-shaped frames, made to the drawing.
+3. Rooftop equipment supports: base frames for equipment. Never called platforms, never made for people to stand or walk on, no maintenance walkway, no ladder.
+4. Anchor bolt cages and foundation templates.
+5. Column base plates and embedded plates. Plate of 12 mm and more is cut by an outside shop; we drill and weld it in house.
+
+The site also lists "Custom welded fabrications to your drawing" as a sixth, open category.
+
+### Second batch (planned)
+
+Equipment skids and machine frames; solar carport structures; sign and telecom mounting frames; cable tray support systems; bike racks.
+
+### Small parts that go with the structures
+
+Sold together with the large parts, not promoted on their own: strut channel brackets; beam clamps (only for fixing pipes and strut channel); pipe clamps; light pole clamps; J- and L-shaped anchor bolts; curtain wall brackets; steel connectors for solar structures. No support product is described as "seismic".
+
+### Watching
+
+Only after a lawyer has checked clause 12.6 of the supply agreement and the owner has written consent: post bases; bollards; material cages; stacking stillages; steel pallets (also confirm that the stillage we use now is our own design); welded gabion cages.
+
+### Rules
+
+- Every new product is our own design. Never refer to a customer's drawings, specifications or samples (clauses 11.2 and 12.5).
+- Product pictures on the site are 3D renderings (captioned "3D rendering") or photos of our own samples, nothing else. The line drawings on /what-we-make/ are captioned "Illustration, not to scale".
+- The site never mentions the customer (clause 14).
+
+### Capacity (internal, never on the site)
+
+- Usual parts: about 3 m long, 65 × 65 square tube.
+- Laser tube cutter: tube length 7 to 8 m.
+- Plate shear: 12 mm × 2500 mm.
 
 ## 4. Machines
 
