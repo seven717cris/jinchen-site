@@ -2,7 +2,7 @@
 
 Read this file before changing anything in the repository. It is the single source of truth for any agent (Claude Code, Codex, Cursor, Antigravity or another tool) and for people working on the site.
 
-> 给老板的一句话：产品线还没定，现在网站上的产品只是示例。不管以后卖什么，下面的"红线"来自已签的供货协议，任何工具、任何人改网站都必须遵守。
+> 给老板的一句话：产品线还没定，网站目前只按加工能力列出零件类型，不放具体产品。不管以后卖什么，下面的"红线"来自已签的供货协议，任何工具、任何人改网站都必须遵守。
 
 ## 1. What this site is
 
@@ -28,7 +28,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 
 ## 3. Stack and hosting
 
-- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, product list, inquiry form). No 3D, no video, no third-party scripts (owner's decision).
+- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D, no video, no third-party scripts (owner's decision).
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Security and cache headers: `public/_headers`.
@@ -118,7 +118,7 @@ Request: `application/json`, or `application/x-www-form-urlencoded` from the no-
 | company | string | optional, max 150 |
 | country | string | optional, max 80 |
 | phone | string | optional, max 40 |
-| products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field |
+| products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field, and as an empty one (`products=`) when nothing is chosen: treat that as no value, not as an error |
 | quantity | string | optional, max 200 |
 | message | string | required, 10 to 5000 chars |
 | consent | true / "true" | required |
@@ -151,13 +151,11 @@ Bindings and settings: `DB` (D1), `ASSETS` (static assets), `SEND_EMAIL` (email 
 - Create the sales mailbox on the domain, then fill `email` in `src/data/site.ts`; add WhatsApp and the factory address when ready.
 - Create a Turnstile widget; set `PUBLIC_TURNSTILE_SITE_KEY` (build) and `TURNSTILE_SECRET_KEY` (Worker secret).
 - Confirm with the factory, then correct the copy if needed:
-  - the size ranges in every product table (they are common market sizes, not yet checked against our machines);
-  - ground screw tube sizes up to 114 mm on our laser tube cutter;
-  - thread sizes D15 and D20 on our thread rolling machine;
-  - the process claims: checks before galvanizing and before packing, thread fit checks, re-tapping after galvanizing, samples before production;
-  - the documents offered on /factory/ (check records, photos and videos, zinc thickness readings, mill test reports).
+  - the one-line descriptions of the six part types (`partTypes` in `src/data/site.ts`);
+  - every size, specification and tolerance, before any real product page goes online (section 5a).
+- ~~Confirm the process claims and documents~~ Done 15 Dec 2026: the confirmed wording is in `commitments` in `src/data/site.ts` and in `compliance/evidence.json`. The note on cleaning or re-tapping threads is a general process note: use it word for word and never attach it to a particular product.
 - ~~Pick the palette~~ Done 14 Dec 2026: `zinc` (blue-grey), the only palette in `src/styles/global.css`.
-- Fill `figures` in `src/data/site.ts` (machines, factory floor, export markets) with real numbers backed by documents, or leave them null: the live site shows figures only when at least three are confirmed.
+- ~~Fill `figures`~~ Done 15 Dec 2026: 10 processes, 30 machines and handling equipment, 3,000 m², 30 export countries (owner's confirmation). Keep the supporting papers, shipping documents above all, in case a buyer or a regulator asks.
 - Confirm the machine list: plate shear, tube bender and spot welder were added from the photos. Confirm "Laser tube cutter" and "Hydraulic tube bender" are the right names.
 - Shoot close-ups for the steps without photos (punching, thread rolling, galvanizing, checks and packing, drawing review). The preview shows what to shoot.
 - Have the privacy policy reviewed and set its date.
@@ -183,21 +181,23 @@ python3 tools/drawings.py        # regenerate illustrations
 
 Codex adds: `npm run lint:compliance`, `npm run check:links`, `npm test` (Worker), `npm run deploy`.
 
-## 11. Status and next steps (handoff, 14 Dec 2026)
+## 11. Status and next steps (updated 15 Dec 2026)
 
 Done in v2 (built in a Claude chat, continued in Claude Code):
 
 - New look: light zinc ground, slate dark sections, muted band.
-- Home: type-led hero with the laser tube cutter photo, scrolling band, statement that lights up on scroll, figures, product lines with a hover picture, process story (8 steps, sticky picture), order steps, closing call to action, footer with a large wordmark.
-- Factory page: machine photos grid, process table, working-from-drawing, documents, made to order.
-- Header: products dropdown (hover, click, keyboard), full-screen menu on phones with focus kept inside, hides on scroll down.
+- Home: type-led hero with the laser tube cutter photo, scrolling band, statement that lights up on scroll, figures, the six part types as a list, process story (8 steps, sticky picture), order steps, closing call to action, footer with a large wordmark.
+- What we make (/what-we-make/): six part types with illustrations, FAQ, quote links that preselect the type in the inquiry form.
+- Factory page: machine photos grid, process table, working-from-drawing, inspection points, documents and samples, made to order.
+- Header: What we make dropdown (hover opens, click pins, keyboard), full-screen menu on phones with focus kept inside, hides on scroll down except while it has keyboard focus.
+- Codex review of v2 (docs/review/v2-review.md): groups 1, 2, 4 and 5 handled on 15 Dec 2026, apart from the fallback font metrics (group 5). Group 3 (checks in `tools/photos.py`) is open. The welding robot photo stays as it is for now (owner).
 - Checks run: `astro check` 0 errors; preview and production builds; compliance self-check 0 hits; menu, dropdown, motion pause and reduced motion tested in Chromium at 1440 and 390 px.
 
 Next, for Claude Code (frontend):
 
 1. Palette locked to `zinc` (14 Dec 2026); the switcher and the other two palettes are gone.
-2. Product lines are still examples. When the owner decides, replace `src/content/` and add renders or photos (section 5a).
-3. Inner pages (products, category, product, contact) were restyled but not reviewed on phones in detail; check them at 390 px.
+2. No product pages yet. When the owner picks products from the candidate list, follow section 5a.
+3. Open from the review: stricter checks in `tools/photos.py` (group 3) and fallback font metrics (group 5).
 4. Language versions (the friend's site has nine) are not started. Plan routes and content structure before building.
 5. After each change, send the diff to Codex for review (docs/codex-tasks.md, Task 3).
 

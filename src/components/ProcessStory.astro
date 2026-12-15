@@ -2,10 +2,11 @@
 /**
  * The route an order takes, step by step. On wide screens the picture
  * stays in place while the steps scroll past; on phones each step shows
- * its own picture. Steps without a photo keep the previous picture.
+ * its own picture. Steps without a photo keep the previous picture; steps
+ * before the first photo show an empty frame, never a later step's picture.
  */
 import Photo from './Photo.astro';
-import { site, steps } from '../data/site';
+import { site, steps, type Media } from '../data/site';
 
 interface Props {
   title?: string;
@@ -21,13 +22,13 @@ const {
 const stage = steps
   .map((s, i) => ({ step: i, s }))
   .filter(({ s }) => s.media || site.preview);
-const stageFor = (i: number) => {
-  let found = 0;
-  stage.forEach((item, k) => {
-    if (item.step <= i) found = k;
-  });
-  return found;
+/** Index of the picture for a step: its own or the last one before it; '' when there is none yet. */
+const stageFor = (i: number): number | '' => {
+  const k = stage.findLastIndex((item) => item.step <= i);
+  return k === -1 ? '' : k;
 };
+/** Photos wider than the 4:3 frame are cropped at the sides, so they need a larger file. */
+const crop = (m: Media | null) => (m ? Math.max(1, m.width / m.height / (4 / 3)) : 1);
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
@@ -51,8 +52,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <div class="stage" aria-hidden="true">
             <div class="stage-frame">
               {stage.map(({ s }, k) => (
-                <div class="stage-item" data-stage-item={k} data-active={k === 0 ? 'true' : undefined}>
-                  <Photo media={s.media} shot={s.shot} title={s.name} ratio="4 / 3" />
+                <div class="stage-item" data-stage-item={k} data-active={k === stageFor(0) ? '' : undefined}>
+                  <Photo
+                    media={s.media}
+                    shot={s.shot}
+                    title={s.name}
+                    ratio="4 / 3"
+                    sizes={`(min-width: 1320px) ${Math.round(590 * crop(s.media))}px, ${Math.round(45 * crop(s.media))}vw`}
+                  />
                 </div>
               ))}
             </div>
@@ -82,7 +89,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                     shot={s.shot}
                     title={s.name}
                     ratio="4 / 3"
-                    sizes="100vw"
+                    sizes={`(max-width: 899px) ${Math.round(91 * crop(s.media))}vw, ${Math.round(720 * crop(s.media))}px`}
                   />
                 </div>
               )}

@@ -25,6 +25,7 @@ class Svg:
     def __init__(self, w, h, title, desc):
         self.w, self.h = w, h
         self.parts = []
+        self.shift = (0, 0)  # moves the whole drawing, to centre it
         self.title, self.desc = title, desc
 
     def add(self, s):
@@ -36,7 +37,10 @@ class Svg:
             f'width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">'
             f'<title id="t">{self.title}</title><desc id="d">{self.desc}</desc>'
         )
-        return head + "".join(self.parts) + "</svg>\n"
+        body = "".join(self.parts)
+        if self.shift != (0, 0):
+            body = f'<g transform="translate({self.shift[0]} {self.shift[1]})">{body}</g>'
+        return head + body + "</svg>\n"
 
 
 def line(x1, y1, x2, y2, stroke=INK, w=2.2, dash=None, cap="round"):
@@ -576,6 +580,7 @@ def type_plates():
         hy = bot[1] + 2
         s.add(f'<ellipse cx="{bot[0]:.1f}" cy="{hy:.1f}" rx="{r+8}" ry="{(r+8)*0.5:.1f}" fill="{FRONT}" stroke="{INK}" stroke-width="1.6"/>')
     s.add(e.box(0, 0, 0, W, t, D))
+    s.shift = (-8, -95)
     return s.render()
 
 
@@ -593,6 +598,7 @@ def type_frames():
     for x in (a, W - a, W / 2 - a / 2, W / 2 + a / 2):
         px, py = f.p(x, a, D - a)
         s.add(path(f"M {px-5} {py+3} q 5 -6 10 0", sw=1.3))
+    s.shift = (25, -60)
     return s.render()
 
 
@@ -641,6 +647,7 @@ def type_tubes():
         s.add(path(f"M {tx-30} {y+r+2} q 4 -5 8 0 q 4 -5 8 0", sw=1.2))
         s.add(path(f"M {tx+14} {y+r+2} q 4 -5 8 0 q 4 -5 8 0", sw=1.2))
     s.add(rect(xb + R - r - 6, 70, 2 * r + 12, 10, fill=FRONT, sw=1.6))
+    s.shift = (92, 10)
     return s.render()
 
 

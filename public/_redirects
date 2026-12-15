@@ -1,5 +1,6 @@
 # Cloudflare static assets redirects (keep in step with `redirects` in astro.config.mjs).
 # The example products were taken offline on 15 Dec 2026.
+/products /what-we-make/ 301
 /products/ /what-we-make/ 301
 /products/formwork-accessories/* /what-we-make/ 301
 /products/ground-screws/* /what-we-make/ 301

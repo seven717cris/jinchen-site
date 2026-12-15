@@ -5,6 +5,28 @@ import Photo from '../components/Photo.astro';
 import ProcessTable from '../components/ProcessTable.astro';
 import { commitments, equipment, otherEquipment, site } from '../data/site';
 
+/*
+ * Image sizes for each machine card, following the grid rules in <style>:
+ * from 1001 px up the first 4 (or 2) cards are half width and the rest a
+ * third; up to 1000 px cards are half width, the first one full width when
+ * the number is odd; up to 640 px all are full width. Photos wider than the
+ * 4:3 frame are cropped at the sides, so they need proportionally more.
+ */
+const n = equipment.length;
+const halves = n % 3 === 1 ? 4 : n % 3 === 2 ? 2 : 0;
+const sizesFor = (i: number) => {
+  const { width, height } = equipment[i].media;
+  const crop = Math.max(1, width / height / (4 / 3));
+  const full = i === 0 && n % 2 === 1;
+  const half = i < halves;
+  const vw = (v: number) => `${Math.round(v * crop)}vw`;
+  return [
+    `(max-width: 640px) ${vw(91)}`,
+    `(max-width: 1000px) ${full ? '91vw' : vw(45)}`,
+    `(min-width: 1320px) ${Math.round((half ? 590 : 385) * crop)}px`,
+    vw(half ? 45 : 30),
+  ].join(', ');
+};
 const also = otherEquipment.map((e, i) => (i === 0 ? e : e.toLowerCase()));
 const alsoText =
   also.length > 1 ? `${also.slice(0, -1).join(', ')} and ${also.at(-1)}` : (also[0] ?? '');
@@ -37,13 +59,13 @@ const alsoText =
       </div>
       <ul class="machines">
         {
-          equipment.map((m) => (
+          equipment.map((m, i) => (
             <li>
               <Photo
                 media={m.media}
                 title={m.name}
                 ratio="4 / 3"
-                sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                sizes={sizesFor(i)}
               />
               <h3>{m.name}</h3>
               <p class="muted">{m.use}</p>
