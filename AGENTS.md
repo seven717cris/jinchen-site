@@ -37,7 +37,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Security and cache headers: `public/_headers`.
-- Illustrations: `docs/illustrations/part_types.py` generates `public/drawings/types/*.svg` (the six kinds on /what-we-make/). Don't run `tools/drawings.py`: it still writes the old part types (to be replaced, see section 11). Factory photos: `tools/photos.py` (section 5c).
+- Illustrations: `tools/drawings.py` generates `public/drawings/types/*.svg` (the six kinds on /what-we-make/). Factory photos: `tools/photos.py` (section 5c).
 
 ## 4. Directory map
 
@@ -55,7 +55,7 @@ src/
                          is the product page template (no pages while every product is a draft)
 public/                  fonts, drawings/types, images/factory (photos), favicon, _headers, _redirects
 compliance/              rules.json, evidence.json, photos.json
-docs/illustrations/      illustration generator (tools/drawings.py is the old one)
+tools/drawings.py        illustration generator
 tools/photos.py          photo crop and export (config: tools/photos.config.json)
 worker/                  Cloudflare Worker for /api/inquiry (Codex)
 scripts/                 compliance lint and link check (Codex)
@@ -183,7 +183,7 @@ npm install
 npm run dev                      # local site at http://localhost:4321
 PUBLIC_PREVIEW=true npm run build
 npm run check                    # Astro and TypeScript diagnostics
-python3 docs/illustrations/part_types.py   # regenerate illustrations
+python3 tools/drawings.py         # regenerate illustrations
 ```
 
 Codex adds: `npm run lint:compliance`, `npm run check:links`, `npm test` (Worker), `npm run deploy`.
@@ -204,7 +204,7 @@ Next, for Claude Code (frontend):
 
 1. Palette locked to `zinc` (14 Dec 2026); the switcher and the other two palettes are gone.
 2. No product pages yet. Next: one page per kind for the first batch in docs/background.md, following section 5a.
-3. Open from the review: fallback font metrics (group 5). Open for Codex: replace `tools/drawings.py` with `docs/illustrations/part_types.py`.
+3. Open from the review: fallback font metrics (group 5).
 4. Language versions (the friend's site has nine) are not started. Plan routes and content structure before building.
 5. After each change, send the diff to Codex for review (docs/codex-tasks.md, Task 3).
 
