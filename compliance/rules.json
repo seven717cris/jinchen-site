@@ -39,6 +39,11 @@
         "pattern": "\\btemporary fenc(e|es|ing)\\b|\\bsite hoarding\\b|\\bhoardings?\\b|\\bcrowd control\\b|\\bbarricades?\\b|\\bpedestrian barriers?\\b|\\bsteel props?\\b|\\bshoring props?\\b|\\bacoustic (barriers?|panels?)\\b|\\bgratings?\\b"
       },
       {
+        "id": "customer-group-lines",
+        "$comment": "Product lines of the existing customer's group (supply agreement, clause 12.6). Added 15 Dec 2026 on top of the red-zone patterns above, which all stay.",
+        "pattern": "\\baccess[- ]ramps?\\b|\\bwalk[- ]?ways?\\b|\\baccess[- ]bridges?\\b|\\bconstruction[- ]hoists?\\b|\\baviation[- ]access\\b|\\baircraft[- ]stands?\\b|\\bwork[- ]?stands?\\b|\\bmaintenance[- ]access\\b|\\baccess[- ]gantr(y|ies)\\b|\\border[- ]?pickers?\\b|\\bsurface[- ]protection\\b|\\bshrink[- ]?wrap(s|ped|ping)?\\b|\\bhand[- ]?rail[- ]clamps?\\b"
+      },
+      {
         "id": "zh-terms",
         "pattern": "护栏|脚手架|扣件|顶托|踢脚板|跳板|爬梯|临边防护|楼梯|围挡|钢格栅"
       }
