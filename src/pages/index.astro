@@ -139,14 +139,17 @@ const words = home.statement.split(' ');
 
 <script>
   // The statement lights up word by word as it scrolls through the screen.
+  // Unlit words keep 3.5:1 contrast. Stops (and shows the plain text) as soon
+  // as the visitor asks for reduced motion, and starts again when they don't.
   const statement = document.querySelector<HTMLElement>('[data-statement]');
-  if (statement && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  if (statement) {
     const words = Array.from(statement.querySelectorAll<HTMLElement>('.w'));
-    statement.classList.add('is-live');
     let lit = -1;
-    let queued = false;
+    let frame = 0;
+    let live = false;
     const update = () => {
-      queued = false;
+      frame = 0;
       const r = statement.getBoundingClientRect();
       const start = innerHeight * 0.85;
       const end = innerHeight * 0.35;
@@ -156,17 +159,32 @@ const words = home.statement.split(' ');
       lit = n;
       words.forEach((w, i) => w.classList.toggle('on', i < n));
     };
-    addEventListener(
-      'scroll',
-      () => {
-        if (!queued) {
-          queued = true;
-          requestAnimationFrame(update);
-        }
-      },
-      { passive: true },
-    );
-    update();
+    const queue = () => {
+      if (live && !frame) frame = requestAnimationFrame(update);
+    };
+    const start = () => {
+      if (live) return;
+      live = true;
+      lit = -1;
+      statement.classList.add('is-live');
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+      update();
+    };
+    const stop = () => {
+      live = false;
+      removeEventListener('scroll', queue);
+      removeEventListener('resize', queue);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      statement.classList.remove('is-live');
+      words.forEach((w) => w.classList.remove('on'));
+    };
+    const sync = () => (reduce.matches ? stop() : start());
+    reduce.addEventListener('change', sync);
+    sync();
+    // Line breaks move when the web font arrives.
+    document.fonts?.ready.then(queue);
   }
 </script>
 
@@ -293,12 +311,13 @@ const words = home.statement.split(' ');
     line-height: 1.16;
     letter-spacing: -0.01em;
   }
+  /* Unlit words: #727e88 on --bg is 3.5:1 (large text needs 3:1). */
   .statement.is-live .w {
-    opacity: 0.22;
-    transition: opacity 0.3s var(--ease);
+    color: #727e88;
+    transition: color 0.3s var(--ease);
   }
   .statement.is-live .w.on {
-    opacity: 1;
+    color: var(--fg);
   }
 
   .figures {

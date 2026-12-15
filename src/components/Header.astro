@@ -87,33 +87,44 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   const header = document.querySelector<HTMLElement>('[data-header]');
   const root = document.documentElement;
 
-  // Products dropdown: opens on click or keyboard, and on hover for mouse users.
+  // "What we make" dropdown. Hovering opens it for a moment; a click on the
+  // arrow (or Enter, Space) pins it open until the next click, Escape, a click
+  // outside or focus leaving it. It never closes while focus is inside.
   const sub = document.querySelector<HTMLElement>('[data-sub]');
   const subToggle = document.querySelector<HTMLButtonElement>('[data-sub-toggle]');
   const subPanel = document.querySelector<HTMLElement>('[data-sub-panel]');
   let closeTimer = 0;
-  const setSub = (open: boolean) => {
+  let pinned = false;
+  const setSub = (open: boolean, pin = false) => {
     if (!subToggle || !subPanel) return;
+    clearTimeout(closeTimer);
+    pinned = open && pin;
     subToggle.setAttribute('aria-expanded', String(open));
     subPanel.hidden = !open;
   };
   if (sub && subToggle && subPanel) {
-    subToggle.addEventListener('click', () => setSub(Boolean(subPanel.hidden)));
+    subToggle.addEventListener('click', () => {
+      if (subPanel.hidden) setSub(true, true);
+      else if (!pinned) setSub(true, true); // opened by hover: the click keeps it open
+      else setSub(false);
+    });
     sub.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !subPanel.hidden) {
         setSub(false);
         subToggle.focus();
       }
     });
+    sub.addEventListener('focusin', () => clearTimeout(closeTimer));
     sub.addEventListener('focusout', (e) => {
       if (!sub.contains(e.relatedTarget as Node | null)) setSub(false);
     });
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       sub.addEventListener('mouseenter', () => {
         clearTimeout(closeTimer);
-        setSub(true);
+        if (subPanel.hidden) setSub(true);
       });
       sub.addEventListener('mouseleave', () => {
+        if (pinned || sub.contains(document.activeElement)) return;
         closeTimer = window.setTimeout(() => setSub(false), 180);
       });
     }
@@ -122,45 +133,78 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     });
   }
 
-  // Full-screen menu on small screens.
+  // Full-screen menu on small screens. While it is open, Tab moves only
+  // between the Close button and the menu's links; everything else is inert.
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const outside = () =>
+    document.querySelectorAll<HTMLElement>(
+      '.skip-link, [data-header] .wordmark, [data-header] .nav, [data-header] .cta, main, footer',
+    );
+  const placeMenu = () => {
+    if (!menu || !header) return;
+    // Start the menu below the bar, wherever the bar sits (the preview banner can push it down).
+    const barBottom = Math.max(header.getBoundingClientRect().bottom, 0);
+    menu.style.setProperty('--menu-top', `${Math.round(barBottom) + 28}px`);
+  };
+  const menuOpen = () => Boolean(menu && !menu.hidden);
   const setMenu = (open: boolean) => {
     if (!menu || !menuToggle) return;
-    // Start the menu below the bar, wherever the bar sits (the preview banner can push it down).
-    const barBottom = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
-    menu.style.setProperty('--menu-top', `${Math.round(barBottom) + 28}px`);
+    placeMenu();
     menu.hidden = !open;
     menuToggle.setAttribute('aria-expanded', String(open));
     root.classList.toggle('menu-open', open);
     header?.classList.remove('is-hidden');
-    // Keep keyboard focus inside the menu while it covers the page.
-    document.querySelectorAll('main, footer').forEach((el) => el.toggleAttribute('inert', open));
+    outside().forEach((el) => el.toggleAttribute('inert', open));
     if (open) menu.querySelector<HTMLElement>('a')?.focus();
   };
-  menuToggle?.addEventListener('click', () => setMenu(Boolean(menu?.hidden)));
+  menuToggle?.addEventListener('click', () => setMenu(!menuOpen()));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menu && !menu.hidden) {
+    if (!menuOpen() || !menu || !menuToggle) return;
+    if (e.key === 'Escape') {
       setMenu(false);
-      menuToggle?.focus();
+      menuToggle.focus();
+      return;
     }
+    if (e.key !== 'Tab') return;
+    const ring = [menuToggle, ...menu.querySelectorAll<HTMLElement>('a[href], button')];
+    const at = ring.indexOf(document.activeElement as HTMLElement);
+    const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
+    e.preventDefault();
+    ring[next].focus();
   });
+  // The bar can change height while the menu is open (text size, banner, rotation).
+  if (header && 'ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      if (menuOpen()) placeMenu();
+    }).observe(header);
+  }
   matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
-    if (e.matches) setMenu(false);
+    if (!e.matches || !menuOpen()) return;
+    const hadFocus =
+      menu?.contains(document.activeElement) || document.activeElement === menuToggle;
+    setMenu(false);
+    // The menu button is gone at this width: hand focus to the visible navigation.
+    if (hadFocus) header?.querySelector<HTMLElement>('.nav-link')?.focus();
   });
 
-  // Hide the bar while scrolling down, bring it back on the way up.
+  // Hide the bar while scrolling down, bring it back on the way up. It stays
+  // while the menu or dropdown is open or while it has keyboard focus.
   let lastY = scrollY;
   let ticking = false;
+  const busy = () =>
+    root.classList.contains('menu-open') ||
+    Boolean(subPanel && !subPanel.hidden) ||
+    Boolean(header?.querySelector(':focus-visible'));
   const onScroll = () => {
     const y = scrollY;
     header?.classList.toggle('is-scrolled', y > 8);
-    const busy = root.classList.contains('menu-open') || (subPanel && !subPanel.hidden);
-    if (!busy && y > 160 && y > lastY + 6) header?.classList.add('is-hidden');
+    if (!busy() && y > 160 && y > lastY + 6) header?.classList.add('is-hidden');
     else if (y < lastY - 6 || y <= 160) header?.classList.remove('is-hidden');
     lastY = y;
     ticking = false;
   };
+  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
   addEventListener(
     'scroll',
     () => {
@@ -194,6 +238,10 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   }
   .site-header.is-hidden {
     transform: translateY(-100%);
+  }
+  /* Never hide the bar while something in it has keyboard focus. */
+  .site-header.is-hidden:has(:focus-visible) {
+    transform: none;
   }
   :global(html.menu-open) .site-header {
     --fg: var(--on-deep);

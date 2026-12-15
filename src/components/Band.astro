@@ -128,6 +128,12 @@ const rows = [
   .motion:focus-visible {
     outline-color: var(--on-band);
   }
+  /* Nothing moves under reduced motion, so the button would do nothing. */
+  @media (prefers-reduced-motion: reduce) {
+    .motion {
+      display: none;
+    }
+  }
   @keyframes band-slide {
     to {
       transform: translateX(-100%);

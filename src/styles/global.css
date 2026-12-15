@@ -529,6 +529,16 @@ details.faq > div {
   ::view-transition-new(root) {
     animation: vt-in 0.22s var(--ease) 0.12s both;
   }
+  /* The header (view-transition-name: site-header) doesn't cross-fade: the
+     old one is dropped and the new one shows at once, so two headers in
+     different states never overlap. */
+  ::view-transition-group(site-header),
+  ::view-transition-new(site-header) {
+    animation: none;
+  }
+  ::view-transition-old(site-header) {
+    display: none;
+  }
 }
 @keyframes vt-out {
   to {
