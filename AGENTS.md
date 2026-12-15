@@ -134,7 +134,8 @@ The site promises that files are deleted 90 days after the inquiry unless the tw
 | quantity | string | optional, max 200 |
 | message | string | required, 10 to 5000 chars |
 | files | file[] | optional, max 5: .pdf .dxf .step .stp .dwg .png .jpg .jpeg. Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
-| consent | true / "true" | required |
+| consent | "true" | required by the browser form; if sent to the API it must be "true" |
+| configs | string | optional, up to 8192 bytes; reserved for the configurator |
 | website | string | honeypot; must be empty |
 | cf-turnstile-response | string | required when TURNSTILE_SECRET_KEY is set |
 
@@ -142,15 +143,14 @@ Responses:
 
 - 200 `{ "ok": true, "id": "<uuid>" }` for JSON. For a form post whose `Accept` includes `text/html`: 303 to `/thank-you/`.
 - Honeypot filled: answer exactly like success, but store and send nothing.
-- 400 `{ "ok": false, "error": "validation", "fields": { "<field>": "<message>" } }`. Messages are short instructions in the site's voice, for example "Enter your email address."
-- 400 `{ "ok": false, "error": "turnstile" }` when the token is missing or invalid.
+- Errors include `{ "ok": false, "errors": [{ "field": "...", "message": "..." }] }`. HTTP 400 also supplies `error` (validation or turnstile) and `fields` for the current form. HTML POST errors redirect with 303 to `/contact/?error=<code>`.
 - 405 for other methods (with `Allow: POST`), 413 over the size limits, 415 other content types.
-- 429 `{ "ok": false, "error": "rate_limited" }` after 5 stored inquiries from the same IP hash in 60 minutes.
-- 500 `{ "ok": false, "error": "server" }` only when both storing and notifying fail.
+- 429 after 5 accepted inquiries from the same IP hash in 60 minutes.
+- 500 when validation services or storage are unavailable and submission cannot be completed.
 
-Behaviour: store first in D1, then send the notification email. If the email fails, keep the row with `notified = 0` and still return 200. If storing fails but the email succeeds, return 200 and log the error.
+Behaviour: reserve a D1 rate-limit slot, write private R2 objects, insert in D1 and notify. If email fails, keep the row with `status = 'pending'` and return 200. If the insert fails but Graph accepts the email, return 200 and log the error.
 
-Bindings and settings: `DB` (D1), `ASSETS` (static assets), `SEND_EMAIL` (email binding to the verified sales mailbox), vars `INQUIRY_TO`, `INQUIRY_FROM`, secrets `TURNSTILE_SECRET_KEY`, `IP_HASH_SALT`.
+Bindings: `DB` (D1), `FILES` (private R2), `ASSETS` (static assets). See [the deployment checklist](docs/api-inquiry.md) for Wrangler secrets, Graph, the mandatory 90-day R2 lifecycle rule and the daily cleanup.
 
 ## 7. Who does what
 
