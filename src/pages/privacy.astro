@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site } from '../data/site';
+
+// TODO(owner): have this policy reviewed before launch, and set the date
+// to the day it takes effect.
+const updated = '14 December 2026';
+---
+
+<Base
+  title="Privacy policy"
+  description="How JINCHEN handles the details you send through the inquiry form on this website."
+>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/privacy/', label: 'Privacy' },
+      ]}
+    />
+    <h1>Privacy policy</h1>
+    <p class="muted">Last updated {updated}</p>
+  </div>
+
+  <div class="wrap policy">
+  <article class="prose">
+    <h2>Who we are</h2>
+    <p>
+      This website is run by {site.legalName}, {site.location}. In this policy, "we" means that company.
+      {
+        site.email ? (
+          <>
+            For any privacy question, email <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </>
+        ) : (
+          <> For any privacy question, write to us through the inquiry form.</>
+        )
+      }
+    </p>
+
+    <h2>What we collect</h2>
+    <p>When you send an inquiry, we receive what you type into the form:</p>
+    <ul>
+      <li>your name and email address</li>
+      <li>company, country and phone or WhatsApp number, if you give them</li>
+      <li>the products, quantities and requirements you describe</li>
+    </ul>
+    <p>
+      To protect the form from spam we also record a one-way hash of your IP address and the type of
+      browser you used, and the form runs an automated check from Cloudflare Turnstile.
+    </p>
+
+    <h2>Why we use it</h2>
+    <p>
+      We use your details to reply to your inquiry, prepare quotes and follow up on that inquiry. We
+      don't sell your details and don't use them for advertising.
+    </p>
+
+    <h2>Where it's stored</h2>
+    <p>
+      The website, the inquiry database and the notification email run on Cloudflare's network, which
+      may process data outside your country. Our team reads inquiries in China.
+    </p>
+
+    <h2>How long we keep it</h2>
+    <p>
+      We keep inquiry records for up to 24 months after our last contact with you. If we do business
+      together, we keep the records that accounting and export rules require.
+    </p>
+
+    <h2>Your choices</h2>
+    <p>
+      You can ask us to show you, correct or delete the details we hold about you. We'll answer within
+      30 days.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>
+      This website doesn't use advertising or tracking cookies. The spam check on the inquiry form may
+      set a cookie that it needs to work.
+    </p>
+
+    <h2>Changes</h2>
+    <p>If we change this policy, we'll update the date at the top of this page.</p>
+  </article>
+  </div>
+</Base>
+
+<style>
+  .policy {
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+  .policy h2:first-child {
+    margin-top: 0.6em;
+  }
+</style>

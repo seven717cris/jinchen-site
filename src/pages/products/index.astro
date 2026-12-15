@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+
+const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
+const products = (await getCollection('products', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const categoryNames = categories.map((c) => c.data.title.toLowerCase());
+const listed =
+  categoryNames.length > 1
+    ? `${categoryNames.slice(0, -1).join(', ')} and ${categoryNames.at(-1)}`
+    : (categoryNames[0] ?? 'steel parts');
+const pageTitle = `Products: ${listed}`;
+const pageDescription = `All products made to order by JINCHEN, a trading company in Nanjing with its own factory in the same city: ${listed}.`;
+const origin = Astro.site!;
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/products/', origin).href },
+  ],
+};
+---
+
+<Base title={pageTitle} description={pageDescription} jsonLd={[breadcrumbLd]}>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/products/', label: 'Products' },
+      ]}
+    />
+    <h1>Products</h1>
+    <p class="lede">
+      Every item below is made to order. Pick the closest size or send your own drawing.
+    </p>
+  </div>
+
+  {
+    categories.map((c) => (
+      <section class="category" aria-labelledby={`cat-${c.id}`}>
+        <div class="wrap">
+          <div class="cat-head">
+            <h2 id={`cat-${c.id}`}>
+              <a href={`/products/${c.id}/`}>{c.data.title}</a>
+            </h2>
+            <p class="muted">{c.data.summary}</p>
+          </div>
+          <ul class="grid">
+            {products
+              .filter((p) => p.data.category.id === c.id)
+              .map((p) => (
+                <li class="item">
+                  <a class="item-link" href={`/products/${c.id}/${p.id}/`}>
+                    <img
+                      src={p.data.images[0].src}
+                      alt=""
+                      width={p.data.images[0].width}
+                      height={p.data.images[0].height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span class="item-title">{p.data.title}</span>
+                  </a>
+                  <p class="muted small">{p.data.summary}</p>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .category {
+    padding-block: clamp(48px, 6vw, 88px);
+    border-top: 1px solid var(--rule);
+  }
+  .category:last-of-type {
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+  .cat-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 48px;
+    align-items: end;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .cat-head h2 a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .cat-head h2 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .cat-head p {
+    justify-self: end;
+    max-width: 48ch;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 36px 24px;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+  }
+  .item-link {
+    display: grid;
+    gap: 14px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .item-link img {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--rule);
+    transition: border-color 0.2s var(--ease);
+  }
+  .item-title {
+    font-size: 1.15rem;
+    font-weight: 640;
+  }
+  .item-link:hover .item-title {
+    text-decoration: underline;
+  }
+  .item-link:hover img {
+    border-color: var(--fg);
+  }
+  @media (max-width: 760px) {
+    .cat-head {
+      grid-template-columns: 1fr;
+    }
+    .cat-head p {
+      justify-self: start;
+    }
+  }
+</style>

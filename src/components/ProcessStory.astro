@@ -1,0 +1,232 @@
+---
+/**
+ * The route an order takes, step by step. On wide screens the picture
+ * stays in place while the steps scroll past; on phones each step shows
+ * its own picture. Steps without a photo keep the previous picture.
+ */
+import Photo from './Photo.astro';
+import { site, steps } from '../data/site';
+
+interface Props {
+  title?: string;
+  lede?: string;
+}
+
+const {
+  title = 'From your drawing to a packed container',
+  lede = 'Every order follows the same route. Not every part needs every step.',
+} = Astro.props;
+
+// Pictures for the fixed frame: real photos, plus "what to shoot" frames in the preview.
+const stage = steps
+  .map((s, i) => ({ step: i, s }))
+  .filter(({ s }) => s.media || site.preview);
+const stageFor = (i: number) => {
+  let found = 0;
+  stage.forEach((item, k) => {
+    if (item.step <= i) found = k;
+  });
+  return found;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="process on-deep" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="process-title">{title}</h2>
+      <p class="lede">{lede}</p>
+      {
+        site.preview && (
+          <p class="preview-note" lang="zh-CN">
+            预览说明：没照片的步骤显示"该拍什么"。所有照片都不能出现给现有客户做的产品。
+          </p>
+        )
+      }
+    </div>
+
+    <div class:list={['story', { 'has-stage': stage.length > 0 }]} data-story>
+      {
+        stage.length > 0 && (
+          <div class="stage" aria-hidden="true">
+            <div class="stage-frame">
+              {stage.map(({ s }, k) => (
+                <div class="stage-item" data-stage-item={k} data-active={k === 0 ? 'true' : undefined}>
+                  <Photo media={s.media} shot={s.shot} title={s.name} ratio="4 / 3" />
+                </div>
+              ))}
+            </div>
+            <p class="count">
+              <span data-count>01</span> / {pad(steps.length)}
+            </p>
+          </div>
+        )
+      }
+
+      <ol class="steps">
+        {
+          steps.map((s, i) => (
+            <li class="step" data-step={i} data-stage={stageFor(i)}>
+              <span class="num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <div class="body">
+                <h3>{s.name}</h3>
+                <p class="where">{s.equipment ?? s.where}</p>
+                <p class="muted">{s.detail}</p>
+              </div>
+              {(s.media || site.preview) && (
+                <div class="inline-photo">
+                  <Photo
+                    media={s.media}
+                    shot={s.shot}
+                    title={s.name}
+                    ratio="4 / 3"
+                    sizes="100vw"
+                  />
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
+    const items = story.querySelectorAll<HTMLElement>('[data-stage-item]');
+    const count = story.querySelector<HTMLElement>('[data-count]');
+    const steps = story.querySelectorAll<HTMLElement>('[data-step]');
+    story.classList.add('is-live');
+    const activate = (step: HTMLElement) => {
+      steps.forEach((s) => s.toggleAttribute('data-current', s === step));
+      const k = step.dataset.stage;
+      items.forEach((item) => item.toggleAttribute('data-active', item.dataset.stageItem === k));
+      if (count) count.textContent = String(Number(step.dataset.step) + 1).padStart(2, '0');
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) activate(e.target as HTMLElement);
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    steps.forEach((s) => io.observe(s));
+    if (steps[0]) activate(steps[0]);
+  });
+</script>
+
+<style>
+  .process {
+    padding-block: clamp(88px, 11vw, 160px);
+  }
+  .head {
+    display: grid;
+    gap: 18px;
+    max-width: 900px;
+    margin-bottom: clamp(48px, 6vw, 88px);
+  }
+  .preview-note {
+    padding: 10px 14px;
+    border: 1px dashed var(--rule);
+    color: var(--fg-2);
+    font-size: 0.9rem;
+  }
+
+  .story.has-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+  .stage {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .stage-frame {
+    display: grid;
+  }
+  .stage-item {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 0.45s var(--ease);
+  }
+  .stage-item[data-active] {
+    opacity: 1;
+  }
+  .count {
+    margin-top: 14px;
+    color: var(--fg-2);
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    gap: 0 18px;
+    padding-block: 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .is-live .step {
+    transition: opacity 0.35s var(--ease);
+  }
+  .is-live.has-stage .step {
+    min-height: 46vh;
+    align-content: center;
+    opacity: 0.42;
+  }
+  .is-live.has-stage .step[data-current] {
+    opacity: 1;
+  }
+  .num {
+    color: var(--fg-2);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.35em;
+  }
+  .body {
+    display: grid;
+    gap: 8px;
+  }
+  .body h3 {
+    font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+    font-stretch: 76%;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .where {
+    color: var(--fg);
+    font-weight: 560;
+  }
+  .inline-photo {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .story.has-stage {
+      display: block;
+    }
+    .stage {
+      display: none;
+    }
+    .is-live.has-stage .step {
+      min-height: 0;
+      opacity: 1;
+    }
+    .inline-photo {
+      display: block;
+      grid-column: 1 / -1;
+      margin-top: 22px;
+    }
+  }
+</style>

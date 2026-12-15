@@ -1,0 +1,4222 @@
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/.gitignore b/.gitignore
+--- a/.gitignore	2026-12-14 16:04:21.000000000 +0800
++++ b/.gitignore	2026-12-14 21:10:57.524918725 +0800
+@@ -8,3 +8,6 @@
+ .dev.vars
+ .DS_Store
+ *.log
++
++# Owner originals for tools/photos.py (may show other customers goods)
++photos-original/
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md	2026-12-14 16:32:51.000000000 +0800
++++ b/AGENTS.md	2026-12-14 21:11:38.694814121 +0800
+@@ -2,7 +2,7 @@
+ 
+ Read this file before changing anything in the repository. It is the single source of truth for any agent (Claude Code, Codex, Cursor, Antigravity or another tool) and for people working on the site.
+ 
+-> 给老板的一句话：本站只卖"模板配件、螺旋地桩"这类与现有 OEM 客户无关的建筑五金。下面的"红线"来自已签的供货协议，任何工具、任何人改网站都必须遵守。
++> 给老板的一句话：产品线还没定，现在网站上的产品只是示例。不管以后卖什么，下面的"红线"来自已签的供货协议，任何工具、任何人改网站都必须遵守。
+ 
+ ## 1. What this site is
+ 
+@@ -10,7 +10,7 @@
+ - Audience: overseas buyers of construction hardware: distributors, contractors' purchasing teams, solar and fencing installers.
+ - Job of the site: show that we can make the product to the buyer's drawing, and turn visits into quote requests.
+ - Product lines: **not decided yet.** Formwork accessories and ground screws are example content so the pages can be reviewed. Everything is made to order.
+-- Status: v1 preview. Contact details, domain and Turnstile keys are not set yet (see section 8).
++- Status: v2 preview (redesign with real factory photos, 14 Dec 2026). Contact details, domain and Turnstile keys are not set yet (see section 8). Where work stands: section 11.
+ 
+ ## 2. Red lines (do not cross)
+ 
+@@ -20,16 +20,18 @@
+ 2. **Stay out of the customer's product categories.** No products in these areas: guardrails and edge protection, scaffolding and scaffold parts, ladders, stairs, work platforms, walkways, ramps and bridges for access, temporary fencing, hoarding, crowd control, steel props, gratings. Adding anything close to these needs the owner's written OK first, because the agreement requires one month's notice before marketing similar or competing products.
+ 3. **Never use the customer's material.** Their drawings, specifications, tooling and fixture designs, and anything developed while making their goods, stay out of this repository and out of product content.
+ 4. **No claim without evidence.** Certifications, standards compliance, load ratings, coating thickness, stock levels, sales figures, superlatives ("leading", "No.1"), years in business and customer counts are only allowed when `compliance/evidence.json` lists a document we hold. Until then, write what we do ("we can test samples"), not what a test would show.
+-5. **Label every image honestly.** Renders are captioned "3D rendering". Drawings are captioned "not to scale". Photos must be of our own products or factory and listed in `compliance/photos.json`. The `Drawing` component writes these captions; don't bypass it.
++5. **Label every image honestly.** Renders are captioned "3D rendering". Drawings are captioned "not to scale". Photos must be of our own products or factory and listed in `compliance/photos.json`. The `ProductImage` and `Photo` components write these captions; don't bypass them.
+ 6. **Check design patents before copying any other company's product appearance**, in China and in the target markets. Prefer generic, standard shapes and our own design details.
++7. **Photos show our own factory and machines only.** Crop out goods made for other customers (galvanized panels, posts with base plates, barriers, mesh panels, frames), die and fixture shelves (customer tooling belongs to the customer), the factory name sign, screens and people. Strip location data. See section 5c.
++8. **Borrow style, not content.** The site takes its structure from award-winning industrial sites and a friend's site (wenzhouroller.com). Never copy their text, images, code or brand colours (black, red, white).
+ 
+ ## 3. Stack and hosting
+ 
+-- Astro 7, static output, TypeScript strict. No UI framework; one small client script for the inquiry form.
++- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, product list, inquiry form). No 3D, no video, no third-party scripts (owner's decision).
+ - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
+ - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
+ - Security and cache headers: `public/_headers`.
+-- Product illustrations: `tools/drawings.py` generates `public/drawings/*.svg` and `src/assets/hero-ground-screw.svg`. Re-run it after editing; replace with renders or photos later.
++- Product illustrations: `tools/drawings.py` generates `public/drawings/*.svg` (example products). Factory photos: `tools/photos.py` (section 5c).
+ 
+ ## 4. Directory map
+ 
+@@ -40,11 +42,14 @@
+   content/products/      one Markdown file per product
+   data/site.ts           company facts and in-house processes; null = hidden
+   layouts/Base.astro     <head>, SEO, JSON-LD Organization, preview banner
+-  components/            Header, Footer, Drawing, SizeTable, InquiryForm, ...
++  components/            Header, Footer, Band (scrolling words), LineList (product lines),
++                         ProcessStory, Photo, ProductImage, SizeTable, InquiryForm,
++                         PaletteSwitcher (preview only), ...
+   pages/                 routes; products/[category]/[slug].astro is the product page
+-public/                  fonts, drawings, favicon, _headers
++public/                  fonts, drawings, images/factory (photos), favicon, _headers
+ compliance/              rules.json, evidence.json, photos.json
+ tools/drawings.py        illustration generator
++tools/photos.py          photo crop and export (config: tools/photos.config.json)
+ worker/                  Cloudflare Worker for /api/inquiry (Codex)
+ scripts/                 compliance lint and link check (Codex)
+ ```
+@@ -68,9 +73,24 @@
+ 
+ 1. Delete or replace the files in `src/content/categories/` and `src/content/products/`. Start new ones from `docs/templates/`.
+ 2. Put renders or photos in `public/images/products/<product-id>/` (WebP or JPEG, 800 and 1600 px wide). Drawings go in `public/drawings/`.
+-3. Update `home` in `src/data/site.ts`: headline, lede, description and `heroImage`.
++3. Update `home` in `src/data/site.ts`: headline, lede, description, `heroPhoto` and the band words.
+ 4. Run the build, the compliance lint and the link check. Nothing else in `src/` should need to change.
+ 
++## 5b. Design system
++
++- Palettes in `src/styles/global.css`: `zinc` (default), `stone`, `concrete`. Each is a light ground, one deep tone for dark sections, one muted accent and a band colour. No bright or saturated colours (owner's request). The preview build shows a switcher; production uses `site.palette`.
++- Components use semantic variables (`--fg`, `--fg-2`, `--rule`, `--link`, `--btn-*`). Add `class="on-deep"` to a section to switch it to the dark tone.
++- Type: Archivo only. Display sizes use the condensed end of the width axis (68–76%), the wordmark the wide end (125%). Sentence case; no all-caps labels.
++- Motion: one load movement (hero lines settle from wide to condensed), the scrolling band (with a pause control, remembered per visitor), the statement lighting up word by word, the process story. All of it stops under `prefers-reduced-motion`. Don't add fade-ins to every section.
++- Photos get one shared grade (`.photo` in global.css: lower saturation, soft-light tint from the palette). Product pictures sit in plain white frames (`.frame`).
++
++## 5c. Photos
++
++- Owner originals go in `photos-original/` (ignored by git: some show other customers' goods). Crops live in `tools/photos.config.json`; run `python3 tools/photos.py` to export WebP at two widths.
++- Register every exported file in `compliance/photos.json` and reference it from `photos` in `src/data/site.ts`.
++- Prefer close-ups (cut edges, threads, welds, galvanized surfaces, hands measuring, packed pallets): they look professional and don't show the size of the workshop. `steps[].shot` holds the shot list; the preview shows it where a photo is missing.
++- Used now: laser tube cutter, plate shear, press brake, tube bender, welding robot, spot welder. Not used: wide workshop shots and yard shots (galvanized panels, posts with base plates, red barriers, mesh panels and frames are visible), die shelves (customer tooling).
++
+ ## 6. Inquiry API contract
+ 
+ `POST /api/inquiry`, implemented in `worker/` (Codex).
+@@ -122,6 +142,10 @@
+   - thread sizes D15 and D20 on our thread rolling machine;
+   - the process claims: checks before galvanizing and before packing, thread fit checks, re-tapping after galvanizing, samples before production;
+   - the documents offered on /factory/ (check records, photos and videos, zinc thickness readings, mill test reports).
++- Pick the palette with the switcher on the preview, then set `palette` in `src/data/site.ts`.
++- Fill `figures` in `src/data/site.ts` (machines, factory floor, export markets) with real numbers backed by documents, or leave them null: the live site shows figures only when at least three are confirmed.
++- Confirm the machine list: plate shear, tube bender and spot welder were added from the photos. Confirm "Laser tube cutter" and "Hydraulic tube bender" are the right names.
++- Shoot close-ups for the steps without photos (punching, thread rolling, galvanizing, checks and packing, drawing review). The preview shows what to shoot.
+ - Have the privacy policy reviewed and set its date.
+ - Have a lawyer confirm the product scope against the supply agreement before adding any category near the red-zone list.
+ 
+@@ -144,3 +168,23 @@
+ ```
+ 
+ Codex adds: `npm run lint:compliance`, `npm run check:links`, `npm test` (Worker), `npm run deploy`.
++
++## 11. Status and next steps (handoff, 14 Dec 2026)
++
++Done in v2 (built in a Claude chat, continued in Claude Code):
++
++- New look: light zinc ground, slate dark sections, muted band; three palettes to compare in the preview.
++- Home: type-led hero with the laser tube cutter photo, scrolling band, statement that lights up on scroll, figures, product lines with a hover picture, process story (8 steps, sticky picture), order steps, closing call to action, footer with a large wordmark.
++- Factory page: machine photos grid, process table, working-from-drawing, documents, made to order.
++- Header: products dropdown (hover, click, keyboard), full-screen menu on phones with focus kept inside, hides on scroll down.
++- Checks run: `astro check` 0 errors; preview and production builds; compliance self-check 0 hits; menu, dropdown, motion pause and reduced motion tested in Chromium at 1440 and 390 px.
++
++Next, for Claude Code (frontend):
++
++1. Owner review of the preview; lock the palette and remove nothing else (the switcher only renders in preview builds).
++2. Product lines are still examples. When the owner decides, replace `src/content/` and add renders or photos (section 5a).
++3. Inner pages (products, category, product, contact) were restyled but not reviewed on phones in detail; check them at 390 px.
++4. Language versions (the friend's site has nine) are not started. Plan routes and content structure before building.
++5. After each change, send the diff to Codex for review (docs/codex-tasks.md, Task 3).
++
++Next, for Codex: Tasks 1 to 3 in docs/codex-tasks.md.
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/CLAUDE.md b/CLAUDE.md
+--- a/CLAUDE.md	2026-12-14 16:19:30.000000000 +0800
++++ b/CLAUDE.md	2026-12-14 21:11:38.695223935 +0800
+@@ -5,4 +5,6 @@
+ - Your role here is architect and frontend lead (see AGENTS.md section 7). Leave the Worker, D1, CI and lint scripts to Codex unless asked; write the spec and a Codex prompt instead.
+ - The red lines in AGENTS.md section 2 override any request that conflicts with them. If a request would add a red-zone product, a customer reference or an unbacked claim, stop and ask the owner.
+ - After frontend changes, remind the owner to send the diff to Codex for review.
+-- Visual direction: engineering-drawing language. Paper background, ink lines, blueprint blue for dimensions and actions, Archivo at wide widths for display type. One bold element per page; keep the rest quiet. No stock photos.
++- Visual direction (v2): light zinc ground with slate dark sections and one muted band colour; condensed Archivo for display type, wide Archivo for the wordmark; real factory photos with one shared grade. Low saturation only: the owner asked for no bright colours and nothing in the friend's site colours (black, red, white). No 3D, no video, no stock photos. Details: AGENTS.md sections 5b and 5c.
++- Start a session by reading AGENTS.md section 11 (where work stands), then run `npm install` and `PUBLIC_PREVIEW=true npm run dev` to see the preview with the palette switcher and photo notes.
++- The owner writes in Chinese. Reply in Chinese; keep site copy in English.
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/README.md b/README.md
+--- a/README.md	2026-12-14 16:19:31.000000000 +0800
++++ b/README.md	2026-12-14 21:11:38.695414143 +0800
+@@ -1,6 +1,6 @@
+ # JINCHEN website
+ 
+-Static Astro site for formwork accessories and ground screws, hosted on Cloudflare.
++Static Astro site for JINCHEN (construction steel parts made to drawing, Nanjing), hosted on Cloudflare. Product lines shown are examples until the owner decides.
+ 
+ Start with [AGENTS.md](AGENTS.md): it has the red lines, the architecture and who does what.
+ 
+@@ -9,7 +9,7 @@
+ npm run dev
+ ```
+ 
+-Preview build (banner on, inquiries off, noindex):
++Preview build (banner, palette switcher and photo notes on; inquiries off; noindex):
+ 
+ ```
+ PUBLIC_PREVIEW=true npm run build
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/compliance/photos.json b/compliance/photos.json
+--- a/compliance/photos.json	2026-12-14 16:18:36.000000000 +0800
++++ b/compliance/photos.json	2026-12-14 17:15:02.529777034 +0800
+@@ -1,4 +1,82 @@
+ {
+-  "$comment": "Every image with kind: photo must be listed here. Photos must show our own products or factory, and must never show goods made for the existing OEM customer (see AGENTS.md > Red lines).",
+-  "entries": []
++  "$comment": "Every image with kind: photo must be listed here. Photos must show our own products or factory, and must never show goods made for the existing OEM customer (see AGENTS.md > Red lines). Each entry lists the exact files; the lint matches <img> src and srcset against them.",
++  "entries": [
++    {
++      "files": [
++        "public/images/factory/laser-tube-cutter-portrait-1200.webp",
++        "public/images/factory/laser-tube-cutter-portrait-640.webp"
++      ],
++      "shows": "Laser tube cutter (cutting head, chuck and a square tube)",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/laser-tube-cutter-1400.webp",
++        "public/images/factory/laser-tube-cutter-700.webp"
++      ],
++      "shows": "Laser tube cutter, cutting head above a square tube",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/welding-robot-1000.webp",
++        "public/images/factory/welding-robot-520.webp"
++      ],
++      "shows": "Welding robot and positioner at work",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_0026.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/plate-shear-1180.webp",
++        "public/images/factory/plate-shear-600.webp"
++      ],
++      "shows": "Hydraulic plate shear",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/press-brake-800.webp",
++        "public/images/factory/press-brake-480.webp"
++      ],
++      "shows": "Press brake (upper part)",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/tube-bender-1600.webp",
++        "public/images/factory/tube-bender-800.webp"
++      ],
++      "shows": "Hydraulic tube bender",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_0031.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    },
++    {
++      "files": [
++        "public/images/factory/spot-welder-1050.webp",
++        "public/images/factory/spot-welder-540.webp"
++      ],
++      "shows": "Resistance spot welder with chiller",
++      "place": "Our factory, Nanjing",
++      "source": "Owner's photo IMG_0030.jpeg, sent 2026-12-14",
++      "taken": "Before 2026-12-14 (no date in the file)",
++      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped."
++    }
++  ]
+ }
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/docs/codex-tasks.md b/docs/codex-tasks.md
+--- a/docs/codex-tasks.md	2026-12-14 16:22:34.000000000 +0800
++++ b/docs/codex-tasks.md	2026-12-14 21:12:14.669627948 +0800
+@@ -61,7 +61,8 @@
+   a) forbidden patterns: scan the source globs as raw text, and dist HTML with tags stripped but keeping alt and title attributes, meta content and JSON-LD text. Decode HTML entities before matching. Any match is an error with file, line (for source files) and a 60-character excerpt.
+   b) entries with "fromEnv" read a JSON array of regex strings from that environment variable (COMPLIANCE_PRIVATE_TERMS). In CI (CI=true) a missing or invalid value is an error; locally it is a warning. Never print the patterns' values in output.
+   c) claims patterns: an error unless compliance/evidence.json has an entry with the same claim id whose files include the source file. For dist pages, map /products/<category>/<id>/ to src/content/products/<id>.md, category pages to src/content/categories/<id>.md, and other pages to their .astro file.
+-  d) images in dist: <img data-kind="render"> must sit in a <figure> whose <figcaption> matches ^3D rendering; data-kind="drawing" captions must contain "not to scale"; data-kind="photo" src must be listed in compliance/photos.json.
++  d) images in dist: <img data-kind="render"> must sit in a <figure> whose <figcaption> matches ^3D rendering; data-kind="drawing" captions must contain "not to scale"; data-kind="photo": the src and every srcset URL must be listed in compliance/photos.json (entries list files as public/... paths, so prefix the URL with public).
++  g) production mode: dist must not contain preview-only markup (class palette-switch, class photo-slot, the text "Preview build").
+   e) no file under public/ whose path matches a forbidden pattern.
+   f) production mode (PUBLIC_PREVIEW is not "true"): SITE_URL set and not containing example.com; the email field in src/data/site.ts not null (a regex on the file is enough); PUBLIC_TURNSTILE_SITE_KEY set.
+   Output a readable list and exit 1 on any error; --json prints machine-readable results.
+@@ -86,3 +87,36 @@
+ 
+ Do not change the patterns in compliance/rules.json or any frontend file. If you think a rule is wrong, say so in your summary.
+ ```
++
++## Task 3: review the v2 redesign (frontend)
++
++The v2 redesign was built by Claude (frontend lead). This is Codex's cross-review. The full change from v1.1 is in docs/review/v1.1-to-v2.diff.
++
++```
++Read AGENTS.md (sections 2, 5b, 5c, 9 and 11) and CLAUDE.md, then review the v2 redesign in docs/review/v1.1-to-v2.diff. Frontend only; do not redesign anything.
++
++Check and report each finding with file:line and a suggested fix:
++1. Logic holes and edge cases in the client scripts:
++   - src/components/Header.astro: dropdown (hover, click, keyboard, focusout, outside click, Escape), mobile menu (inert on main and footer, focus to first link and back to the button, --menu-top under the preview banner), hide on scroll.
++   - src/components/Band.astro: motion toggle and storage errors.
++   - src/components/LineList.astro: pointer-follow loop starts and stops.
++   - src/components/ProcessStory.astro: IntersectionObserver and the data-stage mapping when steps have no photo.
++   - src/pages/index.astro: the statement script.
++   - src/components/PaletteSwitcher.astro and the inline script in src/layouts/Base.astro.
++2. Null risks: home.heroPhoto null, steps without media in a production build, fewer than 3 confirmed figures, a category with no products, an empty otherEquipment list.
++3. Race conditions: CSS view transitions with scripts, resizing across 900 px while the menu is open, scroll events before fonts load.
++4. Accessibility: keyboard order, visible focus, aria-expanded and aria-controls, reduced motion, alt text, contrast in all three palettes (text 4.5:1, large text 3:1) including the band and the photo captions.
++5. Performance: srcset and sizes, the eager hero image, layout shift (font swap, aspect-ratio boxes), JS per page.
++6. Compliance: no preview-only content in a production build; every photo registered in compliance/photos.json.
++
++Deliverable: docs/review/v2-review.md, findings ranked blocker / should fix / nit. Fix only blockers that are one line and clearly safe; list everything else for Claude Code.
++
++Commands:
++npm ci
++npm run check
++PUBLIC_PREVIEW=true npm run build && npx astro preview
++npx astro build --outDir /tmp/dist-prod
++npx lighthouse http://localhost:4321/ --form-factor=mobile --only-categories=performance,accessibility,seo
++
++Acceptance: the report covers all six areas; Lighthouse mobile performance >= 90, accessibility >= 95, SEO >= 95, or a finding that explains the gap.
++```
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/assets/hero-ground-screw.svg b/src/assets/hero-ground-screw.svg
+--- a/src/assets/hero-ground-screw.svg	2026-12-14 16:16:05.000000000 +0800
++++ b/src/assets/hero-ground-screw.svg	1970-01-01 08:00:00.000000000 +0800
+@@ -1 +0,0 @@
+-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-labelledby="t d"><title id="t">Ground screw with flange head, annotated with the four steps used to make it</title><desc id="d">Side view of a ground screw: a punched flange plate, a laser-cut tube, a welded helix flight and a pointed tip. Numbered callouts: 1 laser tube cutting, 2 punching, 3 robotic welding, 4 hot-dip galvanizing. Dimension letters L, B, D and P.</desc><line x1="84.0" y1="214.0" x2="1112.0" y2="214.0" stroke="#8A949C" stroke-width="1.1" stroke-linecap="butt" stroke-dasharray="22 5 3 5"/><rect x="134.0" y="180.0" width="800.0" height="68.0" rx="0" fill="#EDF0F2" stroke="#16202A" stroke-width="2.2" stroke-linejoin="round"/><polygon points="934.0,180.0 1064.0,214.0 934.0,248.0" fill="#EDF0F2" stroke="#16202A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="118.0" y="90.0" width="16.0" height="248.0" rx="0" fill="#EDF0F2" stroke="#16202A" stroke-width="2.2" stroke-linejoin="round"/><line x1="118.0" y1="116.0" x2="134.0" y2="116.0" stroke="#16202A" stroke-width="1.0" stroke-linecap="butt" stroke-dasharray="5 4"/><line x1="118.0" y1="130.0" x2="134.0" y2="130.0" stroke="#16202A" stroke-width="1.0" stroke-linecap="butt" stroke-dasharray="5 4"/><line x1="118.0" y1="298.0" x2="134.0" y2="298.0" stroke="#16202A" stroke-width="1.0" stroke-linecap="butt" stroke-dasharray="5 4"/><line x1="118.0" y1="312.0" x2="134.0" y2="312.0" stroke="#16202A" stroke-width="1.0" stroke-linecap="butt" stroke-dasharray="5 4"/><polyline points="612.0,148.0 613.0,148.2 613.9,148.8 614.9,149.8 615.8,151.2 616.8,153.0 617.7,155.2 618.6,157.7 619.6,160.6 620.5,163.8 621.5,167.3 622.5,171.1 623.4,175.2 624.4,179.5 625.3,184.0 626.2,188.7 627.2,193.6 628.1,198.6 629.1,203.7 630.0,208.8 631.0,214.0 632.0,219.2 632.9,224.3 633.9,229.4 634.8,234.4 635.8,239.3 636.7,244.0 637.6,248.5 638.6,252.8 639.5,256.9 640.5,260.7 641.5,264.2 642.4,267.4 643.4,270.3 644.3,272.8 645.2,275.0 646.2,276.8 647.1,278.2 648.1,279.2 649.0,279.8 650.0,280.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="616.5,148.0 617.5,148.2 618.4,148.8 619.4,149.8 620.3,151.2 621.2,153.0 622.2,155.2 623.1,157.7 624.1,160.6 625.0,163.8 626.0,167.3 627.0,171.1 627.9,175.2 628.9,179.5 629.8,184.0 630.8,188.7 631.7,193.6 632.6,198.6 633.6,203.7 634.5,208.8 635.5,214.0 636.5,219.2 637.4,224.3 638.4,229.4 639.3,234.4 640.2,239.3 641.2,244.0 642.1,248.5 643.1,252.8 644.0,256.9 645.0,260.7 646.0,264.2 646.9,267.4 647.9,270.3 648.8,272.8 649.8,275.0 650.7,276.8 651.6,278.2 652.6,279.2 653.5,279.8 654.5,280.0" fill="none" stroke="#16202A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="650.0,280.0 651.0,279.8 651.9,279.2 652.9,278.2 653.8,276.8 654.8,275.0 655.7,272.8 656.6,270.3 657.6,267.4 658.5,264.2 659.5,260.7 660.5,256.9 661.4,252.8 662.4,248.5" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="675.6,179.5 676.6,175.2 677.5,171.1 678.5,167.3 679.5,163.8 680.4,160.6 681.4,157.7 682.3,155.2 683.2,153.0 684.2,151.2 685.1,149.8 686.1,148.8 687.0,148.2 688.0,148.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="688.0,148.0 689.0,148.2 689.9,148.8 690.9,149.8 691.8,151.2 692.8,153.0 693.7,155.2 694.6,157.7 695.6,160.6 696.5,163.8 697.5,167.3 698.5,171.1 699.4,175.2 700.4,179.5 701.3,184.0 702.2,188.7 703.2,193.6 704.1,198.6 705.1,203.7 706.0,208.8 707.0,214.0 708.0,219.2 708.9,224.3 709.9,229.4 710.8,234.4 711.8,239.3 712.7,244.0 713.6,248.5 714.6,252.8 715.5,256.9 716.5,260.7 717.5,264.2 718.4,267.4 719.4,270.3 720.3,272.8 721.2,275.0 722.2,276.8 723.1,278.2 724.1,279.2 725.0,279.8 726.0,280.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="692.5,148.0 693.5,148.2 694.4,148.8 695.4,149.8 696.3,151.2 697.2,153.0 698.2,155.2 699.1,157.7 700.1,160.6 701.0,163.8 702.0,167.3 703.0,171.1 703.9,175.2 704.9,179.5 705.8,184.0 706.8,188.7 707.7,193.6 708.6,198.6 709.6,203.7 710.5,208.8 711.5,214.0 712.5,219.2 713.4,224.3 714.4,229.4 715.3,234.4 716.2,239.3 717.2,244.0 718.1,248.5 719.1,252.8 720.0,256.9 721.0,260.7 722.0,264.2 722.9,267.4 723.9,270.3 724.8,272.8 725.8,275.0 726.7,276.8 727.6,278.2 728.6,279.2 729.5,279.8 730.5,280.0" fill="none" stroke="#16202A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="726.0,280.0 727.0,279.8 727.9,279.2 728.9,278.2 729.8,276.8 730.8,275.0 731.7,272.8 732.6,270.3 733.6,267.4 734.5,264.2 735.5,260.7 736.5,256.9 737.4,252.8 738.4,248.5" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="751.6,179.5 752.6,175.2 753.5,171.1 754.5,167.3 755.5,163.8 756.4,160.6 757.4,157.7 758.3,155.2 759.2,153.0 760.2,151.2 761.1,149.8 762.1,148.8 763.0,148.2 764.0,148.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="764.0,148.0 765.0,148.2 765.9,148.8 766.9,149.8 767.8,151.2 768.8,153.0 769.7,155.2 770.6,157.7 771.6,160.6 772.5,163.8 773.5,167.3 774.5,171.1 775.4,175.2 776.4,179.5 777.3,184.0 778.2,188.7 779.2,193.6 780.1,198.6 781.1,203.7 782.0,208.8 783.0,214.0 784.0,219.2 784.9,224.3 785.9,229.4 786.8,234.4 787.8,239.3 788.7,244.0 789.6,248.5 790.6,252.8 791.5,256.9 792.5,260.7 793.5,264.2 794.4,267.4 795.4,270.3 796.3,272.8 797.2,275.0 798.2,276.8 799.1,278.2 800.1,279.2 801.0,279.8 802.0,280.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="768.5,148.0 769.5,148.2 770.4,148.8 771.4,149.8 772.3,151.2 773.2,153.0 774.2,155.2 775.1,157.7 776.1,160.6 777.0,163.8 778.0,167.3 779.0,171.1 779.9,175.2 780.9,179.5 781.8,184.0 782.8,188.7 783.7,193.6 784.6,198.6 785.6,203.7 786.5,208.8 787.5,214.0 788.5,219.2 789.4,224.3 790.4,229.4 791.3,234.4 792.2,239.3 793.2,244.0 794.1,248.5 795.1,252.8 796.0,256.9 797.0,260.7 798.0,264.2 798.9,267.4 799.9,270.3 800.8,272.8 801.8,275.0 802.7,276.8 803.6,278.2 804.6,279.2 805.5,279.8 806.5,280.0" fill="none" stroke="#16202A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="802.0,280.0 803.0,279.8 803.9,279.2 804.9,278.2 805.8,276.8 806.8,275.0 807.7,272.8 808.6,270.3 809.6,267.4 810.5,264.2 811.5,260.7 812.5,256.9 813.4,252.8 814.4,248.5" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="827.6,179.5 828.6,175.2 829.5,171.1 830.5,167.3 831.5,163.8 832.4,160.6 833.4,157.7 834.3,155.2 835.2,153.0 836.2,151.2 837.1,149.8 838.1,148.8 839.0,148.2 840.0,148.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="840.0,148.0 841.0,148.2 841.9,148.8 842.9,149.8 843.8,151.2 844.8,153.0 845.7,155.2 846.6,157.7 847.6,160.6 848.5,163.8 849.5,167.3 850.5,171.1 851.4,175.2 852.4,179.5 853.3,184.0 854.2,188.7 855.2,193.6 856.1,198.6 857.1,203.7 858.0,208.8 859.0,214.0 860.0,219.2 860.9,224.3 861.9,229.4 862.8,234.4 863.8,239.3 864.7,244.0 865.6,248.5 866.6,252.8 867.5,256.9 868.5,260.7 869.5,264.2 870.4,267.4 871.4,270.3 872.3,272.8 873.2,275.0 874.2,276.8 875.1,278.2 876.1,279.2 877.0,279.8 878.0,280.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="844.5,148.0 845.5,148.2 846.4,148.8 847.4,149.8 848.3,151.2 849.2,153.0 850.2,155.2 851.1,157.7 852.1,160.6 853.0,163.8 854.0,167.3 855.0,171.1 855.9,175.2 856.9,179.5 857.8,184.0 858.8,188.7 859.7,193.6 860.6,198.6 861.6,203.7 862.5,208.8 863.5,214.0 864.5,219.2 865.4,224.3 866.4,229.4 867.3,234.4 868.2,239.3 869.2,244.0 870.1,248.5 871.1,252.8 872.0,256.9 873.0,260.7 874.0,264.2 874.9,267.4 875.9,270.3 876.8,272.8 877.8,275.0 878.7,276.8 879.6,278.2 880.6,279.2 881.5,279.8 882.5,280.0" fill="none" stroke="#16202A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="878.0,280.0 879.0,279.8 879.9,279.2 880.9,278.2 881.8,276.8 882.8,275.0 883.7,272.8 884.6,270.3 885.6,267.4 886.5,264.2 887.5,260.7 888.5,256.9 889.4,252.8 890.4,248.5" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="903.6,179.5 904.6,175.2 905.5,171.1 906.5,167.3 907.5,163.8 908.4,160.6 909.4,157.7 910.3,155.2 911.2,153.0 912.2,151.2 913.1,149.8 914.1,148.8 915.0,148.2 916.0,148.0" fill="none" stroke="#16202A" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><line x1="196.0" y1="310.0" x2="136.0" y2="250.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><polygon points="136.0,250.0 145.3,254.8 140.8,259.3" fill="#16202A" stroke="#16202A" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><line x1="196.0" y1="310.0" x2="254.0" y2="310.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><polygon points="214.0,310.0 214.0,323.0 227.0,310.0" fill="none" stroke="#16202A" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><line x1="118.0" y1="344.0" x2="118.0" y2="400.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="1064.0" y1="220.0" x2="1064.0" y2="400.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="118.0" y1="392.0" x2="1064.0" y2="392.0" stroke="#1F4E8C" stroke-width="1.2" stroke-linecap="round"/><polygon points="118.0,392.0 129.0,388.5 129.0,395.5" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="1064.0,392.0 1053.0,395.5 1053.0,388.5" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><text x="591.0" y="383.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" font-style="normal" fill="#1F4E8C" text-anchor="middle">L</text><line x1="112.0" y1="90.0" x2="54.0" y2="90.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="112.0" y1="338.0" x2="54.0" y2="338.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="62.0" y1="90.0" x2="62.0" y2="338.0" stroke="#1F4E8C" stroke-width="1.2" stroke-linecap="round"/><polygon points="62.0,90.0 65.5,101.0 58.5,101.0" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="62.0,338.0 58.5,327.0 65.5,327.0" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><text x="50.0" y="222.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" font-style="normal" fill="#1F4E8C" text-anchor="end">B</text><line x1="300.0" y1="180.0" x2="300.0" y2="248.0" stroke="#1F4E8C" stroke-width="1.2" stroke-linecap="round"/><polygon points="300.0,180.0 303.5,191.0 296.5,191.0" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="300.0,248.0 296.5,237.0 303.5,237.0" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><text x="312.0" y="222.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" font-style="normal" fill="#1F4E8C" text-anchor="start">D</text><line x1="688.0" y1="142.0" x2="688.0" y2="114.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="764.0" y1="142.0" x2="764.0" y2="114.0" stroke="#1F4E8C" stroke-width="1.1" stroke-linecap="round"/><line x1="688.0" y1="122.0" x2="764.0" y2="122.0" stroke="#1F4E8C" stroke-width="1.2" stroke-linecap="round"/><polygon points="688.0,122.0 699.0,118.5 699.0,125.5" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><polygon points="764.0,122.0 753.0,125.5 753.0,118.5" fill="#1F4E8C" stroke="#1F4E8C" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/><text x="726.0" y="112.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" font-style="normal" fill="#1F4E8C" text-anchor="middle">P</text><line x1="450.0" y1="113.0" x2="450.0" y2="180.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><circle cx="450.0" cy="180.0" r="3.2" fill="#16202A" stroke="#16202A" stroke-width="0"/><circle cx="450.0" cy="96.0" r="17.0" fill="#FAFBFB" stroke="#16202A" stroke-width="1.6"/><text x="450.0" y="102.5" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" font-style="normal" fill="#16202A" text-anchor="middle">1</text><line x1="194.7" y1="63.5" x2="128.0" y2="96.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><circle cx="128.0" cy="96.0" r="3.2" fill="#16202A" stroke="#16202A" stroke-width="0"/><circle cx="210.0" cy="56.0" r="17.0" fill="#FAFBFB" stroke="#16202A" stroke-width="1.6"/><text x="210.0" y="62.5" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" font-style="normal" fill="#16202A" text-anchor="middle">2</text><line x1="873.9" y1="111.9" x2="846.0" y2="184.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><circle cx="846.0" cy="184.0" r="3.2" fill="#16202A" stroke="#16202A" stroke-width="0"/><circle cx="880.0" cy="96.0" r="17.0" fill="#FAFBFB" stroke="#16202A" stroke-width="1.6"/><text x="880.0" y="102.5" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" font-style="normal" fill="#16202A" text-anchor="middle">3</text><line x1="1006.1" y1="301.4" x2="990.0" y2="232.0" stroke="#16202A" stroke-width="1.2" stroke-linecap="round"/><circle cx="990.0" cy="232.0" r="3.2" fill="#16202A" stroke="#16202A" stroke-width="0"/><circle cx="1010.0" cy="318.0" r="17.0" fill="#FAFBFB" stroke="#16202A" stroke-width="1.6"/><text x="1010.0" y="324.5" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" font-style="normal" fill="#16202A" text-anchor="middle">4</text><rect x="926.0" y="18.0" width="258.0" height="52.0" rx="0" fill="#FAFBFB" stroke="#16202A" stroke-width="1.4" stroke-linejoin="round"/><line x1="926.0" y1="46.0" x2="1184.0" y2="46.0" stroke="#16202A" stroke-width="1.0" stroke-linecap="round"/><text x="936.0" y="38.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" font-style="normal" fill="#16202A" text-anchor="start">Ground screw, flange head</text><text x="936.0" y="63.0" font-family="'Archivo Variable', Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#8A949C" text-anchor="start">Illustration, not to scale</text></svg>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/Band.astro b/src/components/Band.astro
+--- a/src/components/Band.astro	1970-01-01 08:00:00.000000000 +0800
++++ b/src/components/Band.astro	2026-12-14 17:08:50.703764165 +0800
+@@ -0,0 +1,136 @@
++---
++import { home } from '../data/site';
++
++const rows = [
++  { words: home.band, outline: false },
++  {
++    words: [
++      'Made to order',
++      'Quoted per size',
++      'Samples before production',
++      'Checked against your drawing',
++      'Export documents prepared',
++    ],
++    outline: true,
++  },
++];
++---
++
++<section class="band" aria-label="What we do">
++  {
++    rows.map((row, i) => (
++      <div class:list={['row', { outline: row.outline, reverse: i % 2 === 1 }]}>
++        <ul class="track">
++          {row.words.map((w) => (
++            <li>{w}</li>
++          ))}
++        </ul>
++        <ul class="track" aria-hidden="true">
++          {row.words.map((w) => (
++            <li>{w}</li>
++          ))}
++        </ul>
++      </div>
++    ))
++  }
++  <button class="motion" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button>
++</section>
++
++<script>
++  const root = document.documentElement;
++  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]');
++  const sync = () => {
++    const paused = root.dataset.motion === 'paused';
++    toggles.forEach((t) => {
++      t.setAttribute('aria-pressed', String(paused));
++      t.textContent = paused ? 'Play motion' : 'Pause motion';
++    });
++  };
++  toggles.forEach((t) =>
++    t.addEventListener('click', () => {
++      const paused = root.dataset.motion !== 'paused';
++      if (paused) root.dataset.motion = 'paused';
++      else delete root.dataset.motion;
++      try {
++        localStorage.setItem('jc-motion', paused ? 'paused' : 'on');
++      } catch {}
++      sync();
++    }),
++  );
++  sync();
++</script>
++
++<style>
++  .band {
++    position: relative;
++    overflow: hidden;
++    padding-block: clamp(22px, 3vw, 40px) clamp(52px, 5vw, 64px);
++    background: var(--band);
++    color: var(--on-band);
++  }
++  .row {
++    display: flex;
++    width: max-content;
++  }
++  .track {
++    display: flex;
++    flex: none;
++    margin: 0;
++    padding: 0;
++    list-style: none;
++    animation: band-slide 48s linear infinite;
++  }
++  .reverse .track {
++    animation-direction: reverse;
++    animation-duration: 56s;
++  }
++  :global(html[data-motion='paused']) .track {
++    animation-play-state: paused;
++  }
++  li {
++    display: flex;
++    align-items: center;
++    padding-right: 0.5em;
++    font-size: clamp(2.5rem, 6.6vw, 6.2rem);
++    font-stretch: 70%;
++    font-weight: 720;
++    line-height: 1.12;
++    white-space: nowrap;
++  }
++  /* A small ring between words, like a punched hole. */
++  li::after {
++    content: '';
++    width: 0.26em;
++    height: 0.26em;
++    margin-left: 0.5em;
++    border: 0.055em solid var(--on-band);
++    border-radius: 50%;
++    opacity: 0.7;
++  }
++  .outline li {
++    color: transparent;
++    -webkit-text-stroke: 1.2px var(--on-band);
++  }
++  .motion {
++    position: absolute;
++    right: var(--gutter);
++    bottom: 14px;
++    min-height: 32px;
++    padding: 0 10px;
++    border: 1px solid color-mix(in srgb, var(--on-band) 45%, transparent);
++    border-radius: 2px;
++    background: none;
++    color: var(--on-band);
++    font: inherit;
++    font-size: 0.82rem;
++    cursor: pointer;
++  }
++  .motion:focus-visible {
++    outline-color: var(--on-band);
++  }
++  @keyframes band-slide {
++    to {
++      transform: translateX(-100%);
++    }
++  }
++</style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/Breadcrumbs.astro b/src/components/Breadcrumbs.astro
+--- a/src/components/Breadcrumbs.astro	2026-12-14 16:09:59.000000000 +0800
++++ b/src/components/Breadcrumbs.astro	2026-12-14 17:10:47.338577455 +0800
+@@ -33,12 +33,16 @@
+   .crumbs li + li::before {
+     content: '/';
+     margin: 0 10px;
+-    color: var(--rule);
++    color: var(--line-strong);
+   }
+   .crumbs a {
+-    color: var(--ink-2);
++    color: var(--fg-2);
++    text-decoration: none;
++  }
++  .crumbs a:hover {
++    text-decoration: underline;
+   }
+   .crumbs span {
+-    color: var(--ink);
++    color: var(--fg);
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/Footer.astro b/src/components/Footer.astro
+--- a/src/components/Footer.astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/components/Footer.astro	2026-12-14 17:14:11.373965065 +0800
+@@ -6,16 +6,12 @@
+ const year = new Date().getFullYear();
+ ---
+ 
+-<footer class="site-footer">
+-  <div class="wrap grid">
+-    <div class="company">
+-      <p class="name">{site.legalName}</p>
+-      <p class="muted">{site.role}, {site.location}</p>
+-      <p class="muted">Factory: {site.address ?? site.factoryLocation}</p>
+-      {site.email && <p><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+-      {site.whatsapp && <p class="muted">WhatsApp {site.whatsapp}</p>}
++<footer class="site-footer on-deep">
++  <div class="wrap top">
++    <div class="intro">
++      <p class="line">Construction steel parts, made to your drawing in Nanjing.</p>
+     </div>
+-    <nav aria-label="Products">
++    <nav class="col" aria-label="Products">
+       <p class="head">Products</p>
+       <ul>
+         {
+@@ -25,9 +21,10 @@
+             </li>
+           ))
+         }
++        <li><a href="/products/">All products</a></li>
+       </ul>
+     </nav>
+-    <nav aria-label="Company">
++    <nav class="col" aria-label="Company">
+       <p class="head">Company</p>
+       <ul>
+         <li><a href="/factory/">Factory</a></li>
+@@ -35,64 +32,120 @@
+         <li><a href="/privacy/">Privacy</a></li>
+       </ul>
+     </nav>
++    <div class="col">
++      <p class="head">Contact</p>
++      <ul>
++        <li>{site.legalName}</li>
++        <li class="muted">{site.role}, {site.location}</li>
++        <li class="muted">Factory: {site.address ?? site.factoryLocation}</li>
++        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
++        {site.whatsapp && <li>WhatsApp {site.whatsapp}</li>}
++      </ul>
++    </div>
++  </div>
++
++  <div class="wrap mark" aria-hidden="true">
++    <svg viewBox="0 0 1000 186" preserveAspectRatio="xMidYMid meet" focusable="false">
++      <text x="0" y="170" textLength="1000" lengthAdjust="spacingAndGlyphs">{site.brand}</text>
++    </svg>
+   </div>
++
+   <div class="wrap">
+-    <p class="legal small muted">
+-      {`© ${year} ${site.legalName} Product illustrations are not to scale. Sizes are confirmed per order.`}
+-    </p>
++    <div class="legal">
++      <p>{`© ${year} ${site.legalName}`}</p>
++      <p>Product illustrations are not to scale. Sizes are confirmed per order.</p>
++      <a href="#top">Back to top</a>
++    </div>
+   </div>
+ </footer>
+ 
+ <style>
+   .site-footer {
+-    margin-top: 0;
+-    padding-top: 56px;
+-    background: var(--panel);
+-    border-top: 1px solid var(--rule);
++    padding-top: clamp(64px, 8vw, 112px);
+   }
+-  .grid {
++  .top {
+     display: grid;
+-    grid-template-columns: 2fr 1fr 1fr;
+-    gap: 32px;
++    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
++    gap: 40px;
+   }
+-  .name {
+-    font-stretch: 110%;
+-    font-weight: 700;
+-  }
+-  .company p + p {
+-    margin-top: 4px;
++  .intro {
++    display: grid;
++    align-content: start;
++    justify-items: start;
++    gap: 24px;
++  }
++  .line {
++    max-width: 18ch;
++    color: var(--fg);
++    font-size: clamp(1.5rem, 2.4vw, 2rem);
++    font-stretch: 80%;
++    font-weight: 640;
++    line-height: 1.12;
+   }
+   .head {
+-    margin-bottom: 10px;
+-    font-weight: 650;
+-    font-stretch: 106%;
++    margin-bottom: 14px;
++    color: var(--fg-2);
++    font-size: 0.92rem;
+   }
+   ul {
+     display: grid;
+-    gap: 6px;
++    gap: 8px;
+     padding: 0;
+     list-style: none;
+   }
+   ul a {
+-    color: var(--ink);
++    color: var(--fg);
+     text-decoration: none;
+   }
+   ul a:hover {
+-    color: var(--blue);
+     text-decoration: underline;
+   }
++  .mark {
++    margin-top: clamp(56px, 8vw, 120px);
++  }
++  .mark svg {
++    width: 100%;
++    height: auto;
++    overflow: visible;
++  }
++  .mark text {
++    fill: color-mix(in srgb, var(--on-deep) 11%, var(--deep));
++    font-family: var(--font);
++    font-size: 200px;
++    font-stretch: 125%;
++    font-weight: 800;
++  }
+   .legal {
+-    max-width: none;
+-    margin-top: 40px;
+-    padding-block: 20px 28px;
++    display: flex;
++    flex-wrap: wrap;
++    gap: 8px 28px;
++    align-items: baseline;
++    padding-block: 22px 30px;
+     border-top: 1px solid var(--rule);
++    color: var(--fg-2);
++    font-size: 0.86rem;
++  }
++  .legal p {
++    max-width: none;
+   }
+-  @media (max-width: 720px) {
+-    .grid {
++  .legal a {
++    margin-left: auto;
++    color: var(--fg);
++  }
++  @media (max-width: 900px) {
++    .top {
+       grid-template-columns: 1fr 1fr;
+     }
+-    .company {
++    .intro {
+       grid-column: 1 / -1;
+     }
+   }
++  @media (max-width: 520px) {
++    .top {
++      grid-template-columns: 1fr;
++    }
++    .legal a {
++      margin-left: 0;
++    }
++  }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/Header.astro b/src/components/Header.astro
+--- a/src/components/Header.astro	2026-12-14 16:09:42.000000000 +0800
++++ b/src/components/Header.astro	2026-12-14 21:09:18.647203630 +0800
+@@ -1,110 +1,391 @@
+ ---
++import { getCollection } from 'astro:content';
+ import { site } from '../data/site';
+ 
+ const path = Astro.url.pathname;
+-const nav = [
+-  { href: '/products/', label: 'Products' },
+-  { href: '/factory/', label: 'Factory' },
+-  { href: '/contact/', label: 'Contact' },
+-];
++const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
++const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+ ---
+ 
+-<header class="site-header">
++<header class="site-header" data-header>
+   <div class="wrap bar">
+-    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}>
+-      <span>{site.brand}</span>
+-    </a>
+-    <nav aria-label="Main">
+-      <ul>
+-        {
+-          nav.map((item) => (
+-            <li>
+-              <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+-                {item.label}
+-              </a>
+-            </li>
+-          ))
+-        }
++    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}>{site.brand}</a>
++
++    <nav class="nav" aria-label="Main">
++      <ul class="nav-list">
++        <li class="has-sub" data-sub>
++          <a class="nav-link" href="/products/" aria-current={current('/products/')}>Products</a>
++          <button
++            class="sub-toggle"
++            type="button"
++            aria-expanded="false"
++            aria-controls="sub-products"
++            data-sub-toggle
++          >
++            <span class="sr-only">Show product lines</span>
++            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
++              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
++              ></path>
++            </svg>
++          </button>
++          <div class="sub" id="sub-products" hidden data-sub-panel>
++            <ul>
++              {
++                categories.map((c) => (
++                  <li>
++                    <a href={`/products/${c.id}/`}>{c.data.title}</a>
++                  </li>
++                ))
++              }
++              <li class="sub-all"><a href="/products/">All products</a></li>
++            </ul>
++          </div>
++        </li>
++        <li><a class="nav-link" href="/factory/" aria-current={current('/factory/')}>Factory</a></li>
++        <li><a class="nav-link" href="/contact/" aria-current={current('/contact/')}>Contact</a></li>
+       </ul>
+     </nav>
++
+     <a class="btn btn-primary cta" href="/contact/">Request a quote</a>
++
++    <button
++      class="menu-toggle"
++      type="button"
++      aria-expanded="false"
++      aria-controls="mobile-menu"
++      data-menu-toggle
++    >
++      <span class="when-closed">Menu</span>
++      <span class="when-open">Close</span>
++    </button>
+   </div>
+ </header>
+ 
++<div class="mobile-menu on-deep" id="mobile-menu" hidden data-menu>
++  <nav class="wrap mm" aria-label="Main">
++    <ul class="mm-list">
++      <li>
++        <a href="/products/">Products</a>
++        <ul class="mm-sub">
++          {
++            categories.map((c) => (
++              <li>
++                <a href={`/products/${c.id}/`}>{c.data.title}</a>
++              </li>
++            ))
++          }
++        </ul>
++      </li>
++      <li><a href="/factory/">Factory</a></li>
++      <li><a href="/contact/">Contact</a></li>
++    </ul>
++    <a class="btn btn-primary mm-cta" href="/contact/">Request a quote</a>
++  </nav>
++</div>
++
++<script>
++  const header = document.querySelector<HTMLElement>('[data-header]');
++  const root = document.documentElement;
++
++  // Products dropdown: opens on click or keyboard, and on hover for mouse users.
++  const sub = document.querySelector<HTMLElement>('[data-sub]');
++  const subToggle = document.querySelector<HTMLButtonElement>('[data-sub-toggle]');
++  const subPanel = document.querySelector<HTMLElement>('[data-sub-panel]');
++  let closeTimer = 0;
++  const setSub = (open: boolean) => {
++    if (!subToggle || !subPanel) return;
++    subToggle.setAttribute('aria-expanded', String(open));
++    subPanel.hidden = !open;
++  };
++  if (sub && subToggle && subPanel) {
++    subToggle.addEventListener('click', () => setSub(Boolean(subPanel.hidden)));
++    sub.addEventListener('keydown', (e) => {
++      if (e.key === 'Escape' && !subPanel.hidden) {
++        setSub(false);
++        subToggle.focus();
++      }
++    });
++    sub.addEventListener('focusout', (e) => {
++      if (!sub.contains(e.relatedTarget as Node | null)) setSub(false);
++    });
++    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
++      sub.addEventListener('mouseenter', () => {
++        clearTimeout(closeTimer);
++        setSub(true);
++      });
++      sub.addEventListener('mouseleave', () => {
++        closeTimer = window.setTimeout(() => setSub(false), 180);
++      });
++    }
++    document.addEventListener('click', (e) => {
++      if (!sub.contains(e.target as Node)) setSub(false);
++    });
++  }
++
++  // Full-screen menu on small screens.
++  const menu = document.querySelector<HTMLElement>('[data-menu]');
++  const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
++  const setMenu = (open: boolean) => {
++    if (!menu || !menuToggle) return;
++    // Start the menu below the bar, wherever the bar sits (the preview banner can push it down).
++    const barBottom = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
++    menu.style.setProperty('--menu-top', `${Math.round(barBottom) + 28}px`);
++    menu.hidden = !open;
++    menuToggle.setAttribute('aria-expanded', String(open));
++    root.classList.toggle('menu-open', open);
++    header?.classList.remove('is-hidden');
++    // Keep keyboard focus inside the menu while it covers the page.
++    document.querySelectorAll('main, footer').forEach((el) => el.toggleAttribute('inert', open));
++    if (open) menu.querySelector<HTMLElement>('a')?.focus();
++  };
++  menuToggle?.addEventListener('click', () => setMenu(Boolean(menu?.hidden)));
++  document.addEventListener('keydown', (e) => {
++    if (e.key === 'Escape' && menu && !menu.hidden) {
++      setMenu(false);
++      menuToggle?.focus();
++    }
++  });
++  matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
++    if (e.matches) setMenu(false);
++  });
++
++  // Hide the bar while scrolling down, bring it back on the way up.
++  let lastY = scrollY;
++  let ticking = false;
++  const onScroll = () => {
++    const y = scrollY;
++    header?.classList.toggle('is-scrolled', y > 8);
++    const busy = root.classList.contains('menu-open') || (subPanel && !subPanel.hidden);
++    if (!busy && y > 160 && y > lastY + 6) header?.classList.add('is-hidden');
++    else if (y < lastY - 6 || y <= 160) header?.classList.remove('is-hidden');
++    lastY = y;
++    ticking = false;
++  };
++  addEventListener(
++    'scroll',
++    () => {
++      if (!ticking) {
++        ticking = true;
++        requestAnimationFrame(onScroll);
++      }
++    },
++    { passive: true },
++  );
++  onScroll();
++</script>
++
+ <style>
+   .site-header {
+-    background: var(--paper);
+-    border-bottom: 1px solid var(--rule);
++    position: sticky;
++    top: 0;
++    z-index: 50;
++    background: color-mix(in srgb, var(--bg) 90%, transparent);
++    -webkit-backdrop-filter: blur(12px) saturate(1.1);
++    backdrop-filter: blur(12px) saturate(1.1);
++    border-bottom: 1px solid transparent;
++    transition:
++      transform 0.35s var(--ease),
++      border-color 0.2s var(--ease),
++      background-color 0.2s var(--ease);
++    view-transition-name: site-header;
++  }
++  .site-header.is-scrolled {
++    border-bottom-color: var(--rule);
++  }
++  .site-header.is-hidden {
++    transform: translateY(-100%);
++  }
++  :global(html.menu-open) .site-header {
++    --fg: var(--on-deep);
++    --fg-2: var(--on-deep-2);
++    --rule: var(--deep-line);
++    --btn-bg: var(--on-deep);
++    --btn-fg: var(--deep);
++    background: var(--deep);
++    border-bottom-color: var(--deep-line);
+   }
++  :global(html.menu-open) {
++    overflow: hidden;
++  }
++
+   .bar {
+     display: grid;
+-    grid-template-columns: auto 1fr auto;
++    grid-template-columns: auto 1fr auto auto;
+     align-items: center;
+-    gap: 8px 32px;
+-    min-height: 76px;
++    gap: 0 28px;
++    min-height: var(--header-h);
+   }
+   .wordmark {
+-    color: var(--ink);
+-    font-size: 1.45rem;
++    color: var(--fg);
++    font-size: 1.32rem;
+     font-stretch: 125%;
+     font-weight: 820;
+-    letter-spacing: 0.01em;
++    letter-spacing: 0.05em;
++    line-height: 1;
+     text-decoration: none;
+   }
+-  .wordmark span {
++
++  .nav-list {
++    display: flex;
++    align-items: center;
++    gap: 34px;
++    margin-left: 28px;
++    padding: 0;
++    list-style: none;
++  }
++  .nav-link {
+     display: inline-block;
+-    padding-bottom: 3px;
+-    border-bottom: 3px solid var(--blue);
++    padding: 10px 0;
++    color: var(--fg);
++    font-weight: 540;
++    text-decoration: none;
++  }
++  .nav-link:hover,
++  .nav-link[aria-current='page'] {
++    text-decoration: underline;
++    text-decoration-thickness: 1px;
++    text-underline-offset: 0.5em;
+   }
+-  nav ul {
++  .has-sub {
++    position: relative;
+     display: flex;
+-    gap: 28px;
+-    justify-content: flex-end;
++    align-items: center;
++    gap: 2px;
++  }
++  .sub-toggle {
++    display: grid;
++    place-items: center;
++    width: 28px;
++    height: 28px;
++    padding: 0;
++    border: 0;
++    background: none;
++    color: var(--fg-2);
++    cursor: pointer;
++  }
++  .sub-toggle[aria-expanded='true'] svg {
++    transform: rotate(180deg);
++  }
++  .sub {
++    position: absolute;
++    top: calc(100% + 10px);
++    left: -18px;
++    min-width: 260px;
++    padding: 8px;
++    background: var(--surface);
++    border: 1px solid var(--rule);
++    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
++  }
++  .sub ul {
++    display: grid;
+     padding: 0;
+     list-style: none;
+   }
+-  nav a {
+-    color: var(--ink);
+-    font-weight: 560;
+-    font-stretch: 106%;
++  .sub a {
++    display: block;
++    padding: 10px 12px;
++    color: var(--fg);
+     text-decoration: none;
+   }
+-  nav a:hover {
+-    color: var(--blue);
++  .sub a:hover {
++    background: var(--bg);
+   }
+-  nav a[aria-current='page'] {
+-    color: var(--blue);
+-    text-decoration: underline;
+-    text-decoration-thickness: 2px;
+-    text-underline-offset: 0.45em;
++  .sub-all {
++    margin-top: 4px;
++    border-top: 1px solid var(--rule);
++  }
++  .sub-all a {
++    color: var(--fg-2);
+   }
++
+   .cta {
+     min-height: 44px;
++    padding: 0 1.15rem;
++    font-size: 0.97rem;
+   }
+-  @media (min-width: 900px) {
+-    .site-header {
+-      position: sticky;
+-      top: 0;
+-      z-index: 20;
+-    }
++  .menu-toggle {
++    display: none;
++    min-height: 44px;
++    padding: 0 16px;
++    border: 1px solid var(--rule);
++    border-radius: 2px;
++    background: none;
++    color: var(--fg);
++    font: inherit;
++    font-weight: 600;
++    cursor: pointer;
++  }
++  .when-open {
++    display: none;
++  }
++  .menu-toggle[aria-expanded='true'] .when-open {
++    display: inline;
++  }
++  .menu-toggle[aria-expanded='true'] .when-closed {
++    display: none;
++  }
++
++  .mobile-menu {
++    position: fixed;
++    inset: 0;
++    z-index: 45;
++    overflow-y: auto;
++    padding-top: var(--menu-top, calc(var(--header-h) + 28px));
++    padding-bottom: 40px;
++  }
++  .mobile-menu[hidden] {
++    display: none;
++  }
++  .mm {
++    display: grid;
++    gap: 36px;
++  }
++  .mm-list {
++    display: grid;
++    gap: 14px;
++    padding: 0;
++    list-style: none;
++  }
++  .mm-list > li > a {
++    color: var(--fg);
++    font-size: clamp(2.4rem, 11vw, 3.4rem);
++    font-stretch: 72%;
++    font-weight: 720;
++    line-height: 1.05;
++    text-decoration: none;
++  }
++  .mm-sub {
++    display: grid;
++    gap: 4px;
++    margin: 10px 0 8px;
++    padding: 0 0 0 4px;
++    list-style: none;
++  }
++  .mm-sub a {
++    color: var(--fg-2);
++    font-size: 1.1rem;
++    text-decoration: none;
++  }
++  .mm-cta {
++    justify-self: start;
+   }
+-  @media (max-width: 720px) {
++
++  @media (max-width: 899px) {
+     .bar {
+-      grid-template-columns: 1fr auto;
+-      padding-block: 12px;
++      grid-template-columns: 1fr auto auto;
++      gap: 0 12px;
++    }
++    .nav {
++      display: none;
+     }
+-    nav {
+-      grid-column: 1 / -1;
+-      grid-row: 2;
+-    }
+-    nav ul {
+-      justify-content: flex-start;
+-      gap: 24px;
++    .menu-toggle {
++      display: inline-flex;
++      align-items: center;
+     }
++  }
++  @media (max-width: 519px) {
+     .cta {
+-      min-height: 40px;
+-      padding: 0 0.9rem;
+-      font-size: 0.95rem;
++      display: none;
+     }
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/InquiryForm.astro b/src/components/InquiryForm.astro
+--- a/src/components/InquiryForm.astro	2026-12-14 16:17:38.000000000 +0800
++++ b/src/components/InquiryForm.astro	2026-12-14 17:10:47.338397892 +0800
+@@ -306,7 +306,7 @@
+     font-stretch: 104%;
+   }
+   .opt {
+-    color: var(--ink-2);
++    color: var(--fg-2);
+     font-weight: 450;
+   }
+   input[type='text'],
+@@ -316,10 +316,10 @@
+     width: 100%;
+     min-height: 48px;
+     padding: 11px 12px;
+-    border: 1.5px solid #8a949c;
+-    border-radius: var(--radius);
+-    background: #fff;
+-    color: var(--ink);
++    border: 1px solid var(--line-strong);
++    border-radius: 2px;
++    background: var(--surface);
++    color: var(--fg);
+     font: inherit;
+   }
+   textarea {
+@@ -327,15 +327,15 @@
+   }
+   input:focus-visible,
+   textarea:focus-visible {
+-    outline: 3px solid var(--blue);
++    outline: 2px solid var(--accent);
+     outline-offset: 1px;
+-    border-color: var(--blue);
++    border-color: var(--accent);
+   }
+   [aria-invalid='true'] {
+     border-color: var(--danger) !important;
+   }
+   .hint {
+-    color: var(--ink-2);
++    color: var(--fg-2);
+     font-size: 0.92rem;
+   }
+   .error {
+@@ -353,7 +353,7 @@
+   }
+   .group-title {
+     margin: 8px 0 6px;
+-    color: var(--ink-2);
++    color: var(--fg-2);
+     font-size: 0.92rem;
+   }
+   .checks {
+@@ -373,7 +373,7 @@
+     width: 20px;
+     height: 20px;
+     margin-top: 3px;
+-    accent-color: var(--blue);
++    accent-color: var(--accent);
+   }
+   .consent .check {
+     font-size: 0.95rem;
+@@ -392,7 +392,7 @@
+     align-items: center;
+   }
+   .status {
+-    color: var(--ink-2);
++    color: var(--fg-2);
+   }
+   @media (max-width: 640px) {
+     .row.two {
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/LineList.astro b/src/components/LineList.astro
+--- a/src/components/LineList.astro	1970-01-01 08:00:00.000000000 +0800
++++ b/src/components/LineList.astro	2026-12-14 17:09:23.775765348 +0800
+@@ -0,0 +1,167 @@
++---
++/**
++ * Product lines as a list of large rows. With a mouse, a picture of the
++ * line follows the pointer; on touch screens each row shows a thumbnail.
++ */
++import { getCollection } from 'astro:content';
++
++const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
++const products = await getCollection('products', ({ data }) => !data.draft);
++const lines = categories.map((c) => ({
++  category: c,
++  count: products.filter((p) => p.data.category.id === c.id).length,
++}));
++---
++
++<ul class="lines" data-lines>
++  {
++    lines.map(({ category, count }) => (
++      <li>
++        <a class="row" href={`/products/${category.id}/`} data-preview={category.data.image.src}>
++          <span class="title">{category.data.title}</span>
++          <span class="meta">
++            {count} {count === 1 ? 'item' : 'items'}
++          </span>
++          <span class="summary">{category.data.summary}</span>
++          <img
++            class="thumb"
++            src={category.data.image.src}
++            alt=""
++            width={category.data.image.width}
++            height={category.data.image.height}
++            loading="lazy"
++            decoding="async"
++          />
++        </a>
++      </li>
++    ))
++  }
++</ul>
++<div class="float" aria-hidden="true" data-float>
++  <img alt="" />
++</div>
++
++<script>
++  const list = document.querySelector<HTMLElement>('[data-lines]');
++  const float = document.querySelector<HTMLElement>('[data-float]');
++  const img = float?.querySelector('img');
++  if (
++    list &&
++    float &&
++    img &&
++    matchMedia('(hover: hover) and (pointer: fine)').matches &&
++    !matchMedia('(prefers-reduced-motion: reduce)').matches
++  ) {
++    let x = 0;
++    let y = 0;
++    let cx = 0;
++    let cy = 0;
++    let raf = 0;
++    const loop = () => {
++      cx += (x - cx) * 0.18;
++      cy += (y - cy) * 0.18;
++      float.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
++      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.5 ? requestAnimationFrame(loop) : 0;
++    };
++    list.querySelectorAll<HTMLAnchorElement>('[data-preview]').forEach((row) => {
++      row.addEventListener('mouseenter', (e) => {
++        img.src = row.dataset.preview ?? '';
++        x = cx = e.clientX;
++        y = cy = e.clientY;
++        float.classList.add('is-on');
++      });
++      row.addEventListener('mouseleave', () => float.classList.remove('is-on'));
++    });
++    list.addEventListener('mousemove', (e) => {
++      x = e.clientX;
++      y = e.clientY;
++      if (!raf) raf = requestAnimationFrame(loop);
++    });
++  }
++</script>
++
++<style>
++  .lines {
++    margin: 0;
++    padding: 0;
++    list-style: none;
++    border-top: 1px solid var(--rule);
++  }
++  .lines li {
++    border-bottom: 1px solid var(--rule);
++  }
++  .row {
++    display: grid;
++    grid-template-columns: minmax(0, 1fr) auto;
++    gap: 6px 32px;
++    align-items: baseline;
++    padding: clamp(22px, 3vw, 36px) 0;
++    color: var(--fg);
++    text-decoration: none;
++    transition: padding 0.3s var(--ease);
++  }
++  .title {
++    font-size: clamp(2.2rem, 5.4vw, 4.8rem);
++    font-stretch: 70%;
++    font-weight: 720;
++    line-height: 0.98;
++    letter-spacing: -0.01em;
++  }
++  .meta {
++    color: var(--fg-2);
++    font-variant-numeric: tabular-nums;
++  }
++  .summary {
++    grid-column: 1;
++    max-width: 60ch;
++    color: var(--fg-2);
++  }
++  .thumb {
++    display: none;
++  }
++  .row:hover {
++    padding-left: 14px;
++  }
++  .row:hover .title {
++    text-decoration: underline;
++    text-decoration-thickness: 2px;
++    text-underline-offset: 0.12em;
++  }
++  .float {
++    position: fixed;
++    left: 0;
++    top: 0;
++    z-index: 40;
++    width: 300px;
++    margin: -110px 0 0 28px;
++    background: #fff;
++    border: 1px solid var(--rule);
++    box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.5);
++    opacity: 0;
++    pointer-events: none;
++    transition: opacity 0.2s var(--ease);
++  }
++  .float.is-on {
++    opacity: 1;
++  }
++  @media (hover: none), (pointer: coarse) {
++    .row {
++      grid-template-columns: minmax(0, 1fr) 96px;
++    }
++    .thumb {
++      display: block;
++      grid-column: 2;
++      grid-row: 1 / span 3;
++      align-self: center;
++      width: 96px;
++      background: #fff;
++      border: 1px solid var(--rule);
++    }
++    .meta {
++      grid-column: 1;
++    }
++    .row:hover {
++      padding-left: 0;
++    }
++  }
++</style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/PaletteSwitcher.astro b/src/components/PaletteSwitcher.astro
+--- a/src/components/PaletteSwitcher.astro	1970-01-01 08:00:00.000000000 +0800
++++ b/src/components/PaletteSwitcher.astro	2026-12-14 17:14:11.374224116 +0800
+@@ -0,0 +1,101 @@
++---
++/** Preview build only: lets the owner compare the three palettes on real pages. */
++const options = [
++  { id: 'zinc', name: '锌灰', a: '#e9ecee', b: '#2f4b61' },
++  { id: 'stone', name: '石灰绿', a: '#e7e7e1', b: '#4a5a3c' },
++  { id: 'concrete', name: '水泥黄', a: '#e6e4df', b: '#b8913f' },
++];
++---
++
++<div class="palette-switch" role="group" aria-label="配色预览" lang="zh-CN">
++  <span class="ps-label">配色</span>
++  {
++    options.map((o) => (
++      <button type="button" data-palette-option={o.id} aria-pressed="false">
++        <span class="sw" style={`--a: ${o.a}; --b: ${o.b}`} aria-hidden="true" />
++        <span class="name">{o.name}</span>
++      </button>
++    ))
++  }
++</div>
++
++<script>
++  const root = document.documentElement;
++  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-palette-option]');
++  const sync = () =>
++    buttons.forEach((b) =>
++      b.setAttribute('aria-pressed', String(b.dataset.paletteOption === root.dataset.palette)),
++    );
++  buttons.forEach((b) =>
++    b.addEventListener('click', () => {
++      const id = b.dataset.paletteOption ?? 'zinc';
++      root.dataset.palette = id;
++      try {
++        localStorage.setItem('jc-palette', id);
++      } catch {}
++      sync();
++    }),
++  );
++  sync();
++</script>
++
++<style>
++  .palette-switch {
++    position: fixed;
++    left: 14px;
++    bottom: 14px;
++    z-index: 60;
++    display: flex;
++    align-items: center;
++    gap: 4px;
++    padding: 5px;
++    background: var(--surface);
++    border: 1px solid var(--line);
++    box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.45);
++    font-size: 0.82rem;
++  }
++  .ps-label {
++    padding: 0 6px 0 4px;
++    color: var(--ink-2);
++  }
++  button {
++    display: inline-flex;
++    align-items: center;
++    gap: 6px;
++    min-height: 34px;
++    padding: 0 9px;
++    border: 1px solid transparent;
++    background: none;
++    color: var(--ink);
++    font: inherit;
++    cursor: pointer;
++  }
++  button[aria-pressed='true'] {
++    border-color: var(--ink);
++  }
++  @media (max-width: 600px) {
++    .palette-switch {
++      left: auto;
++      right: 10px;
++      bottom: 10px;
++    }
++    .name {
++      position: absolute;
++      width: 1px;
++      height: 1px;
++      overflow: hidden;
++      clip: rect(0 0 0 0);
++      white-space: nowrap;
++    }
++    button {
++      padding: 0 6px;
++    }
++  }
++  .sw {
++    width: 16px;
++    height: 16px;
++    border-radius: 50%;
++    background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
++    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
++  }
++</style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/Photo.astro b/src/components/Photo.astro
+--- a/src/components/Photo.astro	1970-01-01 08:00:00.000000000 +0800
++++ b/src/components/Photo.astro	2026-12-14 17:08:32.299763507 +0800
+@@ -0,0 +1,64 @@
++---
++/**
++ * A site photo with the shared colour grade. With no photo yet, the preview
++ * build shows a frame describing what to shoot; the live site shows nothing.
++ */
++import { site, type Media } from '../data/site';
++
++interface Props {
++  media: Media | null;
++  title: string;
++  /** Note for the photographer, shown in the preview only. */
++  shot?: string;
++  ratio?: string;
++  sizes?: string;
++  eager?: boolean;
++  caption?: string;
++  class?: string;
++}
++
++const {
++  media,
++  title,
++  shot,
++  ratio = '4 / 3',
++  sizes = '(max-width: 900px) 100vw, 50vw',
++  eager = false,
++  caption,
++  class: className,
++} = Astro.props;
++---
++
++{
++  media ? (
++    <figure class:list={['photo', className]} style={`--ratio: ${ratio}`}>
++      <img
++        src={media.src}
++        srcset={media.srcset}
++        sizes={media.srcset ? sizes : undefined}
++        alt={media.alt}
++        width={media.width}
++        height={media.height}
++        loading={eager ? 'eager' : 'lazy'}
++        fetchpriority={eager ? 'high' : undefined}
++        decoding="async"
++        data-kind={media.kind}
++      />
++      {media.kind === 'render' ? (
++        <figcaption>{caption ? `3D rendering. ${caption}` : '3D rendering'}</figcaption>
++      ) : (
++        caption && <figcaption>{caption}</figcaption>
++      )}
++    </figure>
++  ) : site.preview && shot ? (
++    <div class:list={['photo-slot', className]} style={`--ratio: ${ratio}`}>
++      <p class="slot-title">Photo: {title}</p>
++      <p class="slot-note" lang="zh-CN">
++        {shot}
++      </p>
++      <p class="slot-foot" lang="zh-CN">
++        预览专用，上线前换成你们自己拍的照片
++      </p>
++    </div>
++  ) : null
++}
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/ProcessStory.astro b/src/components/ProcessStory.astro
+--- a/src/components/ProcessStory.astro	1970-01-01 08:00:00.000000000 +0800
++++ b/src/components/ProcessStory.astro	2026-12-14 17:13:29.099774121 +0800
+@@ -0,0 +1,232 @@
++---
++/**
++ * The route an order takes, step by step. On wide screens the picture
++ * stays in place while the steps scroll past; on phones each step shows
++ * its own picture. Steps without a photo keep the previous picture.
++ */
++import Photo from './Photo.astro';
++import { site, steps } from '../data/site';
++
++interface Props {
++  title?: string;
++  lede?: string;
++}
++
++const {
++  title = 'From your drawing to a packed container',
++  lede = 'Every order follows the same route. Not every part needs every step.',
++} = Astro.props;
++
++// Pictures for the fixed frame: real photos, plus "what to shoot" frames in the preview.
++const stage = steps
++  .map((s, i) => ({ step: i, s }))
++  .filter(({ s }) => s.media || site.preview);
++const stageFor = (i: number) => {
++  let found = 0;
++  stage.forEach((item, k) => {
++    if (item.step <= i) found = k;
++  });
++  return found;
++};
++const pad = (n: number) => String(n).padStart(2, '0');
++---
++
++<section class="process on-deep" aria-labelledby="process-title">
++  <div class="wrap">
++    <div class="head">
++      <h2 id="process-title">{title}</h2>
++      <p class="lede">{lede}</p>
++      {
++        site.preview && (
++          <p class="preview-note" lang="zh-CN">
++            预览说明：没照片的步骤显示"该拍什么"。所有照片都不能出现给现有客户做的产品。
++          </p>
++        )
++      }
++    </div>
++
++    <div class:list={['story', { 'has-stage': stage.length > 0 }]} data-story>
++      {
++        stage.length > 0 && (
++          <div class="stage" aria-hidden="true">
++            <div class="stage-frame">
++              {stage.map(({ s }, k) => (
++                <div class="stage-item" data-stage-item={k} data-active={k === 0 ? 'true' : undefined}>
++                  <Photo media={s.media} shot={s.shot} title={s.name} ratio="4 / 3" />
++                </div>
++              ))}
++            </div>
++            <p class="count">
++              <span data-count>01</span> / {pad(steps.length)}
++            </p>
++          </div>
++        )
++      }
++
++      <ol class="steps">
++        {
++          steps.map((s, i) => (
++            <li class="step" data-step={i} data-stage={stageFor(i)}>
++              <span class="num" aria-hidden="true">
++                {pad(i + 1)}
++              </span>
++              <div class="body">
++                <h3>{s.name}</h3>
++                <p class="where">{s.equipment ?? s.where}</p>
++                <p class="muted">{s.detail}</p>
++              </div>
++              {(s.media || site.preview) && (
++                <div class="inline-photo">
++                  <Photo
++                    media={s.media}
++                    shot={s.shot}
++                    title={s.name}
++                    ratio="4 / 3"
++                    sizes="100vw"
++                  />
++                </div>
++              )}
++            </li>
++          ))
++        }
++      </ol>
++    </div>
++  </div>
++</section>
++
++<script>
++  document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
++    const items = story.querySelectorAll<HTMLElement>('[data-stage-item]');
++    const count = story.querySelector<HTMLElement>('[data-count]');
++    const steps = story.querySelectorAll<HTMLElement>('[data-step]');
++    story.classList.add('is-live');
++    const activate = (step: HTMLElement) => {
++      steps.forEach((s) => s.toggleAttribute('data-current', s === step));
++      const k = step.dataset.stage;
++      items.forEach((item) => item.toggleAttribute('data-active', item.dataset.stageItem === k));
++      if (count) count.textContent = String(Number(step.dataset.step) + 1).padStart(2, '0');
++    };
++    const io = new IntersectionObserver(
++      (entries) => {
++        entries.forEach((e) => {
++          if (e.isIntersecting) activate(e.target as HTMLElement);
++        });
++      },
++      { rootMargin: '-45% 0px -45% 0px' },
++    );
++    steps.forEach((s) => io.observe(s));
++    if (steps[0]) activate(steps[0]);
++  });
++</script>
++
++<style>
++  .process {
++    padding-block: clamp(88px, 11vw, 160px);
++  }
++  .head {
++    display: grid;
++    gap: 18px;
++    max-width: 900px;
++    margin-bottom: clamp(48px, 6vw, 88px);
++  }
++  .preview-note {
++    padding: 10px 14px;
++    border: 1px dashed var(--rule);
++    color: var(--fg-2);
++    font-size: 0.9rem;
++  }
++
++  .story.has-stage {
++    display: grid;
++    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
++    gap: clamp(32px, 5vw, 80px);
++    align-items: start;
++  }
++  .stage {
++    position: sticky;
++    top: calc(var(--header-h) + 24px);
++  }
++  .stage-frame {
++    display: grid;
++  }
++  .stage-item {
++    grid-area: 1 / 1;
++    opacity: 0;
++    transition: opacity 0.45s var(--ease);
++  }
++  .stage-item[data-active] {
++    opacity: 1;
++  }
++  .count {
++    margin-top: 14px;
++    color: var(--fg-2);
++    font-size: 0.92rem;
++    font-variant-numeric: tabular-nums;
++  }
++
++  .steps {
++    margin: 0;
++    padding: 0;
++    list-style: none;
++    border-top: 1px solid var(--rule);
++  }
++  .step {
++    display: grid;
++    grid-template-columns: 3.2rem minmax(0, 1fr);
++    gap: 0 18px;
++    padding-block: 30px;
++    border-bottom: 1px solid var(--rule);
++  }
++  .is-live .step {
++    transition: opacity 0.35s var(--ease);
++  }
++  .is-live.has-stage .step {
++    min-height: 46vh;
++    align-content: center;
++    opacity: 0.42;
++  }
++  .is-live.has-stage .step[data-current] {
++    opacity: 1;
++  }
++  .num {
++    color: var(--fg-2);
++    font-size: 1.05rem;
++    font-variant-numeric: tabular-nums;
++    padding-top: 0.35em;
++  }
++  .body {
++    display: grid;
++    gap: 8px;
++  }
++  .body h3 {
++    font-size: clamp(1.7rem, 2.8vw, 2.5rem);
++    font-stretch: 76%;
++    font-weight: 700;
++    line-height: 1.05;
++  }
++  .where {
++    color: var(--fg);
++    font-weight: 560;
++  }
++  .inline-photo {
++    display: none;
++  }
++
++  @media (max-width: 899px) {
++    .story.has-stage {
++      display: block;
++    }
++    .stage {
++      display: none;
++    }
++    .is-live.has-stage .step {
++      min-height: 0;
++      opacity: 1;
++    }
++    .inline-photo {
++      display: block;
++      grid-column: 1 / -1;
++      margin-top: 22px;
++    }
++  }
++</style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/ProcessTable.astro b/src/components/ProcessTable.astro
+--- a/src/components/ProcessTable.astro	2026-12-14 16:12:09.000000000 +0800
++++ b/src/components/ProcessTable.astro	2026-12-14 17:10:47.337554137 +0800
+@@ -1,5 +1,7 @@
+ ---
+-import { processes } from '../data/site';
++import { steps } from '../data/site';
++
++const rows = steps.filter((s) => s.equipment);
+ ---
+ 
+ <div class="table-scroll">
+@@ -14,7 +16,7 @@
+     </thead>
+     <tbody>
+       {
+-        processes.map((p) => (
++        rows.map((p) => (
+           <tr>
+             <th scope="row">{p.name}</th>
+             <td>{p.equipment}</td>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/ProductImage.astro b/src/components/ProductImage.astro
+--- a/src/components/ProductImage.astro	2026-12-14 16:32:21.000000000 +0800
++++ b/src/components/ProductImage.astro	2026-12-14 17:10:47.337326764 +0800
+@@ -1,6 +1,6 @@
+ ---
+ /**
+- * One product picture in a drawing-sheet frame, with the caption the
++ * One product picture in a plain frame, with the caption the
+  * compliance rules require for its kind. Works for SVG drawings and for
+  * raster renders or photos (pass srcset and sizes for responsive images).
+  */
+@@ -29,7 +29,7 @@
+ }[image.kind];
+ ---
+ 
+-<figure class="sheet">
++<figure class="frame">
+   <img
+     src={image.src}
+     srcset={image.srcset}
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/components/SizeTable.astro b/src/components/SizeTable.astro
+--- a/src/components/SizeTable.astro	2026-12-14 16:17:38.000000000 +0800
++++ b/src/components/SizeTable.astro	2026-12-14 17:10:47.337754570 +0800
+@@ -46,7 +46,7 @@
+ 
+ <style>
+   .unit {
+-    color: var(--ink-2);
++    color: var(--fg-2);
+     font-weight: 500;
+   }
+   .note {
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/data/site.ts b/src/data/site.ts
+--- a/src/data/site.ts	2026-12-14 16:32:03.000000000 +0800
++++ b/src/data/site.ts	2026-12-14 17:06:47.144283852 +0800
+@@ -21,63 +21,245 @@
+   inquiryEndpoint: '/api/inquiry',
+   preview: import.meta.env.PUBLIC_PREVIEW === 'true',
+   turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || null,
++  /**
++   * Colour palette: 'zinc', 'stone' or 'concrete' (see src/styles/global.css).
++   * The preview build shows a switcher so the owner can compare them.
++   */
++  palette: 'zinc' as 'zinc' | 'stone' | 'concrete',
+ } as const;
+ 
++/** A picture placed by the site (not a product picture). */
++export type Media = {
++  src: string;
++  srcset?: string;
++  alt: string;
++  kind: 'photo' | 'render';
++  width: number;
++  height: number;
++};
++
++const photo = (name: string, width: number, height: number, small: number, alt: string): Media => ({
++  src: `/images/factory/${name}-${width}.webp`,
++  srcset: `/images/factory/${name}-${small}.webp ${small}w, /images/factory/${name}-${width}.webp ${width}w`,
++  alt,
++  kind: 'photo',
++  width,
++  height,
++});
++
+ /**
+- * Home page copy and hero picture. This is the only place outside
+- * src/content/ that changes when the product lines change.
++ * Photos of our own factory, supplied by the owner and listed in
++ * compliance/photos.json. Crops keep goods made for other customers,
++ * the factory name sign and screens out of frame.
++ */
++export const photos = {
++  laserPortrait: photo(
++    'laser-tube-cutter-portrait',
++    1200,
++    1500,
++    640,
++    'Laser tube cutter in our factory, with a square tube held in the chuck',
++  ),
++  laser: photo('laser-tube-cutter', 1400, 933, 700, 'Cutting head of our laser tube cutter above a square tube'),
++  robot: photo('welding-robot', 1000, 1250, 520, 'Our welding robot at work, with the arc visible at the torch'),
++  shear: photo('plate-shear', 1180, 885, 600, 'Hydraulic plate shear in our factory'),
++  brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
++  bender: photo('tube-bender', 1600, 900, 800, 'Hydraulic tube bender in our factory'),
++  spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
++};
++
++/**
++ * Home page copy. This is the only place outside src/content/ that changes
++ * when the product lines change.
+  */
+ export const home = {
+   title: 'Construction steel parts made to your drawing | JINCHEN',
+   description:
+-    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, threaded, welded and galvanized.',
+-  headline: 'Construction steel parts, made to your drawing.',
+-  lede: `${site.about} We cut, punch, thread and weld steel to your drawing, with hot-dip galvanizing at partner plants.`,
+-  /**
+-   * Hero picture. null shows the annotated process drawing (an example
+-   * product). Set an image once product renders or factory photos exist,
+-   * e.g. { src: '/images/hero.webp', alt: '...', kind: 'photo', width: 1600, height: 1000 }.
+-   */
+-  heroImage: null as null | {
+-    src: string;
+-    alt: string;
+-    kind: 'render' | 'drawing' | 'photo';
+-    width: number;
+-    height: number;
+-  },
+-  heroCaption: 'Example product. Technical illustration, not to scale.',
++    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, bent, threaded and welded.',
++  /** Hero headline, one entry per line. */
++  headline: ['Steel parts,', 'made to your', 'drawing.'],
++  lede: 'Construction steel parts from our own factory in Nanjing. We cut, punch, bend, thread and weld to your drawing; hot-dip galvanizing is done by partner plants.',
++  /** Short facts under the hero. Only facts we can back up. */
++  heroFacts: [
++    { label: 'Office and factory', value: 'Both in Nanjing, China' },
++    { label: 'How we sell', value: 'Made to order, quoted per size' },
++    { label: 'New items', value: 'Samples before production' },
++  ],
++  /** Photo beside the hero headline. null shows the headline alone. */
++  heroPhoto: photos.laserPortrait as Media | null,
++  heroPhotoCaption: 'Laser tube cutter, our factory in Nanjing',
++  /** Words in the scrolling band. */
++  band: [
++    'Laser tube cutting',
++    'Plate shearing',
++    'Punching',
++    'Bending',
++    'Tube bending',
++    'Thread rolling',
++    'Robot welding',
++    'Hot-dip galvanizing',
++  ],
++  statement:
++    'Quotes, orders and export are handled by JINCHEN, our trading company in Nanjing. Our factory is in the same city, so questions about your drawing go straight to the people who make the part.',
+ };
+ 
+-/** In-house processes. Keep in sync with the factory's real equipment. */
+-export const processes = [
+-  {
+-    name: 'Tube cutting',
+-    equipment: 'Fiber laser tube cutter',
+-    detail: 'Tubes cut to length, with holes and slots cut in the same pass.',
++/**
++ * Figures shown under the statement. value: null hides the figure on the
++ * live site; the preview shows the example with an "example" tag so the
++ * owner can see what to fill in. Every confirmed figure needs a document we
++ * hold (see compliance/evidence.json).
++ */
++export const figures: {
++  value: string | null;
++  example: string;
++  unit?: string;
++  label: string;
++  detail: string;
++  /** Shown in the preview only: what to fill in. */
++  todo?: string;
++}[] = [
++  {
++    value: '7',
++    example: '7',
++    label: 'in-house processes',
++    detail: 'Tube cutting, plate shearing, punching, bending, tube bending, thread rolling and welding.',
++  },
++  {
++    value: null,
++    example: '20',
++    label: 'machines on the shop floor',
++    detail: 'Cutting, forming, threading and welding equipment.',
++    todo: '填真实设备台数',
++  },
++  {
++    value: null,
++    example: '3,000',
++    unit: 'm²',
++    label: 'factory floor',
++    detail: 'Production, inspection and packing areas.',
++    todo: '填真实厂房面积',
++  },
++  {
++    value: null,
++    example: '15',
++    label: 'export markets',
++    detail: 'Countries we have shipped to.',
++    todo: '填真实出口国家数，要有出货单据',
++  },
++];
++
++/**
++ * How an order moves through the company, in order. Steps with `equipment`
++ * also appear in the process table on the factory page.
++ *
++ * `shot` is a note for the photographer, shown in the preview only.
++ * Close-ups work best: they look professional and don't show the size of
++ * the workshop. Never show goods made for other customers.
++ */
++export const steps: {
++  name: string;
++  where: string;
++  equipment?: string;
++  detail: string;
++  shot: string;
++  media: Media | null;
++}[] = [
++  {
++    name: 'Drawing review',
++    where: 'Trading office, Nanjing',
++    detail:
++      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote.',
++    shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
++    media: null,
++  },
++  {
++    name: 'Cutting',
++    where: 'Factory, Nanjing',
++    equipment: 'Laser tube cutter and hydraulic plate shear',
++    detail:
++      'Tubes cut to length, with holes, slots and notches cut in the same pass. Plate is sheared to size before punching and bending.',
++    shot: '特写：刚切好的管材切口和孔，切口要干净。可以把几根并排放在一起拍。',
++    media: photos.laser,
+   },
+   {
+     name: 'Punching',
++    where: 'Factory, Nanjing',
+     equipment: 'Punch press',
+-    detail: 'Plates, brackets, clamps and strip parts from steel plate and strip.',
++    detail: 'Plates, brackets, clamps and strip parts punched from steel plate and strip.',
++    shot: '特写：冲好孔的板件整齐叠放，或冲床的模具口。',
++    media: null,
+   },
+   {
+     name: 'Bending',
+-    equipment: 'Press brake',
+-    detail: 'Brackets and formed plates.',
++    where: 'Factory, Nanjing',
++    equipment: 'Press brake and tube bender',
++    detail: 'Plate and strip bent into brackets and formed parts on the press brake; tube bent on the tube bender.',
++    shot: '特写：折弯好的零件，能看清折弯角和边。',
++    media: photos.bender,
+   },
+   {
+-    name: 'Threading',
++    name: 'Thread rolling',
++    where: 'Factory, Nanjing',
+     equipment: 'Thread rolling machine',
+     detail: 'Rolled threads on bars and rods.',
++    shot: '特写：滚好丝的螺杆一排摆好，螺纹清楚。',
++    media: null,
+   },
+   {
+     name: 'Welding',
+-    equipment: 'Welding robot and manual welding stations',
+-    detail: 'Assemblies of tube, plate and bar. The robot handles repeat runs; manual stations handle short runs and samples.',
++    where: 'Factory, Nanjing',
++    equipment: 'Welding robot, manual welding stations and a spot welder',
++    detail:
++      'Assemblies of tube, plate and bar. The robot handles repeat runs; manual stations handle short runs and samples.',
++    shot: '特写：一条干净的焊缝，或焊接机器人的焊枪。不要拍整个车间。',
++    media: photos.robot,
+   },
+   {
+-    name: 'Galvanizing',
++    name: 'Hot-dip galvanizing',
++    where: 'Partner plants',
+     equipment: 'Partner hot-dip galvanizing plants',
+-    detail: 'Hot-dip galvanizing is done by partner plants near the factory. Other finishes on request.',
++    detail: 'Hot-dip galvanizing is done by partner plants. Other finishes on request.',
++    shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
++    media: null,
++  },
++  {
++    name: 'Checks and packing',
++    where: 'Factory, Nanjing',
++    detail:
++      'Dimensions are checked against your drawing before galvanizing and again before packing. Packed to your instructions, with export documents prepared.',
++    shot: '特写：拿卡尺量零件的手；或者打好包、贴好标签的托盘。',
++    media: null,
++  },
++];
++
++/** The order process shown on the home page. */
++export const orderSteps = [
++  { title: 'Send your drawing or size list', text: 'Include quantities, finish and the destination port.' },
++  { title: 'Get a written quote', text: 'Material, finish, packing and lead time, item by item.' },
++  { title: 'Approve samples', text: 'New items start with samples you can check or have tested.' },
++  {
++    title: 'Production and checks',
++    text: 'Dimensions are checked against your drawing before galvanizing and again before packing.',
+   },
+-] as const;
++  { title: 'Shipment', text: 'Packed to your instructions, with export documents prepared.' },
++];
++
++/**
++ * Machines shown on the factory page. Only list machines we have; `media`
++ * is a photo of our own machine (see compliance/photos.json).
++ */
++export const equipment: { name: string; use: string; media: Media }[] = [
++  {
++    name: 'Laser tube cutter',
++    use: 'Cuts tube to length, with holes, slots and notches in one pass.',
++    media: photos.laser,
++  },
++  { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
++  { name: 'Press brake', use: 'Bends plate and strip into brackets and formed parts.', media: photos.brake },
++  { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
++  { name: 'Welding robot', use: 'Repeat welds on assemblies of tube, plate and bar.', media: photos.robot },
++  { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },
++];
++
++/** Machines we have but have no photo of yet. */
++export const otherEquipment = ['Punch press', 'Thread rolling machine', 'Manual welding stations'];
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/layouts/Base.astro b/src/layouts/Base.astro
+--- a/src/layouts/Base.astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/layouts/Base.astro	2026-12-14 17:08:32.202655940 +0800
+@@ -3,6 +3,7 @@
+ import Header from '../components/Header.astro';
+ import Footer from '../components/Footer.astro';
+ import JsonLd from '../components/JsonLd.astro';
++import PaletteSwitcher from '../components/PaletteSwitcher.astro';
+ import { site } from '../data/site';
+ 
+ interface Props {
+@@ -14,6 +15,7 @@
+ const { title, description, jsonLd = [] } = Astro.props;
+ const canonical = new URL(Astro.url.pathname, Astro.site).href;
+ const fullTitle = title.includes(site.brand) ? title : `${title} | ${site.brand}`;
++const themeColor = { zinc: '#e9ecee', stone: '#e7e7e1', concrete: '#e6e4df' }[site.palette];
+ 
+ const organization = {
+   '@context': 'https://schema.org',
+@@ -33,7 +35,11 @@
+ ---
+ 
+ <!doctype html>
+-<html lang="en">
++<html
++  lang="en"
++  data-palette={site.palette}
++  data-palette-switch={site.preview ? 'on' : undefined}
++>
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+@@ -46,7 +52,7 @@
+     <meta property="og:description" content={description} />
+     <meta property="og:url" content={canonical} />
+     <meta property="og:site_name" content={site.brand} />
+-    <meta name="theme-color" content="#fafbfb" />
++    <meta name="theme-color" content={themeColor} />
+     <link
+       rel="preload"
+       href="/fonts/archivo-latin-wdth-normal.woff2"
+@@ -56,16 +62,31 @@
+     />
+     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+     <link rel="sitemap" href="/sitemap-index.xml" />
++    <script is:inline>
++      // Runs before first paint: restores the visitor's motion choice and,
++      // in the preview build only, the palette picked in the switcher.
++      (function () {
++        var d = document.documentElement;
++        d.classList.add('js');
++        try {
++          if (localStorage.getItem('jc-motion') === 'paused') d.dataset.motion = 'paused';
++          var p = localStorage.getItem('jc-palette');
++          if (d.dataset.paletteSwitch === 'on' && /^(zinc|stone|concrete)$/.test(p || '')) {
++            d.dataset.palette = p;
++          }
++        } catch (e) {}
++      })();
++    </script>
+     <JsonLd data={[organization, ...jsonLd]} />
+   </head>
+-  <body>
++  <body id="top">
+     <a class="skip-link" href="#main">Skip to content</a>
+     {
+       site.preview && (
+         <div class="preview-banner" role="note">
+           <div class="wrap">
+-            Preview build. The products shown are examples, contact details are placeholders, and
+-            sending inquiries is turned off.
++            Preview build. Products and figures are examples, contact details are placeholders,
++            and sending inquiries is turned off.
+           </div>
+         </div>
+       )
+@@ -75,14 +96,15 @@
+       <slot />
+     </main>
+     <Footer />
++    {site.preview && <PaletteSwitcher />}
+   </body>
+ </html>
+ 
+ <style>
+   .preview-banner {
+-    padding: 10px 0;
+-    background: var(--ink);
+-    color: #fff;
+-    font-size: 0.9rem;
++    padding: 9px 0;
++    background: var(--deep);
++    color: var(--on-deep-2);
++    font-size: 0.86rem;
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/contact.astro b/src/pages/contact.astro
+--- a/src/pages/contact.astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/pages/contact.astro	2026-12-14 17:11:20.154880166 +0800
+@@ -35,7 +35,7 @@
+   <section class="wrap layout">
+     <InquiryForm />
+ 
+-    <aside class="side" aria-labelledby="checklist">
++    <aside class="side on-deep" aria-labelledby="checklist">
+       <h2 id="checklist">What helps us quote faster</h2>
+       <ul class="marks">
+         {checklist.map((item) => <li>{item}</li>)}
+@@ -59,37 +59,35 @@
+ </Base>
+ 
+ <style>
+-  .page-head {
+-    display: grid;
+-    gap: 16px;
+-    padding-block: 32px 40px;
+-  }
+   .layout {
+     display: grid;
+     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+-    gap: 40px 64px;
++    gap: 40px 72px;
+     align-items: start;
+-    padding-bottom: 96px;
++    padding-bottom: clamp(80px, 10vw, 140px);
+   }
+   .side {
+     display: grid;
+-    gap: 18px;
+-    padding: 24px;
+-    background: var(--panel);
+-    border-radius: 2px;
++    gap: 20px;
++    padding: clamp(22px, 3vw, 36px);
++    position: sticky;
++    top: calc(var(--header-h) + 24px);
+   }
+   .side h2 {
+-    font-size: 1.25rem;
++    font-size: 1.7rem;
+   }
+   .direct {
+     display: grid;
+     gap: 6px;
+-    padding-top: 18px;
++    padding-top: 20px;
+     border-top: 1px solid var(--rule);
+   }
+   @media (max-width: 900px) {
+     .layout {
+       grid-template-columns: 1fr;
+     }
++    .side {
++      position: static;
++    }
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/factory.astro b/src/pages/factory.astro
+--- a/src/pages/factory.astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/pages/factory.astro	2026-12-14 17:12:09.643552222 +0800
+@@ -1,8 +1,9 @@
+ ---
+ import Base from '../layouts/Base.astro';
+ import Breadcrumbs from '../components/Breadcrumbs.astro';
++import Photo from '../components/Photo.astro';
+ import ProcessTable from '../components/ProcessTable.astro';
+-import { site } from '../data/site';
++import { equipment, otherEquipment, site } from '../data/site';
+ 
+ const documents = [
+   'Dimensional check records for your order, against your drawing',
+@@ -10,11 +11,14 @@
+   'Zinc coating thickness readings from the galvanizing plant',
+   'Material test reports from the steel mill',
+ ];
++const also = otherEquipment.map((e, i) => (i === 0 ? e : e.toLowerCase()));
++const alsoText =
++  also.length > 1 ? `${also.slice(0, -1).join(', ')} and ${also.at(-1)}` : (also[0] ?? '');
+ ---
+ 
+ <Base
+-  title="Factory and in-house processes"
+-  description="JINCHEN is a trading company in Nanjing with its own factory in the same city: laser tube cutting, punching, bending, thread rolling and robotic welding."
++  title="Factory and equipment"
++  description="JINCHEN is a trading company in Nanjing with its own factory in the same city: laser tube cutting, plate shearing, punching, bending, tube bending, thread rolling and robot welding."
+ >
+   <div class="wrap page-head">
+     <Breadcrumbs
+@@ -23,13 +27,39 @@
+         { href: '/factory/', label: 'Factory' },
+       ]}
+     />
+-    <h1>Factory and in-house processes</h1>
++    <h1>Factory and equipment</h1>
+     <p class="lede">
+       {site.about} The trading company handles quotes, orders and export. In the factory we cut,
+-      punch, bend, thread and weld steel; hot-dip galvanizing is done by partner plants near the factory.
++      punch, bend, thread and weld steel; hot-dip galvanizing is done by partner plants.
+     </p>
+   </div>
+ 
++  <section class="machines-section" aria-labelledby="machines">
++    <div class="wrap">
++      <div class="section-head split-head">
++        <h2 id="machines">Machines on our floor</h2>
++        <p class="lede">Photos of our own machines in Nanjing.</p>
++      </div>
++      <ul class="machines">
++        {
++          equipment.map((m) => (
++            <li>
++              <Photo
++                media={m.media}
++                title={m.name}
++                ratio="4 / 3"
++                sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
++              />
++              <h3>{m.name}</h3>
++              <p class="muted">{m.use}</p>
++            </li>
++          ))
++        }
++      </ul>
++      {alsoText && <p class="also">Also in the factory: {alsoText}.</p>}
++    </div>
++  </section>
++
+   <section class="section" aria-labelledby="processes">
+     <div class="wrap stack">
+       <h2 id="processes">Processes and equipment</h2>
+@@ -37,7 +67,7 @@
+     </div>
+   </section>
+ 
+-  <section class="section" aria-labelledby="drawings">
++  <section class="section on-deep" aria-labelledby="drawings">
+     <div class="wrap split">
+       <h2 id="drawings">Working from your drawing</h2>
+       <div class="prose">
+@@ -62,7 +92,7 @@
+     </div>
+   </section>
+ 
+-  <section class="section" aria-labelledby="stock">
++  <section class="section last" aria-labelledby="stock">
+     <div class="wrap split">
+       <h2 id="stock">Made to order, not from stock</h2>
+       <p class="muted">
+@@ -74,23 +104,71 @@
+ </Base>
+ 
+ <style>
+-  .page-head {
++  .machines-section {
++    padding-block: clamp(24px, 3vw, 48px) clamp(80px, 9vw, 128px);
++  }
++  .split-head {
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    align-items: end;
++    gap: 18px 48px;
++  }
++  .split-head .lede {
++    justify-self: end;
++  }
++  .machines {
++    display: grid;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px);
++    margin: 0;
++    padding: 0;
++    list-style: none;
++  }
++  .machines li {
+     display: grid;
+-    gap: 16px;
+-    padding-block: 32px 48px;
++    align-content: start;
++    gap: 10px;
++  }
++  .machines h3 {
++    margin-top: 8px;
++    font-size: 1.35rem;
++    font-stretch: 86%;
++    font-weight: 680;
++  }
++  .also {
++    margin-top: clamp(32px, 4vw, 48px);
++    padding-top: 20px;
++    border-top: 1px solid var(--rule);
++    color: var(--fg-2);
+   }
+   .stack {
+     display: grid;
+-    gap: 24px;
++    gap: 28px;
+   }
+   .split {
+     display: grid;
+-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+-    gap: 24px 56px;
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
++    gap: 24px 64px;
+     align-items: start;
+   }
++  .last {
++    padding-bottom: clamp(96px, 12vw, 168px);
++  }
++  @media (max-width: 1000px) {
++    .machines {
++      grid-template-columns: repeat(2, minmax(0, 1fr));
++    }
++  }
+   @media (max-width: 820px) {
+-    .split {
++    .split,
++    .split-head {
++      grid-template-columns: 1fr;
++    }
++    .split-head .lede {
++      justify-self: start;
++    }
++  }
++  @media (max-width: 640px) {
++    .machines {
+       grid-template-columns: 1fr;
+     }
+   }
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/index.astro b/src/pages/index.astro
+--- a/src/pages/index.astro	2026-12-14 16:32:14.000000000 +0800
++++ b/src/pages/index.astro	2026-12-14 17:10:36.979767966 +0800
+@@ -1,148 +1,121 @@
+ ---
+-import { getCollection } from 'astro:content';
+ import Base from '../layouts/Base.astro';
+-import ProcessTable from '../components/ProcessTable.astro';
+-import ProductImage from '../components/ProductImage.astro';
+-import heroSvg from '../assets/hero-ground-screw.svg?raw';
+-import { home } from '../data/site';
+-
+-const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
+-const products = (await getCollection('products', ({ data }) => !data.draft)).sort(
+-  (a, b) => a.data.order - b.data.order,
+-);
+-const lines = categories.map((c) => ({
+-  category: c,
+-  items: products.filter((p) => p.data.category.id === c.id),
+-}));
+-
+-const steps = [
+-  {
+-    title: 'Send your drawing or size list',
+-    text: 'Include quantities, finish and the destination port.',
+-  },
+-  {
+-    title: 'Get a written quote',
+-    text: 'Material, finish, packing and lead time, item by item.',
+-  },
+-  {
+-    title: 'Approve samples',
+-    text: 'New items start with samples you can check or have tested.',
+-  },
+-  {
+-    title: 'Production and checks',
+-    text: 'Dimensions are checked against your drawing before galvanizing and again before packing.',
+-  },
+-  {
+-    title: 'Shipment',
+-    text: 'Packed to your instructions, with export documents prepared.',
+-  },
+-];
+-
+-const legend = [
+-  { title: 'Laser tube cutting', text: 'Tubes cut to length, with holes in the same pass.' },
+-  { title: 'Punching', text: 'Plates punched from steel plate.' },
+-  { title: 'Robotic welding', text: 'Repeat welds done by the welding robot.' },
+-  { title: 'Hot-dip galvanizing', text: 'Done at partner plants near the factory.' },
+-];
++import Band from '../components/Band.astro';
++import LineList from '../components/LineList.astro';
++import Photo from '../components/Photo.astro';
++import ProcessStory from '../components/ProcessStory.astro';
++import { figures, home, orderSteps, site } from '../data/site';
++
++// Figures: the live site shows confirmed ones only, and only when there are
++// at least three; the preview shows the examples so the owner can fill them in.
++const confirmed = figures.filter((f) => f.value !== null);
++const shownFigures = site.preview ? figures : confirmed.length >= 3 ? confirmed : [];
++const words = home.statement.split(' ');
+ ---
+ 
+ <Base title={home.title} description={home.description}>
+-  <section class="hero">
+-    <div class="wrap">
++  <section class="hero" aria-labelledby="hero-title">
++    <div class:list={['wrap', 'hero-grid', { 'has-photo': home.heroPhoto }]}>
+       <div class="hero-copy">
+-        <h1 class="display">{home.headline}</h1>
+-        <p class="lede">{home.lede}</p>
+-        <div class="actions">
+-          <a class="btn btn-primary" href="/contact/">Request a quote</a>
+-          <a class="btn btn-secondary" href="/products/">Browse products</a>
++        <h1 id="hero-title" class="display hero-title">
++          {home.headline.map((line, i) => <span class="line" style={`--i: ${i}`}>{line}</span>)}
++        </h1>
++        <div class="hero-foot">
++          <p class="lede">{home.lede}</p>
++          <div class="actions">
++            <a class="btn btn-primary" href="/contact/">Send a drawing</a>
++            <a class="btn btn-secondary" href="/factory/">See the factory</a>
++          </div>
+         </div>
+       </div>
+-
+       {
+-        home.heroImage ? (
+-          <div class="hero-sheet">
+-            <ProductImage image={home.heroImage} eager />
++        home.heroPhoto && (
++          <div class="hero-photo">
++            <Photo
++              media={home.heroPhoto}
++              title="Laser tube cutter"
++              ratio="4 / 5"
++              sizes="(max-width: 899px) 100vw, 38vw"
++              eager
++            />
++            <p class="hero-caption">{home.heroPhotoCaption}</p>
+           </div>
+-        ) : (
+-          <>
+-            <figure class="sheet hero-sheet">
+-              <div class="hero-drawing" set:html={heroSvg} />
+-              <figcaption>
+-                {home.heroCaption} The numbers mark where each step happens.
+-              </figcaption>
+-            </figure>
+-
+-            <ol class="legend" aria-label="How the example product is made">
+-              {legend.map((item, i) => (
+-                <li>
+-                  <span class="num" aria-hidden="true">
+-                    {i + 1}
+-                  </span>
+-                  <div>
+-                    <p class="legend-title">{item.title}</p>
+-                    <p class="muted">{item.text}</p>
+-                  </div>
+-                </li>
+-              ))}
+-            </ol>
+-          </>
+         )
+       }
+     </div>
++    <div class="wrap">
++      <dl class="facts">
++        {
++          home.heroFacts.map((f) => (
++            <div>
++              <dt>{f.label}</dt>
++              <dd>{f.value}</dd>
++            </div>
++          ))
++        }
++      </dl>
++    </div>
++  </section>
++
++  <Band />
++
++  <section class="section about" aria-labelledby="about-title">
++    <div class="wrap about-grid">
++      <h2 id="about-title" class="label">Who you deal with</h2>
++      <p class="statement" data-statement>
++        {words.map((w) => <span class="w">{w} </span>)}
++      </p>
++    </div>
++    {
++      shownFigures.length > 0 && (
++        <div class="wrap">
++          <dl class="figures">
++            {shownFigures.map((f) => (
++              <div class="figure">
++                <dt class="fig-label">{f.label}</dt>
++                <dd class="fig-value">
++                  {f.value ?? f.example}
++                  {f.unit && <span class="unit">{f.unit}</span>}
++                </dd>
++                <dd class="fig-detail">{f.detail}</dd>
++                {f.value === null && (
++                  <dd class="fig-todo" lang="zh-CN">
++                    示例：{f.todo}
++                  </dd>
++                )}
++              </div>
++            ))}
++          </dl>
++        </div>
++      )
++    }
+   </section>
+ 
+-  <section class="section" aria-labelledby="lines-title">
++  <section class="section lines-section" aria-labelledby="lines-title">
+     <div class="wrap">
+-      <div class="section-head">
++      <div class="section-head split-head">
+         <h2 id="lines-title">Product lines</h2>
+         <p class="lede">
+           Standard sizes or your own drawing. Every item is made to order and quoted per size.
+         </p>
+       </div>
+-      <div class="lines">
+-        {
+-          lines.map(({ category, items }) => (
+-            <article class="line">
+-              <a class="line-image" href={`/products/${category.id}/`} tabindex="-1" aria-hidden="true">
+-                <img
+-                  src={category.data.image.src}
+-                  alt=""
+-                  width={category.data.image.width}
+-                  height={category.data.image.height}
+-                  loading="lazy"
+-                  decoding="async"
+-                />
+-              </a>
+-              <div class="line-body">
+-                <h3>
+-                  <a href={`/products/${category.id}/`}>{category.data.title}</a>
+-                </h3>
+-                <p class="muted">{category.data.summary}</p>
+-                <ul class="line-items">
+-                  {items.map((p) => (
+-                    <li>
+-                      <a href={`/products/${category.id}/${p.id}/`}>{p.data.title}</a>
+-                    </li>
+-                  ))}
+-                </ul>
+-              </div>
+-            </article>
+-          ))
+-        }
+-      </div>
++      <LineList />
+     </div>
+   </section>
+ 
+-  <section class="section" aria-labelledby="steps-title">
++  <ProcessStory />
++
++  <section class="section order" aria-labelledby="order-title">
+     <div class="wrap">
+-      <div class="section-head">
+-        <h2 id="steps-title">How an order runs</h2>
++      <div class="section-head split-head">
++        <h2 id="order-title">How an order runs</h2>
++        <p class="lede">From your first message to the container leaving Nanjing.</p>
+       </div>
+-      <ol class="steps">
++      <ol class="order-steps">
+         {
+-          steps.map((s, i) => (
++          orderSteps.map((s, i) => (
+             <li>
+-              <span class="step-num" aria-hidden="true">
++              <span class="o-num" aria-hidden="true">
+                 {i + 1}
+               </span>
+               <h3>{s.title}</h3>
+@@ -154,240 +127,331 @@
+     </div>
+   </section>
+ 
+-  <section class="section" aria-labelledby="factory-title">
+-    <div class="wrap factory">
+-      <div class="section-head">
+-        <h2 id="factory-title">What we do in-house</h2>
++  <section class="cta on-deep" aria-labelledby="cta-title">
++    <div class="wrap cta-inner">
++      <h2 id="cta-title" class="display cta-title">Send us the drawing.</h2>
++      <div class="cta-side">
+         <p class="lede">
+-          Cutting, punching, bending, threading and welding happen in our own workshop, so changes to
+-          your drawing don't wait on outside suppliers.
++          Add quantities, finish and the destination port. We reply by email, often with a few
++          questions before we quote.
+         </p>
++        <a class="btn btn-primary" href="/contact/">Request a quote</a>
+       </div>
+-      <ProcessTable />
+-      <p><a href="/factory/">More about the factory</a></p>
+-    </div>
+-  </section>
+-
+-  <section class="cta-band" aria-labelledby="cta-title">
+-    <div class="wrap cta-inner">
+-      <div>
+-        <h2 id="cta-title">Have a drawing ready?</h2>
+-        <p class="lede">Send it with your quantities and we'll come back with a quote.</p>
+-      </div>
+-      <a class="btn btn-primary" href="/contact/">Request a quote</a>
+     </div>
+   </section>
+ </Base>
+ 
++<script>
++  // The statement lights up word by word as it scrolls through the screen.
++  const statement = document.querySelector<HTMLElement>('[data-statement]');
++  if (statement && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
++    const words = Array.from(statement.querySelectorAll<HTMLElement>('.w'));
++    statement.classList.add('is-live');
++    let lit = -1;
++    let queued = false;
++    const update = () => {
++      queued = false;
++      const r = statement.getBoundingClientRect();
++      const start = innerHeight * 0.85;
++      const end = innerHeight * 0.35;
++      const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
++      const n = Math.round(p * words.length);
++      if (n === lit) return;
++      lit = n;
++      words.forEach((w, i) => w.classList.toggle('on', i < n));
++    };
++    addEventListener(
++      'scroll',
++      () => {
++        if (!queued) {
++          queued = true;
++          requestAnimationFrame(update);
++        }
++      },
++      { passive: true },
++    );
++    update();
++  }
++</script>
++
+ <style>
+   .hero {
+-    padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 96px);
++    padding-block: clamp(28px, 5vw, 72px) clamp(56px, 6vw, 88px);
+   }
+-  .hero-copy {
++  .hero-grid {
+     display: grid;
+-    gap: 24px;
+-    max-width: 980px;
++    gap: 40px;
+   }
+-  .hero-copy .display {
+-    max-width: 17ch;
++  .hero-grid.has-photo {
++    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
++    align-items: end;
++    gap: clamp(32px, 4vw, 64px);
+   }
+-  .hero-sheet {
+-    margin-top: clamp(40px, 6vw, 72px);
++  .hero-copy {
++    display: grid;
++    gap: clamp(32px, 4.4vw, 64px);
++    overflow-x: clip;
+   }
+-  .hero-drawing :global(svg) {
+-    width: 100%;
+-    height: auto;
++  .hero-title {
++    font-size: clamp(3.3rem, 8.6vw, 9.4rem);
+   }
+-  .legend {
+-    display: grid;
+-    grid-template-columns: repeat(4, 1fr);
+-    gap: 24px;
+-    margin-top: 28px;
+-    padding: 0;
+-    list-style: none;
++  .hero-title .line {
++    display: block;
+   }
+-  .legend li {
++  .hero-foot {
+     display: grid;
+-    grid-template-columns: 34px 1fr;
+-    gap: 12px;
+-    align-items: start;
++    gap: 26px;
++    max-width: 560px;
+   }
+-  .num {
++  .hero-photo {
+     display: grid;
+-    place-items: center;
+-    width: 34px;
+-    height: 34px;
+-    border: 1.6px solid var(--ink);
+-    border-radius: 50%;
+-    background: #fff;
+-    font-weight: 700;
++    gap: 10px;
+   }
+-  .legend-title {
+-    font-weight: 650;
+-    font-stretch: 106%;
++  .hero-caption {
++    color: var(--fg-2);
++    font-size: 0.86rem;
++  }
++  @media (prefers-reduced-motion: no-preference) {
++    /* One movement on arrival: each line settles from wide to condensed. */
++    .hero-title .line {
++      animation: press 1s var(--ease) both;
++      animation-delay: calc(var(--i) * 110ms + 60ms);
++    }
++    .hero-photo {
++      animation: rise 0.9s var(--ease) 0.25s both;
++    }
+   }
+-  .legend .muted {
+-    font-size: 0.95rem;
++  @keyframes press {
++    from {
++      font-stretch: 100%;
++      opacity: 0;
++    }
++    40% {
++      opacity: 1;
++    }
++    to {
++      font-stretch: 68%;
++      opacity: 1;
++    }
++  }
++  @keyframes rise {
++    from {
++      opacity: 0;
++      transform: translateY(18px);
++    }
+   }
+ 
+-  .lines {
++  .facts {
+     display: grid;
+-    grid-template-columns: 1fr 1fr;
+-    gap: clamp(24px, 3vw, 40px);
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    margin-top: clamp(40px, 5vw, 72px);
++    border-top: 1px solid var(--rule);
+   }
+-  .line {
+-    display: grid;
+-    grid-template-rows: auto 1fr;
+-    border: 1px solid var(--rule);
+-    border-radius: 2px;
+-    background: #fff;
++  .facts div {
++    padding: 18px 20px 0 0;
+   }
+-  .line-image {
+-    display: block;
+-    border-bottom: 1px solid var(--rule);
++  .facts div + div {
++    padding-left: 20px;
++    border-left: 1px solid var(--rule);
++  }
++  .facts dt {
++    color: var(--fg-2);
++    font-size: 0.9rem;
++  }
++  .facts dd {
++    margin: 4px 0 0;
++    font-weight: 600;
+   }
+-  .line-body {
++
++  .about-grid {
+     display: grid;
+-    align-content: start;
+-    gap: 12px;
+-    padding: clamp(20px, 2.5vw, 32px);
++    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
++    gap: 20px 48px;
+   }
+-  .line h3 {
+-    font-size: 1.45rem;
+-    font-stretch: 112%;
++  .about-grid .label {
++    padding-top: 0.6em;
+   }
+-  .line h3 a {
+-    color: var(--ink);
+-    text-decoration: none;
++  .statement {
++    max-width: 30ch;
++    font-size: clamp(1.75rem, 3.4vw, 3.1rem);
++    font-stretch: 86%;
++    font-weight: 560;
++    line-height: 1.16;
++    letter-spacing: -0.01em;
++  }
++  .statement.is-live .w {
++    opacity: 0.22;
++    transition: opacity 0.3s var(--ease);
+   }
+-  .line h3 a:hover {
+-    color: var(--blue);
+-    text-decoration: underline;
++  .statement.is-live .w.on {
++    opacity: 1;
+   }
+-  .line-items {
++
++  .figures {
+     display: grid;
+-    gap: 2px;
+-    margin-top: 6px;
+-    padding: 0;
+-    list-style: none;
++    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
++    margin-top: clamp(64px, 8vw, 120px);
+     border-top: 1px solid var(--rule);
+   }
+-  .line-items li {
+-    border-bottom: 1px solid var(--rule);
++  .figure {
++    display: flex;
++    flex-direction: column;
++    gap: 10px;
++    padding: 26px 24px 4px 0;
+   }
+-  .line-items a {
+-    display: block;
+-    padding: 11px 0;
+-    font-weight: 560;
+-    text-decoration: none;
++  .figure + .figure {
++    padding-left: 24px;
++    border-left: 1px solid var(--rule);
++  }
++  .fig-value {
++    order: -1;
++    margin: 0;
++    font-size: clamp(3.2rem, 6vw, 5.6rem);
++    font-stretch: 70%;
++    font-weight: 720;
++    line-height: 0.9;
++    font-variant-numeric: tabular-nums;
++  }
++  .unit {
++    margin-left: 0.12em;
++    font-size: 0.4em;
++    font-stretch: 100%;
++    font-weight: 600;
++  }
++  .fig-label {
++    font-weight: 620;
++  }
++  .fig-detail {
++    margin: 0;
++    color: var(--fg-2);
++    font-size: 0.95rem;
+   }
+-  .line-items a:hover {
+-    text-decoration: underline;
++  .fig-todo {
++    margin: 0;
++    color: var(--accent);
++    font-size: 0.85rem;
+   }
+ 
+-  .steps {
++  .lines-section {
++    background: var(--surface);
++  }
++  .split-head {
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    align-items: end;
++    gap: 18px 48px;
++  }
++  .split-head .lede {
++    justify-self: end;
++    max-width: 44ch;
++  }
++
++  .order-steps {
+     display: grid;
+-    grid-template-columns: repeat(5, 1fr);
+-    gap: 0;
++    grid-template-columns: repeat(5, minmax(0, 1fr));
++    margin: 0;
+     padding: 0;
+     list-style: none;
+-    counter-reset: none;
++    border-top: 1px solid var(--rule);
+   }
+-  .steps li {
++  .order-steps li {
+     display: grid;
+     align-content: start;
+-    gap: 10px;
+-    padding: 0 20px 0 0;
+-    position: relative;
++    gap: 12px;
++    padding: 24px 20px 0 0;
+   }
+-  .steps li + li {
++  .order-steps li + li {
+     padding-left: 20px;
+     border-left: 1px solid var(--rule);
+   }
+-  .step-num {
+-    color: var(--blue);
+-    font-size: 2.4rem;
+-    font-stretch: 125%;
+-    font-weight: 800;
++  .o-num {
++    color: var(--fg-2);
++    font-size: clamp(2.6rem, 4vw, 3.6rem);
++    font-stretch: 70%;
++    font-weight: 700;
+     line-height: 1;
+   }
+-  .steps h3 {
+-    font-size: 1.08rem;
++  .order-steps h3 {
++    font-size: 1.12rem;
+   }
+-  .steps .muted {
++  .order-steps .muted {
+     font-size: 0.95rem;
+   }
+ 
+-  .factory {
+-    display: grid;
+-    gap: 24px;
+-  }
+-  .factory .section-head {
+-    margin-bottom: 8px;
+-  }
+-
+-  .cta-band {
+-    background: var(--ink);
+-    color: #fff;
+-    padding-block: clamp(48px, 7vw, 88px);
++  .cta {
++    padding-block: clamp(96px, 12vw, 176px) clamp(24px, 3vw, 40px);
+   }
+   .cta-inner {
+-    display: flex;
+-    flex-wrap: wrap;
+-    gap: 24px 48px;
+-    align-items: center;
+-    justify-content: space-between;
+-  }
+-  .cta-band h2 {
+-    color: #fff;
+-  }
+-  .cta-band .lede {
+-    margin-top: 10px;
+-    color: #c9d0d6;
++    display: grid;
++    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
++    gap: 32px 64px;
++    align-items: end;
+   }
+-  .cta-band .btn-primary {
+-    background: #fff;
+-    border-color: #fff;
+-    color: var(--ink);
++  .cta-title {
++    font-size: clamp(3rem, 7.6vw, 7.8rem);
+   }
+-  .cta-band .btn-primary:hover {
+-    background: var(--blue-wash);
+-    border-color: var(--blue-wash);
++  .cta-side {
++    display: grid;
++    justify-items: start;
++    gap: 26px;
+   }
+ 
+-  @media (max-width: 980px) {
+-    .legend {
+-      grid-template-columns: 1fr 1fr;
+-    }
+-    .steps {
++  @media (max-width: 1100px) {
++    .order-steps {
+       grid-template-columns: 1fr;
+-      gap: 0;
+     }
+-    .steps li,
+-    .steps li + li {
+-      grid-template-columns: 56px 1fr;
++    .order-steps li,
++    .order-steps li + li {
++      grid-template-columns: 3.4rem minmax(0, 1fr);
+       column-gap: 16px;
+-      padding: 18px 0;
++      padding: 20px 0;
+       border-left: 0;
+-      border-top: 1px solid var(--rule);
++      border-bottom: 1px solid var(--rule);
+     }
+-    .steps li > :not(.step-num) {
++    .order-steps li > :not(.o-num) {
+       grid-column: 2;
+     }
+-    .steps .step-num {
++    .order-steps .o-num {
+       grid-row: 1 / span 2;
+-      font-size: 2rem;
++      font-size: 2.4rem;
+     }
+   }
+-  @media (max-width: 760px) {
+-    .lines {
++  @media (max-width: 899px) {
++    .hero-grid.has-photo {
+       grid-template-columns: 1fr;
+     }
++    .hero-photo :global(.photo) {
++      aspect-ratio: 4 / 3;
++    }
++    .about-grid {
++      grid-template-columns: 1fr;
++    }
++    .cta-inner {
++      grid-template-columns: 1fr;
++    }
++  }
++  @media (max-width: 820px) {
++    .split-head {
++      grid-template-columns: 1fr;
++    }
++    .split-head .lede {
++      justify-self: start;
++    }
+   }
+-  @media (max-width: 520px) {
+-    .legend {
++  @media (max-width: 640px) {
++    .facts {
+       grid-template-columns: 1fr;
+-      gap: 16px;
++    }
++    .facts div,
++    .facts div + div {
++      padding: 14px 0;
++      border-left: 0;
++      border-bottom: 1px solid var(--rule);
++    }
++    .figure,
++    .figure + .figure {
++      padding: 22px 0;
++      border-left: 0;
++      border-bottom: 1px solid var(--rule);
+     }
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/privacy.astro b/src/pages/privacy.astro
+--- a/src/pages/privacy.astro	2026-12-14 16:17:14.000000000 +0800
++++ b/src/pages/privacy.astro	2026-12-14 17:12:14.274440685 +0800
+@@ -88,13 +88,8 @@
+ </Base>
+ 
+ <style>
+-  .page-head {
+-    display: grid;
+-    gap: 14px;
+-    padding-block: 32px 24px;
+-  }
+   .policy {
+-    padding-bottom: 96px;
++    padding-bottom: clamp(80px, 10vw, 140px);
+   }
+   .policy h2:first-child {
+     margin-top: 0.6em;
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/products/[category]/[slug].astro b/src/pages/products/[category]/[slug].astro
+--- a/src/pages/products/[category]/[slug].astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/pages/products/[category]/[slug].astro	2026-12-14 17:11:20.154652933 +0800
+@@ -211,7 +211,7 @@
+   }
+ 
+   <section class="wrap">
+-    <div class="quote">
++    <div class="quote on-deep">
+       <div>
+         <h2>Quote this item</h2>
+         <p class="muted">Tell us the sizes, quantity, finish and destination port.</p>
+@@ -248,13 +248,14 @@
+ 
+ <style>
+   .crumbs-row {
+-    padding-block: 28px 20px;
++    padding-block: 28px 8px;
+   }
+   .top {
+     display: grid;
+-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+-    gap: clamp(28px, 4vw, 56px);
++    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
++    gap: clamp(32px, 4vw, 72px);
+     align-items: start;
++    padding-top: 24px;
+   }
+   .visuals {
+     display: grid;
+@@ -262,89 +263,87 @@
+   }
+   .summary {
+     display: grid;
+-    gap: 20px;
++    gap: 22px;
++    position: sticky;
++    top: calc(var(--header-h) + 24px);
++  }
++  .summary h1 {
++    font-size: clamp(2.4rem, 4.4vw, 4.2rem);
+   }
+   .title-block {
+     display: grid;
+-    grid-template-columns: 1fr 1fr;
+-    border: 1.5px solid var(--ink);
+-    background: #fff;
++    border-top: 1px solid var(--rule);
+   }
+   .title-block div {
+     display: grid;
+-    gap: 2px;
+-    padding: 10px 14px;
+-    border-right: 1px solid var(--ink);
+-    border-bottom: 1px solid var(--ink);
+-  }
+-  .title-block div:nth-child(2n) {
+-    border-right: 0;
+-  }
+-  .title-block div:nth-last-child(-n + 2):nth-child(2n + 1),
+-  .title-block div:last-child {
+-    border-bottom: 0;
++    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
++    gap: 16px;
++    padding: 12px 0;
++    border-bottom: 1px solid var(--rule);
+   }
+   .title-block dt {
+-    color: var(--ink-2);
+-    font-size: 0.82rem;
++    color: var(--fg-2);
+   }
+   .title-block dd {
+     margin: 0;
+     font-weight: 600;
+-    font-stretch: 104%;
+-    line-height: 1.35;
++    line-height: 1.4;
+   }
+   .block {
+     display: grid;
+-    gap: 20px;
+-    padding-block: clamp(40px, 5vw, 64px) 0;
++    gap: 22px;
++    padding-block: clamp(56px, 6vw, 88px) 0;
+   }
+   .block h2 {
+-    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
++    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+   }
+   .quote {
+     display: grid;
+-    gap: 20px;
+     grid-template-columns: 1fr auto;
++    gap: 20px 40px;
+     align-items: center;
+-    margin-top: clamp(40px, 5vw, 64px);
+-    padding-block: 32px;
+-    border-top: 1px solid var(--rule);
+-    border-bottom: 1px solid var(--rule);
++    margin-top: clamp(56px, 6vw, 88px);
++    padding: clamp(28px, 4vw, 52px);
+   }
+   .quote h2 {
+-    margin-bottom: 6px;
++    margin-bottom: 8px;
++    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+   }
+   .related {
+-    padding-bottom: 88px;
++    padding-bottom: clamp(80px, 10vw, 140px);
+   }
+   .related ul {
+     display: grid;
+-    grid-template-columns: repeat(3, 1fr);
+-    gap: 20px;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    gap: 24px;
+     padding: 0;
+     list-style: none;
+   }
+   .related a {
+     display: grid;
+-    gap: 10px;
+-    color: var(--ink);
+-    font-weight: 600;
++    gap: 12px;
++    color: var(--fg);
++    font-weight: 620;
+     text-decoration: none;
+   }
+   .related img {
+     background: #fff;
+     border: 1px solid var(--rule);
+-    border-radius: 2px;
++    transition: border-color 0.2s var(--ease);
+   }
+   .related a:hover span {
+-    color: var(--blue);
+     text-decoration: underline;
+   }
++  .related a:hover img {
++    border-color: var(--fg);
++  }
+   @media (max-width: 900px) {
+     .top {
+       grid-template-columns: 1fr;
+     }
++    .summary {
++      position: static;
++    }
+   }
+   @media (max-width: 640px) {
+     .quote {
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/products/[category]/index.astro b/src/pages/products/[category]/index.astro
+--- a/src/pages/products/[category]/index.astro	2026-12-14 16:17:14.000000000 +0800
++++ b/src/pages/products/[category]/index.astro	2026-12-14 17:11:01.382547718 +0800
+@@ -93,11 +93,6 @@
+ </Base>
+ 
+ <style>
+-  .page-head {
+-    display: grid;
+-    gap: 16px;
+-    padding-block: 32px 32px;
+-  }
+   .list ul {
+     padding: 0;
+     list-style: none;
+@@ -108,45 +103,46 @@
+   }
+   .row {
+     display: grid;
+-    grid-template-columns: minmax(160px, 260px) 1fr;
+-    gap: 28px;
++    grid-template-columns: minmax(160px, 280px) 1fr;
++    gap: 32px;
+     align-items: center;
+-    padding: 20px 0;
+-    color: var(--ink);
++    padding: 24px 0;
++    color: var(--fg);
+     text-decoration: none;
+   }
+   .row img {
+     width: 100%;
+     background: #fff;
+     border: 1px solid var(--rule);
+-    border-radius: 2px;
++    transition: border-color 0.2s var(--ease);
+   }
+   .text {
+     display: grid;
+-    gap: 6px;
++    gap: 8px;
+     max-width: 60ch;
+   }
+   .title {
+-    font-size: 1.3rem;
+-    font-stretch: 110%;
++    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
++    font-stretch: 76%;
+     font-weight: 700;
++    line-height: 1.05;
+   }
+   .row:hover .title {
+-    color: var(--blue);
+     text-decoration: underline;
++    text-decoration-thickness: 2px;
+   }
+   .row:hover img {
+-    border-color: var(--blue);
++    border-color: var(--fg);
+   }
+   .about {
+-    padding-block: 56px 24px;
++    padding-block: clamp(56px, 7vw, 96px) 24px;
+   }
+   .cta {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 16px 32px;
+     align-items: center;
+-    padding-block: 24px 88px;
++    padding-block: 24px clamp(80px, 10vw, 140px);
+   }
+   @media (max-width: 640px) {
+     .row {
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/pages/products/index.astro b/src/pages/products/index.astro
+--- a/src/pages/products/index.astro	2026-12-14 16:32:36.000000000 +0800
++++ b/src/pages/products/index.astro	2026-12-14 17:11:01.382280302 +0800
+@@ -41,7 +41,7 @@
+ 
+   {
+     categories.map((c) => (
+-      <section class="section category" aria-labelledby={`cat-${c.id}`}>
++      <section class="category" aria-labelledby={`cat-${c.id}`}>
+         <div class="wrap">
+           <div class="cat-head">
+             <h2 id={`cat-${c.id}`}>
+@@ -76,31 +76,36 @@
+ </Base>
+ 
+ <style>
+-  .page-head {
+-    display: grid;
+-    gap: 16px;
+-    padding-block: 32px 8px;
+-  }
+   .category {
+-    padding-block: 48px 64px;
++    padding-block: clamp(48px, 6vw, 88px);
++    border-top: 1px solid var(--rule);
++  }
++  .category:last-of-type {
++    padding-bottom: clamp(80px, 10vw, 140px);
+   }
+   .cat-head {
+     display: grid;
+-    gap: 8px;
+-    margin-bottom: 28px;
++    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
++    gap: 12px 48px;
++    align-items: end;
++    margin-bottom: clamp(28px, 4vw, 48px);
+   }
+-  .cat-head a {
+-    color: var(--ink);
++  .cat-head h2 a {
++    color: var(--fg);
+     text-decoration: none;
+   }
+-  .cat-head a:hover {
+-    color: var(--blue);
++  .cat-head h2 a:hover {
+     text-decoration: underline;
++    text-decoration-thickness: 2px;
++  }
++  .cat-head p {
++    justify-self: end;
++    max-width: 48ch;
+   }
+   .grid {
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+-    gap: 28px 24px;
++    gap: 36px 24px;
+     padding: 0;
+     list-style: none;
+   }
+@@ -111,26 +116,32 @@
+   }
+   .item-link {
+     display: grid;
+-    gap: 12px;
+-    color: var(--ink);
++    gap: 14px;
++    color: var(--fg);
+     text-decoration: none;
+   }
+   .item-link img {
+     width: 100%;
+     background: #fff;
+     border: 1px solid var(--rule);
+-    border-radius: 2px;
++    transition: border-color 0.2s var(--ease);
+   }
+   .item-title {
+-    font-size: 1.12rem;
+-    font-stretch: 106%;
+-    font-weight: 650;
++    font-size: 1.15rem;
++    font-weight: 640;
+   }
+   .item-link:hover .item-title {
+-    color: var(--blue);
+     text-decoration: underline;
+   }
+   .item-link:hover img {
+-    border-color: var(--blue);
++    border-color: var(--fg);
++  }
++  @media (max-width: 760px) {
++    .cat-head {
++      grid-template-columns: 1fr;
++    }
++    .cat-head p {
++      justify-self: start;
++    }
+   }
+ </style>
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/src/styles/global.css b/src/styles/global.css
+--- a/src/styles/global.css	2026-12-14 16:09:09.000000000 +0800
++++ b/src/styles/global.css	2026-12-14 17:08:32.207763504 +0800
+@@ -21,24 +21,102 @@
+     U+2113, U+2C60-2C7F, U+A720-A7FF;
+ }
+ 
++/*
++ * Palettes. All three are low-saturation on purpose: light zinc, stone or
++ * concrete grounds, one deep tone for dark sections, one muted accent.
++ * Production uses the palette set in src/data/site.ts; the preview build
++ * lets the owner switch between them.
++ */
++:root,
++[data-palette='zinc'] {
++  --bg: #e9ecee;
++  --surface: #f6f7f8;
++  --line: #cdd4d9;
++  --line-strong: #9aa6af;
++  --ink: #16212b;
++  --ink-2: #56626d;
++  --deep: #1d2a35;
++  --deep-2: #253543;
++  --deep-line: #3a4a58;
++  --on-deep: #e8edf0;
++  --on-deep-2: #a6b3be;
++  --accent: #3e6a8a;
++  --accent-on-deep: #a9c4da;
++  --band: #2f4b61;
++  --on-band: #e8eef2;
++  --tint: #3e6a8a;
++}
++[data-palette='stone'] {
++  --bg: #e7e7e1;
++  --surface: #f4f4f0;
++  --line: #cfd0c6;
++  --line-strong: #9fa294;
++  --ink: #1d221d;
++  --ink-2: #5a6058;
++  --deep: #252d27;
++  --deep-2: #2e3830;
++  --deep-line: #445046;
++  --on-deep: #e9ece6;
++  --on-deep-2: #aab3a8;
++  --accent: #55693d;
++  --accent-on-deep: #bccba5;
++  --band: #4a5a3c;
++  --on-band: #eef1e8;
++  --tint: #55693d;
++}
++[data-palette='concrete'] {
++  --bg: #e6e4df;
++  --surface: #f3f1ed;
++  --line: #d0ccc4;
++  --line-strong: #a39d91;
++  --ink: #221f1b;
++  --ink-2: #625c53;
++  --deep: #322e29;
++  --deep-2: #3c3731;
++  --deep-line: #554e45;
++  --on-deep: #efebe5;
++  --on-deep-2: #b9b1a5;
++  --accent: #7a5719;
++  --accent-on-deep: #d9b56a;
++  --band: #b8913f;
++  --on-band: #221f1b;
++  --tint: #8a6420;
++}
++
+ :root {
+-  --paper: #fafbfb;
+-  --ink: #16202a;
+-  --ink-2: #56616b;
+-  --rule: #c9d0d6;
+-  --panel: #edf0f2;
+-  --blue: #1f4e8c;
+-  --blue-dark: #163a69;
+-  --blue-wash: #e7eef7;
+-  --danger: #b42318;
++  --danger: #a3261b;
+   --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+-  --measure: 66ch;
+-  --gutter: clamp(20px, 4.5vw, 56px);
+-  --max: 1240px;
+-  --radius: 4px;
++  --measure: 64ch;
++  --gutter: clamp(20px, 4.6vw, 64px);
++  --max: 1320px;
++  --header-h: 72px;
++  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
++
++  /* Semantic colours for light sections (the default). */
++  --fg: var(--ink);
++  --fg-2: var(--ink-2);
++  --rule: var(--line);
++  --link: var(--accent);
++  --btn-bg: var(--deep);
++  --btn-fg: var(--on-deep);
++  --btn-bg-hover: var(--deep-2);
++  --field: var(--surface);
+   color-scheme: light;
+ }
+ 
++/* Dark sections swap the semantic colours. */
++.on-deep {
++  --fg: var(--on-deep);
++  --fg-2: var(--on-deep-2);
++  --rule: var(--deep-line);
++  --link: var(--accent-on-deep);
++  --btn-bg: var(--on-deep);
++  --btn-fg: var(--deep);
++  --btn-bg-hover: #ffffff;
++  background: var(--deep);
++  color: var(--fg);
++}
++
+ *,
+ *::before,
+ *::after {
+@@ -47,19 +125,22 @@
+ 
+ html {
+   -webkit-text-size-adjust: 100%;
+-  scroll-padding-top: 96px;
++  scroll-padding-top: calc(var(--header-h) + 24px);
++  background: var(--bg);
+ }
+ 
+ body {
+   margin: 0;
+-  background: var(--paper);
+-  color: var(--ink);
++  background: var(--bg);
++  color: var(--fg);
+   font-family: var(--font);
+   font-size: 1.0625rem;
+   font-stretch: 100%;
++  font-weight: 420;
+   line-height: 1.6;
+   text-rendering: optimizeLegibility;
+   -webkit-font-smoothing: antialiased;
++  overflow-x: clip;
+ }
+ 
+ img,
+@@ -70,57 +151,64 @@
+ }
+ 
+ a {
+-  color: var(--blue);
++  color: var(--link);
+   text-decoration-thickness: 1px;
+-  text-underline-offset: 0.2em;
++  text-underline-offset: 0.22em;
+ }
+ a:hover {
+-  color: var(--blue-dark);
+   text-decoration-thickness: 2px;
+ }
+ 
+ :focus-visible {
+-  outline: 3px solid var(--blue);
++  outline: 2px solid var(--link);
+   outline-offset: 3px;
+   border-radius: 2px;
+ }
+ 
++::selection {
++  background: var(--accent);
++  color: #fff;
++}
++
+ h1,
+ h2,
+ h3 {
+   margin: 0;
+-  color: var(--ink);
++  color: var(--fg);
++  font-weight: 700;
+   text-wrap: balance;
+ }
+ 
++/* Type scale. Display sizes use the condensed end of Archivo's width axis. */
+ .display {
+-  font-size: clamp(2.3rem, 5.6vw, 4.6rem);
+-  font-stretch: 125%;
+-  font-weight: 800;
+-  line-height: 1.01;
++  font-size: clamp(3.1rem, 9.4vw, 9.8rem);
++  font-stretch: 68%;
++  font-weight: 760;
++  line-height: 0.9;
+   letter-spacing: -0.02em;
+ }
+ 
+ h1 {
+-  font-size: clamp(2rem, 4vw, 3rem);
+-  font-stretch: 118%;
+-  font-weight: 780;
+-  line-height: 1.05;
++  font-size: clamp(2.6rem, 6.2vw, 5.6rem);
++  font-stretch: 70%;
++  font-weight: 740;
++  line-height: 0.94;
+   letter-spacing: -0.015em;
+ }
+ 
+-h2 {
+-  font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+-  font-stretch: 112%;
+-  font-weight: 740;
+-  line-height: 1.12;
+-  letter-spacing: -0.01em;
++h2,
++.h2 {
++  font-size: clamp(2.15rem, 4.6vw, 4.2rem);
++  font-stretch: 74%;
++  font-weight: 720;
++  line-height: 0.98;
++  letter-spacing: -0.012em;
+ }
+ 
+ h3 {
+-  font-size: 1.2rem;
+-  font-stretch: 104%;
+-  font-weight: 660;
++  font-size: 1.28rem;
++  font-stretch: 100%;
++  font-weight: 640;
+   line-height: 1.3;
+ }
+ 
+@@ -136,19 +224,27 @@
+ }
+ 
+ .lede {
+-  color: var(--ink-2);
+-  font-size: clamp(1.1rem, 1.55vw, 1.3rem);
++  color: var(--fg-2);
++  font-size: clamp(1.12rem, 1.45vw, 1.32rem);
+   line-height: 1.5;
+ }
+ 
+ .muted {
+-  color: var(--ink-2);
++  color: var(--fg-2);
+ }
+ 
+ .small {
+   font-size: 0.9rem;
+ }
+ 
++/* A quiet section name, set in sentence case beside or above a heading. */
++.label {
++  color: var(--fg-2);
++  font-size: 0.95rem;
++  font-weight: 560;
++  font-stretch: 100%;
++}
++
+ .wrap {
+   max-width: var(--max);
+   margin-inline: auto;
+@@ -156,17 +252,13 @@
+ }
+ 
+ .section {
+-  padding-block: clamp(56px, 8vw, 112px);
+-}
+-
+-.section + .section {
+-  border-top: 1px solid var(--rule);
++  padding-block: clamp(80px, 10vw, 152px);
+ }
+ 
+ .section-head {
+   display: grid;
+-  gap: 0.75rem;
+-  margin-bottom: clamp(28px, 4vw, 48px);
++  gap: 18px;
++  margin-bottom: clamp(36px, 5vw, 72px);
+ }
+ 
+ .sr-only {
+@@ -187,13 +279,13 @@
+   top: -60px;
+   z-index: 100;
+   padding: 10px 14px;
+-  background: var(--ink);
+-  color: #fff;
+-  border-radius: var(--radius);
++  background: var(--deep);
++  color: var(--on-deep);
++  border-radius: 2px;
+ }
+ .skip-link:focus {
+   top: 12px;
+-  color: #fff;
++  color: var(--on-deep);
+ }
+ 
+ /* Buttons */
+@@ -201,35 +293,40 @@
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+-  min-height: 48px;
+-  padding: 0 1.3rem;
+-  border: 2px solid var(--blue);
+-  border-radius: var(--radius);
++  gap: 10px;
++  min-height: 52px;
++  padding: 0 1.45rem;
++  border: 1px solid transparent;
++  border-radius: 2px;
+   font: inherit;
+-  font-weight: 650;
+-  font-stretch: 106%;
++  font-weight: 620;
++  font-stretch: 100%;
+   line-height: 1.1;
+   text-align: center;
+   text-decoration: none;
+   cursor: pointer;
++  transition:
++    background-color 0.2s var(--ease),
++    color 0.2s var(--ease),
++    border-color 0.2s var(--ease);
+ }
+ .btn-primary {
+-  background: var(--blue);
+-  color: #fff;
++  background: var(--btn-bg);
++  color: var(--btn-fg);
+ }
+ .btn-primary:hover {
+-  background: var(--blue-dark);
+-  border-color: var(--blue-dark);
+-  color: #fff;
++  background: var(--btn-bg-hover);
++  color: var(--btn-fg);
+   text-decoration: none;
+ }
+ .btn-secondary {
+   background: transparent;
+-  color: var(--blue);
++  border-color: currentColor;
++  color: var(--fg);
+ }
+ .btn-secondary:hover {
+-  background: var(--blue-wash);
+-  color: var(--blue-dark);
++  background: color-mix(in srgb, var(--fg) 8%, transparent);
++  color: var(--fg);
+   text-decoration: none;
+ }
+ .btn[disabled] {
+@@ -243,18 +340,17 @@
+   gap: 12px;
+ }
+ 
+-/* Drawing sheet: the frame used for every product illustration */
+-.sheet {
++/* Product pictures: a plain frame on the surface colour. */
++.frame {
+   margin: 0;
+   background: #fff;
+   border: 1px solid var(--rule);
+-  border-radius: 2px;
+ }
+-.sheet img,
+-.sheet svg {
++.frame img,
++.frame svg {
+   width: 100%;
+ }
+-.sheet figcaption {
++.frame figcaption {
+   padding: 10px 14px;
+   border-top: 1px solid var(--rule);
+   color: var(--ink-2);
+@@ -265,8 +361,7 @@
+ .table-scroll {
+   overflow-x: auto;
+   border: 1px solid var(--rule);
+-  border-radius: 2px;
+-  background: #fff;
++  background: var(--surface);
+ }
+ table {
+   width: 100%;
+@@ -275,16 +370,15 @@
+ }
+ th,
+ td {
+-  padding: 12px 16px;
++  padding: 13px 16px;
+   border-bottom: 1px solid var(--rule);
+   text-align: left;
+   vertical-align: top;
+ }
+ thead th {
+-  background: var(--panel);
++  background: color-mix(in srgb, var(--fg) 5%, var(--surface));
+   font-size: 0.9rem;
+-  font-stretch: 104%;
+-  font-weight: 650;
++  font-weight: 620;
+   white-space: nowrap;
+ }
+ tbody tr:last-child th,
+@@ -304,7 +398,7 @@
+ }
+ .prose h2 {
+   margin-top: 1.6em;
+-  font-size: 1.4rem;
++  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+ }
+ .prose h3 {
+   margin-top: 1.4em;
+@@ -317,32 +411,32 @@
+   margin-top: 0.35em;
+ }
+ 
+-/* Lists with ticks drawn as short dimension marks */
++/* Lists with short rules as markers */
+ .marks {
+   list-style: none;
+   padding: 0;
+   display: grid;
+-  gap: 0.6rem;
++  gap: 0.7rem;
+ }
+ .marks li {
+   position: relative;
+-  padding-left: 1.6rem;
++  padding-left: 1.7rem;
+   max-width: var(--measure);
+ }
+ .marks li::before {
+   content: '';
+   position: absolute;
+   left: 0;
+-  top: 0.78em;
+-  width: 0.9rem;
+-  height: 2px;
+-  background: var(--blue);
++  top: 0.8em;
++  width: 0.95rem;
++  height: 1px;
++  background: var(--fg);
+ }
+ 
+ /* FAQ */
+ details.faq {
+   border-top: 1px solid var(--rule);
+-  max-width: 820px;
++  max-width: 860px;
+ }
+ details.faq:last-of-type {
+   border-bottom: 1px solid var(--rule);
+@@ -351,9 +445,8 @@
+   display: flex;
+   justify-content: space-between;
+   gap: 1rem;
+-  padding: 18px 0;
++  padding: 20px 0;
+   font-weight: 620;
+-  font-stretch: 104%;
+   cursor: pointer;
+   list-style: none;
+ }
+@@ -364,8 +457,9 @@
+   content: '+';
+   flex: none;
+   width: 1.5rem;
+-  color: var(--blue);
++  color: var(--fg-2);
+   font-size: 1.4rem;
++  font-weight: 400;
+   line-height: 1;
+   text-align: center;
+ }
+@@ -373,11 +467,62 @@
+   content: '–';
+ }
+ details.faq > div {
+-  padding: 0 0 20px;
+-  color: var(--ink-2);
++  padding: 0 0 22px;
++  color: var(--fg-2);
+   max-width: var(--measure);
+ }
+ 
++/* Page head used by inner pages */
++.page-head {
++  display: grid;
++  gap: 20px;
++  padding-block: clamp(40px, 6vw, 88px) clamp(40px, 5vw, 72px);
++}
++.page-head .lede {
++  max-width: 58ch;
++}
++
++/*
++ * Photos get the same grade everywhere, so phone pictures taken on
++ * different days still look like one set. The grade follows the palette.
++ */
++.photo {
++  position: relative;
++  margin: 0;
++  overflow: hidden;
++  background: var(--deep-2);
++  aspect-ratio: var(--ratio, 3 / 2);
++}
++.photo img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  filter: saturate(0.7) contrast(1.06) brightness(0.98);
++  transition: filter 0.4s var(--ease);
++}
++.photo::after {
++  content: '';
++  position: absolute;
++  inset: 0;
++  background: var(--tint);
++  mix-blend-mode: soft-light;
++  opacity: 0.32;
++  pointer-events: none;
++}
++.photo:hover img {
++  filter: saturate(0.95) contrast(1.04);
++}
++.photo figcaption {
++  position: absolute;
++  left: 12px;
++  bottom: 10px;
++  z-index: 1;
++  padding: 3px 8px;
++  background: rgb(0 0 0 / 0.45);
++  color: #fff;
++  font-size: 0.8rem;
++}
++
+ @media (prefers-reduced-motion: reduce) {
+   *,
+   *::before,
+@@ -387,3 +532,47 @@
+     scroll-behavior: auto !important;
+   }
+ }
++
++/* Page-to-page transition: a short cross-fade where the browser supports it. */
++@media (prefers-reduced-motion: no-preference) {
++  @view-transition {
++    navigation: auto;
++  }
++  ::view-transition-old(root),
++  ::view-transition-new(root) {
++    animation-duration: 0.28s;
++  }
++}
++
++/* Preview only: where a photo will go, and what to shoot for it. */
++.photo-slot {
++  position: relative;
++  display: grid;
++  align-content: end;
++  gap: 8px;
++  aspect-ratio: var(--ratio, 3 / 2);
++  padding: clamp(18px, 2.4vw, 28px);
++  background:
++    linear-gradient(var(--fg-2), var(--fg-2)) top left / 18px 1px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) top left / 1px 18px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) top right / 18px 1px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) top right / 1px 18px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) bottom left / 18px 1px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) bottom left / 1px 18px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) bottom right / 18px 1px no-repeat,
++    linear-gradient(var(--fg-2), var(--fg-2)) bottom right / 1px 18px no-repeat,
++    color-mix(in srgb, var(--fg) 6%, transparent);
++}
++.slot-title {
++  color: var(--fg);
++  font-weight: 620;
++}
++.slot-note {
++  color: var(--fg-2);
++  max-width: 34em;
++}
++.slot-foot {
++  color: var(--fg-2);
++  font-size: 0.8rem;
++  opacity: 0.8;
++}
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/tools/drawings.py b/tools/drawings.py
+--- a/tools/drawings.py	2026-12-14 16:07:41.000000000 +0800
++++ b/tools/drawings.py	2026-12-14 17:12:19.212877983 +0800
+@@ -435,8 +435,8 @@
+ 
+ def main():
+     OUT.mkdir(parents=True, exist_ok=True)
+-    HERO.parent.mkdir(parents=True, exist_ok=True)
+-    HERO.write_text(hero())
++    # The home page no longer uses the annotated hero drawing; hero() is kept
++    # in case a drawing is wanted again (write it to HERO to use it).
+     files = {
+         "tie-rod.svg": tie_rod(),
+         "water-stop-tie-rod.svg": water_stop(),
+@@ -449,7 +449,7 @@
+     }
+     for name, svg in files.items():
+         (OUT / name).write_text(svg)
+-    print("wrote", HERO.relative_to(ROOT), "and", len(files), "drawings")
++    print("wrote", len(files), "drawings")
+ 
+ 
+ if __name__ == "__main__":
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/tools/photos.config.json b/tools/photos.config.json
+--- a/tools/photos.config.json	1970-01-01 08:00:00.000000000 +0800
++++ b/tools/photos.config.json	2026-12-14 21:10:57.519535606 +0800
+@@ -0,0 +1,14 @@
++{
++  "$comment": "Crops for tools/photos.py. Boxes are [left, top, right, bottom] in pixels of the upright original. 'clean' boxes get chalk or marker writing painted out. Keep goods made for other customers, the factory name sign, screens and people out of every crop. Register every output in compliance/photos.json.",
++  "source": "photos-original",
++  "out": "public/images/factory",
++  "photos": [
++    { "file": "IMG_6947.jpeg", "name": "laser-tube-cutter-portrait", "box": [480, 200, 1700, 1725], "widths": [1200, 640] },
++    { "file": "IMG_6947.jpeg", "name": "laser-tube-cutter", "box": [520, 880, 1932, 1821], "widths": [1400, 700] },
++    { "file": "IMG_0026.jpeg", "name": "welding-robot", "box": [300, 450, 1300, 1700], "widths": [1000, 520] },
++    { "file": "IMG_0032.jpeg", "name": "plate-shear", "box": [240, 640, 1420, 1525], "widths": [1180, 600] },
++    { "file": "IMG_0032.jpeg", "name": "press-brake", "box": [1540, 595, 2340, 1128], "widths": [800, 480] },
++    { "file": "IMG_0031.jpeg", "name": "tube-bender", "box": [100, 400, 2500, 1750], "widths": [1600, 800], "clean": [[820, 1505, 1330, 1590]] },
++    { "file": "IMG_0030.jpeg", "name": "spot-welder", "box": [450, 460, 1500, 1860], "widths": [1050, 540] }
++  ]
++}
+diff -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=.astro' '--exclude=package-lock.json' '--exclude=*.webp' '--exclude=*.woff2' '--exclude=review' a/tools/photos.py b/tools/photos.py
+--- a/tools/photos.py	1970-01-01 08:00:00.000000000 +0800
++++ b/tools/photos.py	2026-12-14 21:10:57.524918725 +0800
+@@ -0,0 +1,71 @@
++"""Crop, clean and export factory photos for the site.
++
++Usage: put the owner's original photos in photos-original/ (not committed),
++edit tools/photos.config.json, then run:  python3 tools/photos.py
++Needs: pip install pillow opencv-python-headless numpy
++
++Output is WebP without metadata (no location data), with a gentle, shared
++tone correction; the site adds its colour grade in CSS (.photo in global.css).
++"""
++import json
++from pathlib import Path
++
++import cv2
++import numpy as np
++from PIL import Image, ImageFilter, ImageOps
++
++ROOT = Path(__file__).resolve().parent.parent
++CONFIG = json.loads((ROOT / "tools" / "photos.config.json").read_text())
++
++
++def load(path):
++    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
++    return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
++
++
++def clean(img, box):
++    """Paint out light writing (chalk, marker) inside box."""
++    x0, y0, x1, y1 = box
++    gray = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
++    diff = cv2.subtract(gray, cv2.medianBlur(gray, 31))
++    mask = cv2.dilate((diff > 12).astype(np.uint8) * 255, np.ones((5, 5), np.uint8), iterations=2)
++    full = np.zeros(img.shape[:2], np.uint8)
++    full[y0:y1, x0:x1] = mask
++    return cv2.inpaint(img, full, 7, cv2.INPAINT_TELEA)
++
++
++def tone(img):
++    """Partial grey-world white balance and a soft contrast stretch."""
++    f = img.astype(np.float32)
++    means = f.reshape(-1, 3).mean(0)
++    gain = 1 + (means.mean() / means - 1) * 0.4
++    f = np.clip(f * gain, 0, 255).astype(np.uint8)
++    lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB)
++    lo, hi = np.percentile(lab[..., 0], (0.6, 99.6))
++    lut = np.clip((np.arange(256) - lo) * 255.0 / max(hi - lo, 1), 0, 255)
++    lab[..., 0] = cv2.LUT(lab[..., 0], (lut * 0.85 + np.arange(256) * 0.15).astype(np.uint8))
++    return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
++
++
++def main():
++    src = ROOT / CONFIG["source"]
++    out = ROOT / CONFIG["out"]
++    out.mkdir(parents=True, exist_ok=True)
++    for p in CONFIG["photos"]:
++        img = load(src / p["file"])
++        for box in p.get("clean", []):
++            img = clean(img, box)
++        x0, y0, x1, y1 = p["box"]
++        crop = Image.fromarray(cv2.cvtColor(tone(img[y0:y1, x0:x1]), cv2.COLOR_BGR2RGB))
++        for w in p["widths"]:
++            h = round(crop.height * w / crop.width)
++            im = crop.resize((w, h), Image.LANCZOS).filter(
++                ImageFilter.UnsharpMask(radius=1.1, percent=55, threshold=2)
++            )
++            path = out / f"{p['name']}-{w}.webp"
++            im.save(path, "WEBP", quality=80, method=6)
++            print("wrote", path.relative_to(ROOT), im.size)
++
++
++if __name__ == "__main__":
++    main()

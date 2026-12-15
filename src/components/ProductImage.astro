@@ -1,0 +1,46 @@
+---
+/**
+ * One product picture in a plain frame, with the caption the
+ * compliance rules require for its kind. Works for SVG drawings and for
+ * raster renders or photos (pass srcset and sizes for responsive images).
+ */
+interface Props {
+  image: {
+    src: string;
+    alt: string;
+    kind: 'render' | 'drawing' | 'photo';
+    width: number;
+    height: number;
+    srcset?: string;
+    sizes?: string;
+  };
+  eager?: boolean;
+  caption?: string;
+}
+
+const { image, eager = false, caption } = Astro.props;
+
+// The kind label is required wording (see compliance/rules.json):
+// renders must never be mistaken for photos of finished stock.
+const kindLabel = {
+  render: '3D rendering',
+  drawing: 'Technical illustration, not to scale',
+  photo: 'Photo',
+}[image.kind];
+---
+
+<figure class="frame">
+  <img
+    src={image.src}
+    srcset={image.srcset}
+    sizes={image.srcset ? (image.sizes ?? '(max-width: 900px) 100vw, 60vw') : undefined}
+    alt={image.alt}
+    width={image.width}
+    height={image.height}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    data-kind={image.kind}
+  />
+  <figcaption>{caption ? `${kindLabel}. ${caption}` : kindLabel}</figcaption>
+</figure>

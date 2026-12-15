@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Photo from '../components/Photo.astro';
+import ProcessTable from '../components/ProcessTable.astro';
+import { equipment, otherEquipment, site } from '../data/site';
+
+const documents = [
+  'Dimensional check records for your order, against your drawing',
+  'Photos and videos of your goods before packing and before loading',
+  'Zinc coating thickness readings from the galvanizing plant',
+  'Material test reports from the steel mill',
+];
+const also = otherEquipment.map((e, i) => (i === 0 ? e : e.toLowerCase()));
+const alsoText =
+  also.length > 1 ? `${also.slice(0, -1).join(', ')} and ${also.at(-1)}` : (also[0] ?? '');
+---
+
+<Base
+  title="Factory and equipment"
+  description="JINCHEN is a trading company in Nanjing with its own factory in the same city: laser tube cutting, plate shearing, punching, bending, tube bending, thread rolling and robot welding."
+>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/factory/', label: 'Factory' },
+      ]}
+    />
+    <h1>Factory and equipment</h1>
+    <p class="lede">
+      {site.about} The trading company handles quotes, orders and export. In the factory we cut,
+      punch, bend, thread and weld steel; hot-dip galvanizing is done by partner plants.
+    </p>
+  </div>
+
+  <section class="machines-section" aria-labelledby="machines">
+    <div class="wrap">
+      <div class="section-head split-head">
+        <h2 id="machines">Machines on our floor</h2>
+        <p class="lede">Photos of our own machines in Nanjing.</p>
+      </div>
+      <ul class="machines">
+        {
+          equipment.map((m) => (
+            <li>
+              <Photo
+                media={m.media}
+                title={m.name}
+                ratio="4 / 3"
+                sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
+              />
+              <h3>{m.name}</h3>
+              <p class="muted">{m.use}</p>
+            </li>
+          ))
+        }
+      </ul>
+      {alsoText && <p class="also">Also in the factory: {alsoText}.</p>}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="processes">
+    <div class="wrap stack">
+      <h2 id="processes">Processes and equipment</h2>
+      <ProcessTable />
+    </div>
+  </section>
+
+  <section class="section on-deep" aria-labelledby="drawings">
+    <div class="wrap split">
+      <h2 id="drawings">Working from your drawing</h2>
+      <div class="prose">
+        <p>
+          Send a PDF, DWG or STEP file, or a sample part. We confirm dimensions, tolerances, steel
+          grade and finish with you in writing before we quote, then make samples for new items.
+        </p>
+        <p>
+          Production starts after you approve the samples. If anything on the drawing can't be made
+          as shown, we tell you before quoting, not after.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="documents">
+    <div class="wrap split">
+      <h2 id="documents">What you can ask us for</h2>
+      <ul class="marks">
+        {documents.map((d) => <li>{d}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section last" aria-labelledby="stock">
+    <div class="wrap split">
+      <h2 id="stock">Made to order, not from stock</h2>
+      <p class="muted">
+        We don't hold finished stock of these items. Each order is made to the sizes and finish you
+        confirm, which is why we quote per size and per quantity.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .machines-section {
+    padding-block: clamp(24px, 3vw, 48px) clamp(80px, 9vw, 128px);
+  }
+  .split-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 18px 48px;
+  }
+  .split-head .lede {
+    justify-self: end;
+  }
+  /*
+   * Six narrow columns; a card normally takes two (three cards a row). The
+   * last row must never hold a single card, whatever the number of machines:
+   * with one card over a multiple of three, the first four cards take three
+   * columns each (two rows of two, then rows of three); with two over, the
+   * first two do.
+   */
+  .machines {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .machines li {
+    grid-column: span 2;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  @media (min-width: 1001px) {
+    .machines li:first-child:nth-last-child(3n + 1),
+    .machines li:first-child:nth-last-child(3n + 1) + li,
+    .machines li:first-child:nth-last-child(3n + 1) + li + li,
+    .machines li:first-child:nth-last-child(3n + 1) + li + li + li,
+    .machines li:first-child:nth-last-child(3n + 2),
+    .machines li:first-child:nth-last-child(3n + 2) + li {
+      grid-column: span 3;
+    }
+  }
+  .machines h3 {
+    margin-top: 8px;
+    font-size: 1.35rem;
+    font-stretch: 86%;
+    font-weight: 680;
+  }
+  .also {
+    margin-top: clamp(32px, 4vw, 48px);
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--fg-2);
+  }
+  .stack {
+    display: grid;
+    gap: 28px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 24px 64px;
+    align-items: start;
+  }
+  .last {
+    padding-bottom: clamp(96px, 12vw, 168px);
+  }
+  @media (max-width: 1000px) {
+    /* Two cards a row; with an odd number, the first card runs full width. */
+    .machines li {
+      grid-column: span 3;
+    }
+    .machines li:first-child:nth-last-child(2n + 1) {
+      grid-column: 1 / -1;
+    }
+    .machines li:first-child:nth-last-child(2n + 1) :global(.photo) {
+      aspect-ratio: 2 / 1;
+    }
+  }
+  @media (max-width: 820px) {
+    .split,
+    .split-head {
+      grid-template-columns: 1fr;
+    }
+    .split-head .lede {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 640px) {
+    .machines li,
+    .machines li:first-child:nth-last-child(2n + 1) {
+      grid-column: 1 / -1;
+    }
+    .machines li:first-child:nth-last-child(2n + 1) :global(.photo) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

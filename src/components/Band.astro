@@ -1,0 +1,136 @@
+---
+import { home } from '../data/site';
+
+const rows = [
+  { words: home.band, outline: false },
+  {
+    words: [
+      'Made to order',
+      'Quoted per size',
+      'Samples before production',
+      'Checked against your drawing',
+      'Export documents prepared',
+    ],
+    outline: true,
+  },
+];
+---
+
+<section class="band" aria-label="What we do">
+  {
+    rows.map((row, i) => (
+      <div class:list={['row', { outline: row.outline, reverse: i % 2 === 1 }]}>
+        <ul class="track">
+          {row.words.map((w) => (
+            <li>{w}</li>
+          ))}
+        </ul>
+        <ul class="track" aria-hidden="true">
+          {row.words.map((w) => (
+            <li>{w}</li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+  <button class="motion" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button>
+</section>
+
+<script>
+  const root = document.documentElement;
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]');
+  const sync = () => {
+    const paused = root.dataset.motion === 'paused';
+    toggles.forEach((t) => {
+      t.setAttribute('aria-pressed', String(paused));
+      t.textContent = paused ? 'Play motion' : 'Pause motion';
+    });
+  };
+  toggles.forEach((t) =>
+    t.addEventListener('click', () => {
+      const paused = root.dataset.motion !== 'paused';
+      if (paused) root.dataset.motion = 'paused';
+      else delete root.dataset.motion;
+      try {
+        localStorage.setItem('jc-motion', paused ? 'paused' : 'on');
+      } catch {}
+      sync();
+    }),
+  );
+  sync();
+</script>
+
+<style>
+  .band {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(22px, 3vw, 40px) clamp(52px, 5vw, 64px);
+    background: var(--band);
+    color: var(--on-band);
+  }
+  .row {
+    display: flex;
+    width: max-content;
+  }
+  .track {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: band-slide 48s linear infinite;
+  }
+  .reverse .track {
+    animation-direction: reverse;
+    animation-duration: 56s;
+  }
+  :global(html[data-motion='paused']) .track {
+    animation-play-state: paused;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    padding-right: 0.5em;
+    font-size: clamp(2.5rem, 6.6vw, 6.2rem);
+    font-stretch: 70%;
+    font-weight: 720;
+    line-height: 1.12;
+    white-space: nowrap;
+  }
+  /* A small ring between words, like a punched hole. */
+  li::after {
+    content: '';
+    width: 0.26em;
+    height: 0.26em;
+    margin-left: 0.5em;
+    border: 0.055em solid var(--on-band);
+    border-radius: 50%;
+    opacity: 0.7;
+  }
+  .outline li {
+    color: transparent;
+    -webkit-text-stroke: 1.2px var(--on-band);
+  }
+  .motion {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 14px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--on-band) 45%, transparent);
+    border-radius: 2px;
+    background: none;
+    color: var(--on-band);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .motion:focus-visible {
+    outline-color: var(--on-band);
+  }
+  @keyframes band-slide {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+</style>

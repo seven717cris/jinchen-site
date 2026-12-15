@@ -1,0 +1,475 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import LineList from '../components/LineList.astro';
+import Photo from '../components/Photo.astro';
+import ProcessStory from '../components/ProcessStory.astro';
+import { figures, home, orderSteps, site } from '../data/site';
+
+// Figures: the live site shows confirmed ones only, and only when there are
+// at least three; the preview shows the examples so the owner can fill them in.
+const confirmed = figures.filter((f) => f.value !== null);
+const shownFigures = site.preview ? figures : confirmed.length >= 3 ? confirmed : [];
+const words = home.statement.split(' ');
+---
+
+<Base title={home.title} description={home.description}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class:list={['wrap', 'hero-grid', { 'has-photo': home.heroPhoto }]}>
+      <div class="hero-copy">
+        <h1 id="hero-title" class="display hero-title">
+          {home.headline.map((line, i) => <span class="line" style={`--i: ${i}`}>{line}</span>)}
+        </h1>
+        <div class="hero-foot">
+          <p class="lede">{home.lede}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="/contact/">Send a drawing</a>
+            <a class="btn btn-secondary" href="/factory/">See the factory</a>
+          </div>
+        </div>
+      </div>
+      {
+        home.heroPhoto && (
+          <div class="hero-photo">
+            <Photo
+              media={home.heroPhoto}
+              title="Laser tube cutter"
+              ratio="4 / 5"
+              sizes="(max-width: 899px) 100vw, 38vw"
+              eager
+            />
+            <p class="hero-caption">{home.heroPhotoCaption}</p>
+          </div>
+        )
+      }
+    </div>
+    <div class="wrap">
+      <dl class="facts">
+        {
+          home.heroFacts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <Band />
+
+  <section class="section about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <h2 id="about-title" class="label">Who you deal with</h2>
+      <p class="statement" data-statement>
+        {words.map((w) => <span class="w">{w} </span>)}
+      </p>
+    </div>
+    {
+      shownFigures.length > 0 && (
+        <div class="wrap">
+          <dl class="figures">
+            {shownFigures.map((f) => (
+              <div class="figure">
+                <dt class="fig-label">{f.label}</dt>
+                <dd class="fig-value">
+                  {f.value ?? f.example}
+                  {f.unit && <span class="unit">{f.unit}</span>}
+                </dd>
+                <dd class="fig-detail">{f.detail}</dd>
+                {f.value === null && (
+                  <dd class="fig-todo" lang="zh-CN">
+                    示例：{f.todo}
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="section lines-section" aria-labelledby="lines-title">
+    <div class="wrap">
+      <div class="section-head split-head">
+        <h2 id="lines-title">Product lines</h2>
+        <p class="lede">
+          Standard sizes or your own drawing. Every item is made to order and quoted per size.
+        </p>
+      </div>
+      <LineList />
+    </div>
+  </section>
+
+  <ProcessStory />
+
+  <section class="section order" aria-labelledby="order-title">
+    <div class="wrap">
+      <div class="section-head split-head">
+        <h2 id="order-title">How an order runs</h2>
+        <p class="lede">From your first message to the container leaving Nanjing.</p>
+      </div>
+      <ol class="order-steps">
+        {
+          orderSteps.map((s, i) => (
+            <li>
+              <span class="o-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{s.title}</h3>
+              <p class="muted">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="cta on-deep" aria-labelledby="cta-title">
+    <div class="wrap cta-inner">
+      <h2 id="cta-title" class="display cta-title">Send us the drawing.</h2>
+      <div class="cta-side">
+        <p class="lede">
+          Add quantities, finish and the destination port. We reply by email, often with a few
+          questions before we quote.
+        </p>
+        <a class="btn btn-primary" href="/contact/">Request a quote</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // The statement lights up word by word as it scrolls through the screen.
+  const statement = document.querySelector<HTMLElement>('[data-statement]');
+  if (statement && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = Array.from(statement.querySelectorAll<HTMLElement>('.w'));
+    statement.classList.add('is-live');
+    let lit = -1;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = statement.getBoundingClientRect();
+      const start = innerHeight * 0.85;
+      const end = innerHeight * 0.35;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (r.height + start - end)));
+      const n = Math.round(p * words.length);
+      if (n === lit) return;
+      lit = n;
+      words.forEach((w, i) => w.classList.toggle('on', i < n));
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  .hero {
+    padding-block: clamp(28px, 5vw, 72px) clamp(56px, 6vw, 88px);
+  }
+  .hero-grid {
+    display: grid;
+    gap: 40px;
+  }
+  .hero-grid.has-photo {
+    /* The photo column never drops below 300 px, whatever the headline does. */
+    grid-template-columns: minmax(0, 1.6fr) minmax(min(300px, 34vw), 1fr);
+    align-items: end;
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .hero-copy {
+    display: grid;
+    gap: clamp(32px, 4.4vw, 64px);
+    overflow-x: clip;
+    container-type: inline-size;
+  }
+  /*
+   * One block per headline line, never wrapped, so the title keeps the same
+   * lines and height from the first frame. 21cqi keeps the widest line
+   * ("made to your", about 4.4em at 68% width) inside the text column at
+   * every screen width.
+   * The title clips sideways at the edge of the text column, so the wide
+   * letters of the arrival movement never reach the photo.
+   */
+  .hero-title {
+    font-size: clamp(3.3rem, min(8.6vw, 21cqi), 9.4rem);
+    min-width: 0; /* wide lines must not widen the column */
+    overflow-x: clip;
+  }
+  .hero-title .line {
+    display: block;
+    white-space: nowrap;
+  }
+  .hero-foot {
+    display: grid;
+    gap: 26px;
+    max-width: 560px;
+  }
+  .hero-photo {
+    display: grid;
+    gap: 10px;
+  }
+  .hero-caption {
+    color: var(--fg-2);
+    font-size: 0.86rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /*
+     * One movement on arrival: each line settles from wide to condensed
+     * (the font's own width axis). Lines never wrap and the font size stays
+     * the same, so only the right end of each line moves: the line count,
+     * the line height and everything below the title stay put.
+     */
+    .hero-title .line {
+      animation: press 1s var(--ease) both;
+      animation-delay: calc(var(--i) * 110ms + 60ms);
+    }
+    .hero-photo {
+      animation: rise 0.9s var(--ease) 0.25s both;
+    }
+  }
+  @keyframes press {
+    from {
+      font-stretch: 100%;
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      font-stretch: 68%;
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: clamp(40px, 5vw, 72px);
+    border-top: 1px solid var(--rule);
+  }
+  .facts div {
+    padding: 18px 20px 0 0;
+  }
+  .facts div + div {
+    padding-left: 20px;
+    border-left: 1px solid var(--rule);
+  }
+  .facts dt {
+    color: var(--fg-2);
+    font-size: 0.9rem;
+  }
+  .facts dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 20px 48px;
+  }
+  .about-grid .label {
+    padding-top: 0.6em;
+  }
+  .statement {
+    max-width: 30ch;
+    font-size: clamp(1.75rem, 3.4vw, 3.1rem);
+    font-stretch: 86%;
+    font-weight: 560;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+  }
+  .statement.is-live .w {
+    opacity: 0.22;
+    transition: opacity 0.3s var(--ease);
+  }
+  .statement.is-live .w.on {
+    opacity: 1;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    margin-top: clamp(64px, 8vw, 120px);
+    border-top: 1px solid var(--rule);
+  }
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 24px 4px 0;
+  }
+  .figure + .figure {
+    padding-left: 24px;
+    border-left: 1px solid var(--rule);
+  }
+  .fig-value {
+    order: -1;
+    margin: 0;
+    font-size: clamp(3.2rem, 6vw, 5.6rem);
+    font-stretch: 70%;
+    font-weight: 720;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    margin-left: 0.12em;
+    font-size: 0.4em;
+    font-stretch: 100%;
+    font-weight: 600;
+  }
+  .fig-label {
+    font-weight: 620;
+  }
+  .fig-detail {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: 0.95rem;
+  }
+  .fig-todo {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .lines-section {
+    background: var(--surface);
+  }
+  .split-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 18px 48px;
+  }
+  .split-head .lede {
+    justify-self: end;
+    max-width: 44ch;
+  }
+
+  .order-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .order-steps li {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 24px 20px 0 0;
+  }
+  .order-steps li + li {
+    padding-left: 20px;
+    border-left: 1px solid var(--rule);
+  }
+  .o-num {
+    color: var(--fg-2);
+    font-size: clamp(2.6rem, 4vw, 3.6rem);
+    font-stretch: 70%;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .order-steps h3 {
+    font-size: 1.12rem;
+  }
+  .order-steps .muted {
+    font-size: 0.95rem;
+  }
+
+  .cta {
+    padding-block: clamp(96px, 12vw, 176px) clamp(24px, 3vw, 40px);
+  }
+  .cta-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 32px 64px;
+    align-items: end;
+  }
+  .cta-title {
+    font-size: clamp(3rem, 7.6vw, 7.8rem);
+  }
+  .cta-side {
+    display: grid;
+    justify-items: start;
+    gap: 26px;
+  }
+
+  @media (max-width: 1100px) {
+    .order-steps {
+      grid-template-columns: 1fr;
+    }
+    .order-steps li,
+    .order-steps li + li {
+      grid-template-columns: 3.4rem minmax(0, 1fr);
+      column-gap: 16px;
+      padding: 20px 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .order-steps li > :not(.o-num) {
+      grid-column: 2;
+    }
+    .order-steps .o-num {
+      grid-row: 1 / span 2;
+      font-size: 2.4rem;
+    }
+  }
+  @media (max-width: 899px) {
+    .hero-grid.has-photo {
+      grid-template-columns: 1fr;
+    }
+    .hero-photo :global(.photo) {
+      aspect-ratio: 4 / 3;
+    }
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .cta-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 820px) {
+    .split-head {
+      grid-template-columns: 1fr;
+    }
+    .split-head .lede {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 640px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+    .facts div,
+    .facts div + div {
+      padding: 14px 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .figure,
+    .figure + .figure {
+      padding: 22px 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+  }
+</style>

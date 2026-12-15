@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-deep">
+  <div class="wrap top">
+    <div class="intro">
+      <p class="line">Construction steel parts, made to your drawing in Nanjing.</p>
+    </div>
+    <nav class="col" aria-label="Products">
+      <p class="head">Products</p>
+      <ul>
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`/products/${c.id}/`}>{c.data.title}</a>
+            </li>
+          ))
+        }
+        <li><a href="/products/">All products</a></li>
+      </ul>
+    </nav>
+    <nav class="col" aria-label="Company">
+      <p class="head">Company</p>
+      <ul>
+        <li><a href="/factory/">Factory</a></li>
+        <li><a href="/contact/">Request a quote</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul>
+    </nav>
+    <div class="col">
+      <p class="head">Contact</p>
+      <ul>
+        <li>{site.legalName}</li>
+        <li class="muted">{site.role}, {site.location}</li>
+        <li class="muted">Factory: {site.address ?? site.factoryLocation}</li>
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+        {site.whatsapp && <li>WhatsApp {site.whatsapp}</li>}
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap mark" aria-hidden="true">
+    <svg viewBox="0 0 1000 186" preserveAspectRatio="xMidYMid meet" focusable="false">
+      <text x="0" y="170" textLength="1000" lengthAdjust="spacingAndGlyphs">{site.brand}</text>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <div class="legal">
+      <p>{`© ${year} ${site.legalName}`}</p>
+      <p>Product illustrations are not to scale. Sizes are confirmed per order.</p>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: clamp(64px, 8vw, 112px);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .intro {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 24px;
+  }
+  .line {
+    max-width: 18ch;
+    color: var(--fg);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-stretch: 80%;
+    font-weight: 640;
+    line-height: 1.12;
+  }
+  .head {
+    margin-bottom: 14px;
+    color: var(--fg-2);
+    font-size: 0.92rem;
+  }
+  ul {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+  ul a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  ul a:hover {
+    text-decoration: underline;
+  }
+  .mark {
+    margin-top: clamp(56px, 8vw, 120px);
+  }
+  .mark svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mark text {
+    fill: color-mix(in srgb, var(--on-deep) 11%, var(--deep));
+    font-family: var(--font);
+    font-size: 200px;
+    font-stretch: 125%;
+    font-weight: 800;
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    align-items: baseline;
+    padding-block: 22px 30px;
+    border-top: 1px solid var(--rule);
+    color: var(--fg-2);
+    font-size: 0.86rem;
+  }
+  .legal p {
+    max-width: none;
+  }
+  .legal a {
+    margin-left: auto;
+    color: var(--fg);
+  }
+  @media (max-width: 900px) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .intro {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .top {
+      grid-template-columns: 1fr;
+    }
+    .legal a {
+      margin-left: 0;
+    }
+  }
+</style>

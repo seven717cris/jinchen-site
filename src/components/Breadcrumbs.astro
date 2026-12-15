@@ -1,0 +1,71 @@
+---
+interface Props {
+  items: { href: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      items.map((item, i) => (
+        <li>
+          {i < items.length - 1 ? (
+            <a href={item.href}>{item.label}</a>
+          ) : (
+            <span aria-current="page">{item.label}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin: 0 10px;
+    color: var(--line-strong);
+  }
+  .crumbs a {
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .crumbs span {
+    color: var(--fg);
+  }
+  /*
+   * Phones: the full trail wraps onto a second line and its links are hard
+   * to tap, so show only a link back to the parent page.
+   */
+  @media (max-width: 640px) {
+    .crumbs li:not(:nth-last-child(2)) {
+      display: none;
+    }
+    .crumbs li + li::before {
+      content: none;
+    }
+    .crumbs a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding-right: 12px;
+    }
+    .crumbs a::before {
+      content: '←';
+      color: var(--fg-2);
+    }
+  }
+</style>

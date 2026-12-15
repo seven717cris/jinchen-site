@@ -1,0 +1,64 @@
+---
+/**
+ * A site photo with the shared colour grade. With no photo yet, the preview
+ * build shows a frame describing what to shoot; the live site shows nothing.
+ */
+import { site, type Media } from '../data/site';
+
+interface Props {
+  media: Media | null;
+  title: string;
+  /** Note for the photographer, shown in the preview only. */
+  shot?: string;
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  caption?: string;
+  class?: string;
+}
+
+const {
+  media,
+  title,
+  shot,
+  ratio = '4 / 3',
+  sizes = '(max-width: 900px) 100vw, 50vw',
+  eager = false,
+  caption,
+  class: className,
+} = Astro.props;
+---
+
+{
+  media ? (
+    <figure class:list={['photo', className]} style={`--ratio: ${ratio}`}>
+      <img
+        src={media.src}
+        srcset={media.srcset}
+        sizes={media.srcset ? sizes : undefined}
+        alt={media.alt}
+        width={media.width}
+        height={media.height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        decoding="async"
+        data-kind={media.kind}
+      />
+      {media.kind === 'render' ? (
+        <figcaption>{caption ? `3D rendering. ${caption}` : '3D rendering'}</figcaption>
+      ) : (
+        caption && <figcaption>{caption}</figcaption>
+      )}
+    </figure>
+  ) : site.preview && shot ? (
+    <div class:list={['photo-slot', className]} style={`--ratio: ${ratio}`}>
+      <p class="slot-title">Photo: {title}</p>
+      <p class="slot-note" lang="zh-CN">
+        {shot}
+      </p>
+      <p class="slot-foot" lang="zh-CN">
+        预览专用，上线前换成你们自己拍的照片
+      </p>
+    </div>
+  ) : null
+}

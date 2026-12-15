@@ -1,0 +1,18 @@
+{
+  "$comment": "Crops for tools/photos.py. Boxes are [left, top, right, bottom] in pixels of the upright original scaled so its long side is boxBasis; the script scales them to each original's real size (an iPhone original is usually 4032 on the long side). An entry may set its own boxBasis when its boxes were measured on a picture of another size, such as a chat-app copy. 'clean' boxes paint out what must not show (phone numbers, chalk or marker writing); each takes an optional mode, see tools/photos.py. Keep goods made for other customers, the factory name sign, screens and people out of every crop. Register every output in compliance/photos.json.",
+  "boxBasis": 2576,
+  "source": "photos-original",
+  "out": "public/images/factory",
+  "photos": [
+    {"file": "IMG_6947.jpeg", "name": "laser-tube-cutter-portrait", "box": [480, 200, 1700, 1725], "widths": [1200, 640]},
+    {"file": "IMG_6947.jpeg", "name": "laser-tube-cutter", "box": [520, 880, 1932, 1821], "widths": [1400, 700]},
+    {"file": "IMG_0026.jpeg", "name": "welding-robot", "box": [300, 450, 1300, 1700], "widths": [1000, 520]},
+    {"file": "IMG_0032.jpeg", "name": "plate-shear", "box": [240, 640, 1420, 1525], "widths": [1180, 600]},
+    {"file": "IMG_0032.jpeg", "name": "press-brake", "box": [1540, 595, 2340, 1128], "widths": [800, 480]},
+    {"file": "IMG_0031.jpeg", "name": "tube-bender", "box": [100, 400, 2500, 1750], "widths": [1600, 800], "clean": [[820, 1505, 1330, 1590]]},
+    {"file": "IMG_0030.jpeg", "name": "spot-welder", "box": [450, 460, 1500, 1860], "widths": [1050, 540]},
+    {"file": "724.JPG", "boxBasis": 1707, "name": "welding-wire-spool", "box": [230, 0, 1280, 1400], "widths": [1050, 540]},
+    {"file": "IMG_7534.jpeg", "name": "laser-cutting-hole", "box": [320, 780, 980, 1275], "widths": [660, 400], "clean": [[860, 600, 975, 665], [950, 635, 1075, 745]]},
+    {"file": "IMG_6908.JPG", "boxBasis": 1920, "name": "laser-tube-loader", "box": [120, 420, 1080, 1140], "widths": [960, 480]}
+  ]
+}

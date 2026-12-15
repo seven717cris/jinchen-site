@@ -1,0 +1,391 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+const path = Astro.url.pathname;
+const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+---
+
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}>{site.brand}</a>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="nav-list">
+        <li class="has-sub" data-sub>
+          <a class="nav-link" href="/products/" aria-current={current('/products/')}>Products</a>
+          <button
+            class="sub-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="sub-products"
+            data-sub-toggle
+          >
+            <span class="sr-only">Show product lines</span>
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
+              ></path>
+            </svg>
+          </button>
+          <div class="sub" id="sub-products" hidden data-sub-panel>
+            <ul>
+              {
+                categories.map((c) => (
+                  <li>
+                    <a href={`/products/${c.id}/`}>{c.data.title}</a>
+                  </li>
+                ))
+              }
+              <li class="sub-all"><a href="/products/">All products</a></li>
+            </ul>
+          </div>
+        </li>
+        <li><a class="nav-link" href="/factory/" aria-current={current('/factory/')}>Factory</a></li>
+        <li><a class="nav-link" href="/contact/" aria-current={current('/contact/')}>Contact</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn-primary cta" href="/contact/">Request a quote</a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span class="when-closed">Menu</span>
+      <span class="when-open">Close</span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu on-deep" id="mobile-menu" hidden data-menu>
+  <nav class="wrap mm" aria-label="Main">
+    <ul class="mm-list">
+      <li>
+        <a href="/products/">Products</a>
+        <ul class="mm-sub">
+          {
+            categories.map((c) => (
+              <li>
+                <a href={`/products/${c.id}/`}>{c.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </li>
+      <li><a href="/factory/">Factory</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <a class="btn btn-primary mm-cta" href="/contact/">Request a quote</a>
+  </nav>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const root = document.documentElement;
+
+  // Products dropdown: opens on click or keyboard, and on hover for mouse users.
+  const sub = document.querySelector<HTMLElement>('[data-sub]');
+  const subToggle = document.querySelector<HTMLButtonElement>('[data-sub-toggle]');
+  const subPanel = document.querySelector<HTMLElement>('[data-sub-panel]');
+  let closeTimer = 0;
+  const setSub = (open: boolean) => {
+    if (!subToggle || !subPanel) return;
+    subToggle.setAttribute('aria-expanded', String(open));
+    subPanel.hidden = !open;
+  };
+  if (sub && subToggle && subPanel) {
+    subToggle.addEventListener('click', () => setSub(Boolean(subPanel.hidden)));
+    sub.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !subPanel.hidden) {
+        setSub(false);
+        subToggle.focus();
+      }
+    });
+    sub.addEventListener('focusout', (e) => {
+      if (!sub.contains(e.relatedTarget as Node | null)) setSub(false);
+    });
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      sub.addEventListener('mouseenter', () => {
+        clearTimeout(closeTimer);
+        setSub(true);
+      });
+      sub.addEventListener('mouseleave', () => {
+        closeTimer = window.setTimeout(() => setSub(false), 180);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!sub.contains(e.target as Node)) setSub(false);
+    });
+  }
+
+  // Full-screen menu on small screens.
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const setMenu = (open: boolean) => {
+    if (!menu || !menuToggle) return;
+    // Start the menu below the bar, wherever the bar sits (the preview banner can push it down).
+    const barBottom = header ? Math.max(header.getBoundingClientRect().bottom, 0) : 0;
+    menu.style.setProperty('--menu-top', `${Math.round(barBottom) + 28}px`);
+    menu.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('menu-open', open);
+    header?.classList.remove('is-hidden');
+    // Keep keyboard focus inside the menu while it covers the page.
+    document.querySelectorAll('main, footer').forEach((el) => el.toggleAttribute('inert', open));
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
+  };
+  menuToggle?.addEventListener('click', () => setMenu(Boolean(menu?.hidden)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu && !menu.hidden) {
+      setMenu(false);
+      menuToggle?.focus();
+    }
+  });
+  matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+  });
+
+  // Hide the bar while scrolling down, bring it back on the way up.
+  let lastY = scrollY;
+  let ticking = false;
+  const onScroll = () => {
+    const y = scrollY;
+    header?.classList.toggle('is-scrolled', y > 8);
+    const busy = root.classList.contains('menu-open') || (subPanel && !subPanel.hidden);
+    if (!busy && y > 160 && y > lastY + 6) header?.classList.add('is-hidden');
+    else if (y < lastY - 6 || y <= 160) header?.classList.remove('is-hidden');
+    lastY = y;
+    ticking = false;
+  };
+  addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    },
+    { passive: true },
+  );
+  onScroll();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    backdrop-filter: blur(12px) saturate(1.1);
+    border-bottom: 1px solid transparent;
+    transition:
+      transform 0.35s var(--ease),
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+    view-transition-name: site-header;
+  }
+  .site-header.is-scrolled {
+    border-bottom-color: var(--rule);
+  }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  :global(html.menu-open) .site-header {
+    --fg: var(--on-deep);
+    --fg-2: var(--on-deep-2);
+    --rule: var(--deep-line);
+    --btn-bg: var(--on-deep);
+    --btn-fg: var(--deep);
+    background: var(--deep);
+    border-bottom-color: var(--deep-line);
+  }
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 0 28px;
+    min-height: var(--header-h);
+  }
+  .wordmark {
+    color: var(--fg);
+    font-size: 1.32rem;
+    font-stretch: 125%;
+    font-weight: 820;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    margin-left: 28px;
+    padding: 0;
+    list-style: none;
+  }
+  .nav-link {
+    display: inline-block;
+    padding: 10px 0;
+    color: var(--fg);
+    font-weight: 540;
+    text-decoration: none;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.5em;
+  }
+  .has-sub {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sub-toggle {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-2);
+    cursor: pointer;
+  }
+  .sub-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .sub {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: -18px;
+    min-width: 260px;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+  }
+  .sub ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .sub a {
+    display: block;
+    padding: 10px 12px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .sub a:hover {
+    background: var(--bg);
+  }
+  .sub-all {
+    margin-top: 4px;
+    border-top: 1px solid var(--rule);
+  }
+  .sub-all a {
+    color: var(--fg-2);
+  }
+
+  .cta {
+    min-height: 44px;
+    padding: 0 1.15rem;
+    font-size: 0.97rem;
+  }
+  .menu-toggle {
+    display: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .when-open {
+    display: none;
+  }
+  .menu-toggle[aria-expanded='true'] .when-open {
+    display: inline;
+  }
+  .menu-toggle[aria-expanded='true'] .when-closed {
+    display: none;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    overflow-y: auto;
+    padding-top: var(--menu-top, calc(var(--header-h) + 28px));
+    padding-bottom: 40px;
+  }
+  .mobile-menu[hidden] {
+    display: none;
+  }
+  .mm {
+    display: grid;
+    gap: 36px;
+  }
+  .mm-list {
+    display: grid;
+    gap: 14px;
+    padding: 0;
+    list-style: none;
+  }
+  .mm-list > li > a {
+    color: var(--fg);
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    font-stretch: 72%;
+    font-weight: 720;
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  .mm-sub {
+    display: grid;
+    gap: 4px;
+    margin: 10px 0 8px;
+    padding: 0 0 0 4px;
+    list-style: none;
+  }
+  .mm-sub a {
+    color: var(--fg-2);
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+  .mm-cta {
+    justify-self: start;
+  }
+
+  @media (max-width: 899px) {
+    .bar {
+      grid-template-columns: 1fr auto auto;
+      gap: 0 12px;
+    }
+    .nav {
+      display: none;
+    }
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+  @media (max-width: 519px) {
+    .cta {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,112 @@
+{
+  "$comment": "Owned by the architect (Claude). Implemented by scripts/compliance-lint.mjs (Codex). Patterns are JavaScript regular expressions, matched case-insensitively against text with HTML tags stripped. See AGENTS.md > Red lines.",
+  "scan": {
+    "source": [
+      "src/content/**/*.md",
+      "src/pages/**/*.astro",
+      "src/components/**/*.astro",
+      "src/data/**/*.ts"
+    ],
+    "built": [
+      "dist/**/*.html"
+    ],
+    "assetNames": [
+      "public/**/*"
+    ]
+  },
+  "forbidden": {
+    "$comment": "Any match fails the build. Covers the existing supply agreement (clauses 12.5, 12.6, 14) and red-zone categories. Never add an allowlist entry for these without the owner's written OK.",
+    "patterns": [
+      {
+        "id": "buyer-name",
+        "fromEnv": "COMPLIANCE_PRIVATE_TERMS",
+        "$comment": "The existing customer's names stay out of the repository. The lint reads a JSON array of regex strings from this environment variable (CI secret, local .env). If the variable is missing in CI, the lint fails."
+      },
+      {
+        "id": "edge-protection",
+        "pattern": "\\bguard\\s?rails?\\b|\\bedge protection\\b|\\bfall protection\\b|\\btoe\\s?boards?\\b|\\bhand\\s?rails?\\b|\\brailings?\\b|\\bbalustrades?\\b|\\bcatch fans?\\b|\\bsafety nets?\\b"
+      },
+      {
+        "id": "scaffold",
+        "pattern": "\\bscaffold(s|ing)?\\b|\\bcouplers?\\b|\\bbase jacks?\\b|\\bu-?head jacks?\\b|\\bscrew jacks?\\b|\\bsteel planks?\\b|\\bscaffold (boards?|towers?)\\b|\\bmobile towers?\\b"
+      },
+      {
+        "id": "access",
+        "pattern": "\\bladders?\\b|\\bstair(s|case|cases|way|ways)?\\b|\\bwalkways?\\b|\\bcatwalks?\\b|\\b(work|access|void|truck|loading) platforms?\\b|\\bstepovers?\\b|\\btrestles?\\b|\\border pickers?\\b|\\bpedestrian bridges?\\b|\\bramps?\\b"
+      },
+      {
+        "id": "gray-zone",
+        "pattern": "\\btemporary fenc(e|es|ing)\\b|\\bsite hoarding\\b|\\bhoardings?\\b|\\bcrowd control\\b|\\bbarricades?\\b|\\bpedestrian barriers?\\b|\\bsteel props?\\b|\\bshoring props?\\b|\\bacoustic (barriers?|panels?)\\b|\\bgratings?\\b"
+      },
+      {
+        "id": "zh-terms",
+        "pattern": "护栏|脚手架|扣件|顶托|踢脚板|跳板|爬梯|临边防护|楼梯|围挡|钢格栅"
+      }
+    ]
+  },
+  "claims": {
+    "$comment": "A match fails unless compliance/evidence.json lists the same claim id for that file. Evidence means a document we hold: test report, galvanizing report, mill report or similar.",
+    "patterns": [
+      {
+        "id": "certification",
+        "pattern": "\\bcertifi(ed|cate|cates|cation)\\b|\\baccredited\\b|\\bapproved by\\b"
+      },
+      {
+        "id": "standard",
+        "pattern": "\\bISO\\s?\\d{3,5}\\b|\\bAS\\s?/?\\s?NZS\\b|\\bASTM\\b|\\bEN\\s?\\d{3,5}\\b|\\bBS\\s?\\d{3,5}\\b|\\bCE[- ]marked\\b|\\bcompl(ies|iant) with\\b|\\bmeets? (the )?(standard|requirements)\\b"
+      },
+      {
+        "id": "load-rating",
+        "pattern": "\\b\\d+(\\.\\d+)?\\s?(kN|MPa|N\\/mm2|N\\/mm²)\\b|\\bload[- ]rated\\b|\\bsafe working load\\b|\\bSWL\\b|\\btested to\\b|\\bbreaking load\\b|\\bultimate load\\b"
+      },
+      {
+        "id": "coating-thickness",
+        "pattern": "\\b\\d+\\s?(µm|μm|um|microns?)\\b|\\bg\\/m2\\b|\\bg\\/m²\\b"
+      },
+      {
+        "id": "stock-sales",
+        "pattern": "\\bin stock\\b|\\bready stock\\b|\\bready to ship\\b|\\bbest[- ]?sell(er|ers|ing)\\b|\\bhot[- ]sale\\b|\\bpopular choice\\b"
+      },
+      {
+        "id": "superlative",
+        "pattern": "\\bleading\\b|\\bNo\\.?\\s?1\\b|\\bnumber one\\b|\\btop[- ](quality|manufacturer|supplier)\\b|\\bworld[- ]class\\b|\\bbest quality\\b|\\bguarantee(d|s)?\\b|\\bwarrant(y|ies)\\b"
+      },
+      {
+        "id": "track-record",
+        "pattern": "\\b\\d+\\+?\\s?years\\b|\\bsince (19|20)\\d{2}\\b|\\b\\d+\\+?\\s?(clients|customers|countries|projects)\\b|\\bexport(ed|s)? to \\d+\\b"
+      }
+    ]
+  },
+  "images": {
+    "$comment": "Every <img data-kind=\"render\"> in dist must sit in a <figure> whose <figcaption> starts with '3D rendering'. Every <img data-kind=\"drawing\"> caption must contain 'not to scale'. Images with data-kind=\"photo\" must be listed in compliance/photos.json with what they show and when they were taken (proof that they are our own product or factory).",
+    "renderCaption": "^3D rendering",
+    "drawingCaption": "not to scale"
+  },
+  "photoContent": {
+    "$comment": "What a factory photo may show (AGENTS.md red line 7 and section 5c; owner's decision, 14 Dec 2026). A person checks this frame by frame before a photo is registered; the lint only checks that every entry in compliance/photos.json has a non-empty 'checked' note. Equipment makers' brands are allowed: don't paint them out and don't add them to any forbidden pattern.",
+    "allowed": [
+      "equipment makers' brands, model numbers and trademarks on our machines",
+      "safety labels and warning signs on our machines"
+    ],
+    "mustNotShow": [
+      "people",
+      "vehicle plates",
+      "container numbers",
+      "our factory's name (name signs, nameplates, logos)",
+      "phone numbers",
+      "readable screen content",
+      "customer labels, shipping marks or customer brands",
+      "finished or part-made goods",
+      "customer tooling or fixtures",
+      "anything near the red-zone categories",
+      "EXIF or location data in the file"
+    ],
+    "requireCheckedNote": true
+  },
+  "production": {
+    "$comment": "When PUBLIC_PREVIEW is not 'true': SITE_URL must be set and must not contain example.com; src/data/site.ts email must not be null; PUBLIC_TURNSTILE_SITE_KEY must be set.",
+    "requireSiteUrl": true,
+    "requireEmail": true,
+    "requireTurnstile": true
+  }
+}

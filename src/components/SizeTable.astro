@@ -1,0 +1,90 @@
+---
+interface Props {
+  table: {
+    columns: { key: string; label: string; unit?: string }[];
+    rows: Record<string, string | number>[];
+    note?: string;
+  };
+  caption: string;
+}
+
+const { table, caption } = Astro.props;
+const [first, ...rest] = table.columns;
+---
+
+<div class="table-scroll" data-size-table>
+  <table>
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        {
+          table.columns.map((c) => (
+            <th scope="col">
+              {c.label}
+              {c.unit && <span class="unit"> ({c.unit})</span>}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        table.rows.map((row) => (
+          <tr>
+            <th scope="row">{row[first.key] ?? ''}</th>
+            {rest.map((c) => (
+              <td>{row[c.key] ?? ''}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+{table.columns.length > 2 && <p class="scroll-hint small muted">Swipe the table sideways to see all columns.</p>}
+{table.note && <p class="note small muted">{table.note}</p>}
+
+<script>
+  // Show the swipe hint only when the table is wider than its box.
+  // Without JavaScript the hint stays visible on phones.
+  for (const wrap of document.querySelectorAll<HTMLElement>('[data-size-table]')) {
+    const hint = wrap.nextElementSibling;
+    if (!(hint instanceof HTMLElement) || !hint.classList.contains('scroll-hint')) continue;
+    const update = () => {
+      hint.hidden = wrap.scrollWidth <= wrap.clientWidth + 1;
+    };
+    new ResizeObserver(update).observe(wrap);
+  }
+</script>
+
+<style>
+  .unit {
+    color: var(--fg-2);
+    font-weight: 500;
+  }
+  .note {
+    margin-top: 12px;
+  }
+  .scroll-hint {
+    display: none;
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) {
+    /* Size up to the content instead of a fixed width, so short tables fit
+       and longer ones scroll with each value on one line. */
+    table {
+      width: max-content;
+      min-width: 100%;
+    }
+    th,
+    td {
+      white-space: nowrap;
+    }
+    .scroll-hint {
+      display: block;
+    }
+    .scroll-hint[hidden] {
+      display: none;
+    }
+  }
+</style>

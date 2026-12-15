@@ -1,0 +1,118 @@
+{
+  "$comment": "Every image with kind: photo must be listed here. Photos must show our own products or factory, and must never show goods made for the existing OEM customer (see AGENTS.md > Red lines). Each entry lists the exact files; the lint matches <img> src and srcset against them. What a photo may and may not show: AGENTS.md 5c and compliance/rules.json > photoContent (equipment makers' brands are allowed).",
+  "entries": [
+    {
+      "files": [
+        "public/images/factory/laser-tube-cutter-portrait-1200.webp",
+        "public/images/factory/laser-tube-cutter-portrait-640.webp"
+      ],
+      "shows": "Laser tube cutter (cutting head, chuck and a square tube)",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' logos and safety labels visible (allowed). No screen content, phone number, factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/laser-tube-cutter-1400.webp",
+        "public/images/factory/laser-tube-cutter-700.webp"
+      ],
+      "shows": "Laser tube cutter, cutting head above a square tube",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' logos and safety labels visible (allowed). No screen content, phone number, factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/welding-robot-1000.webp",
+        "public/images/factory/welding-robot-520.webp"
+      ],
+      "shows": "Welding robot and positioner at work",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0026.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' names and safety labels visible (allowed). No screen content, readable phone number, factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/plate-shear-1180.webp",
+        "public/images/factory/plate-shear-600.webp"
+      ],
+      "shows": "Hydraulic plate shear",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's logo and model number visible (allowed). Control panel display is dark. No phone number, factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/press-brake-800.webp",
+        "public/images/factory/press-brake-480.webp"
+      ],
+      "shows": "Press brake (upper part)",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's nameplate visible (allowed); its small print is not readable at the published size. No screen content, factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/tube-bender-1600.webp",
+        "public/images/factory/tube-bender-800.webp"
+      ],
+      "shows": "Hydraulic tube bender",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0031.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's nameplate visible (allowed); its small print is not readable at the published size. Control panel display shows no readable content. No factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/spot-welder-1050.webp",
+        "public/images/factory/spot-welder-540.webp"
+      ],
+      "shows": "Resistance spot welder with chiller",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0030.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Controller maker's logo and name and chiller maker's name visible (allowed). The number printed on the controller can't be read at the published size; kept as is (owner's decision, 14 Dec 2026). Controller and chiller displays are dark. No factory name or customer labels."
+    },
+    {
+      "files": [
+        "public/images/factory/welding-wire-spool-1050.webp",
+        "public/images/factory/welding-wire-spool-540.webp"
+      ],
+      "shows": "Welding wire spool on a wire feeder",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo 724.JPG (1280 x 1707), sent 2026-12-14",
+      "taken": "2026-10-30 (date in the file)",
+      "crop": "Box [230, 0, 1280, 1400] on the upright original: a can with a printed label and a large threaded disc on the left, and cables at the bottom, are cut off.",
+      "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/laser-cutting-hole-660.webp",
+        "public/images/factory/laser-cutting-hole-400.webp"
+      ],
+      "shows": "Laser tube cutter nozzle cutting a hole in a square tube",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_7534.jpeg (1932 x 2576 upright), sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "crop": "Box [320, 780, 980, 1275] in 2576 px basis: lower cutting head, nozzle and a short length of tube with the one hole being cut, so no hole spacing or pattern shows. Printed text on the sensor (POWER, LINK, TRIG TUNE) painted out first; the stained table below is out of frame.",
+      "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data. The tube is plain stock with no marking."
+    },
+    {
+      "files": [
+        "public/images/factory/laser-tube-loader-960.webp",
+        "public/images/factory/laser-tube-loader-480.webp"
+      ],
+      "shows": "Tube loading rack of our laser tube cutter",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_6908.JPG (1080 x 1920, chat-app copy), sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "crop": "Box [120, 420, 1080, 1140] with boxBasis 1920: the air compressor (Chinese label and small screen) top left, the outdoor air-conditioning unit and the electrical box warning sign top right, and the red floor stains below are out of frame.",
+      "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data."
+    }
+  ]
+}

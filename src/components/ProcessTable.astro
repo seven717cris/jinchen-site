@@ -1,0 +1,59 @@
+---
+import { steps } from '../data/site';
+
+const rows = steps.filter((s) => s.equipment);
+---
+
+<div class="table-scroll">
+  <table class="process">
+    <caption class="sr-only">In-house processes and equipment</caption>
+    <thead>
+      <tr>
+        <th scope="col">Process</th>
+        <th scope="col">Equipment</th>
+        <th scope="col">What it covers</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((p) => (
+          <tr>
+            <th scope="row">{p.name}</th>
+            <td>{p.equipment}</td>
+            <td class="muted">{p.detail}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .process th[scope='row'] {
+    width: 18%;
+    font-stretch: 106%;
+  }
+  .process td:nth-child(2) {
+    width: 30%;
+  }
+  @media (max-width: 640px) {
+    .process thead {
+      display: none;
+    }
+    .process tr {
+      display: grid;
+      gap: 2px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .process tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .process th,
+    .process td {
+      width: auto !important;
+      padding: 0;
+      border: 0;
+    }
+  }
+</style>

@@ -1,0 +1,408 @@
+---
+import { getCollection } from 'astro:content';
+import { site } from '../data/site';
+
+/**
+ * Posts to POST /api/inquiry (Worker, see AGENTS.md "Inquiry API").
+ * Works without JavaScript as a normal form post (the Worker answers with a
+ * 303 redirect to /thank-you/). With JavaScript it posts JSON and shows
+ * field errors in place.
+ */
+const products = (await getCollection('products', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const categories = (await getCollection('categories')).sort((a, b) => a.data.order - b.data.order);
+const groups = categories.map((c) => ({
+  title: c.data.title,
+  items: products.filter((p) => p.data.category.id === c.id),
+}));
+---
+
+<form
+  class="inquiry"
+  action={site.inquiryEndpoint}
+  method="post"
+  novalidate
+  data-preview={site.preview ? 'true' : 'false'}
+  data-fallback-email={site.email ?? ''}
+>
+  <div class="row two">
+    <div class="field">
+      <label for="f-name">Your name</label>
+      <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="100" />
+      <p class="error" id="e-name" hidden></p>
+    </div>
+    <div class="field">
+      <label for="f-email">Email</label>
+      <input
+        id="f-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+        inputmode="email"
+      />
+      <p class="error" id="e-email" hidden></p>
+    </div>
+  </div>
+
+  <div class="row two">
+    <div class="field">
+      <label for="f-company">Company <span class="opt">optional</span></label>
+      <input id="f-company" name="company" type="text" autocomplete="organization" maxlength="150" />
+      <p class="error" id="e-company" hidden></p>
+    </div>
+    <div class="field">
+      <label for="f-country">Country <span class="opt">optional</span></label>
+      <input id="f-country" name="country" type="text" autocomplete="country-name" maxlength="80" />
+      <p class="error" id="e-country" hidden></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="f-phone">WhatsApp or phone <span class="opt">optional</span></label>
+    <input
+      id="f-phone"
+      name="phone"
+      type="tel"
+      autocomplete="tel"
+      maxlength="40"
+      placeholder="+61 400 000 000"
+    />
+    <p class="error" id="e-phone" hidden></p>
+  </div>
+
+  <fieldset class="field products">
+    <legend>Products you're asking about <span class="opt">optional</span></legend>
+    {
+      groups.map((g) => (
+        <div class="group">
+          <p class="group-title">{g.title}</p>
+          <div class="checks">
+            {g.items.map((p) => (
+              <label class="check">
+                <input type="checkbox" name="products" value={p.id} />
+                <span>{p.data.title}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+    <p class="error" id="e-products" hidden></p>
+  </fieldset>
+
+  <div class="field">
+    <label for="f-quantity">Quantity <span class="opt">optional</span></label>
+    <input
+      id="f-quantity"
+      name="quantity"
+      type="text"
+      maxlength="200"
+      placeholder="For example: 5,000 pcs per size"
+    />
+    <p class="error" id="e-quantity" hidden></p>
+  </div>
+
+  <div class="field">
+    <label for="f-message">Your requirements</label>
+    <textarea
+      id="f-message"
+      name="message"
+      rows="6"
+      required
+      minlength="10"
+      maxlength="5000"
+      aria-describedby="h-message"></textarea>
+    <p class="hint" id="h-message">
+      Sizes, steel grade, finish, packing and destination port. If you have a drawing, say so and
+      we'll reply with an address to send it to.
+    </p>
+    <p class="error" id="e-message" hidden></p>
+  </div>
+
+  <div class="hp" aria-hidden="true">
+    <label for="f-website">Leave this field empty</label>
+    <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  {
+    site.turnstileSiteKey && (
+      <div class="field">
+        <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} />
+        <p class="error" id="e-turnstile" hidden />
+      </div>
+    )
+  }
+
+  <div class="field consent">
+    <label class="check">
+      <input type="checkbox" name="consent" value="true" required />
+      <span>
+        I agree that {site.brand} may use these details to reply to this inquiry. See the <a
+          href="/privacy/">privacy policy</a
+        >.
+      </span>
+    </label>
+    <p class="error" id="e-consent" hidden></p>
+  </div>
+
+  <div class="submit">
+    <button class="btn btn-primary" type="submit">Send inquiry</button>
+    <p class="status" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+{
+  site.turnstileSiteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+  )
+}
+
+<script>
+  type FieldErrors = Record<string, string>;
+
+  const form = document.querySelector<HTMLFormElement>('form.inquiry');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const preview = form.dataset.preview === 'true';
+    const fallbackEmail = form.dataset.fallbackEmail || '';
+
+    // Pre-tick the product the visitor came from (?product=<id>).
+    const wanted = new URLSearchParams(location.search).getAll('product');
+    for (const id of wanted) {
+      const box = form.querySelector<HTMLInputElement>(
+        `input[name="products"][value="${CSS.escape(id)}"]`,
+      );
+      if (box) box.checked = true;
+    }
+
+    const showErrors = (errors: FieldErrors) => {
+      form.querySelectorAll<HTMLElement>('.error').forEach((el) => {
+        el.hidden = true;
+        el.textContent = '';
+      });
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      let first: HTMLElement | null = null;
+      for (const [field, message] of Object.entries(errors)) {
+        const el = form.querySelector<HTMLElement>(`#e-${field}`);
+        if (el) {
+          el.textContent = message;
+          el.hidden = false;
+        }
+        const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
+        if (input) {
+          input.setAttribute('aria-invalid', 'true');
+          input.setAttribute('aria-describedby', `e-${field}`);
+          first ??= input;
+        }
+      }
+      first?.focus();
+    };
+
+    const validate = (data: FormData): FieldErrors => {
+      const errors: FieldErrors = {};
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      if (!name) errors.name = 'Enter your name.';
+      if (!email) errors.email = 'Enter your email address.';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        errors.email = 'Enter an email address like name@company.com.';
+      if (message.length < 10)
+        errors.message = 'Describe what you need in at least 10 characters.';
+      if (!data.get('consent')) errors.consent = 'Tick the box so we can reply to you.';
+      return errors;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const errors = validate(data);
+      if (Object.keys(errors).length) {
+        showErrors(errors);
+        status.textContent = 'Check the highlighted fields.';
+        return;
+      }
+      showErrors({});
+
+      if (preview) {
+        status.textContent = 'Sending is turned off in this preview. Nothing was sent.';
+        return;
+      }
+
+      const body = {
+        name: String(data.get('name')).trim(),
+        email: String(data.get('email')).trim(),
+        company: String(data.get('company') ?? '').trim() || undefined,
+        country: String(data.get('country') ?? '').trim() || undefined,
+        phone: String(data.get('phone') ?? '').trim() || undefined,
+        products: data.getAll('products').map(String),
+        quantity: String(data.get('quantity') ?? '').trim() || undefined,
+        message: String(data.get('message')).trim(),
+        consent: true,
+        website: String(data.get('website') ?? ''),
+        'cf-turnstile-response': String(data.get('cf-turnstile-response') ?? '') || undefined,
+      };
+
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.ok) {
+          location.assign('/thank-you/');
+          return;
+        }
+        if (res.status === 400 && json.error === 'validation' && json.fields) {
+          showErrors(json.fields);
+          status.textContent = 'Check the highlighted fields.';
+        } else if (res.status === 400 && json.error === 'turnstile') {
+          status.textContent = 'The spam check expired. Tick it again, then send.';
+          (window as any).turnstile?.reset?.();
+        } else if (res.status === 429) {
+          status.textContent = fallbackEmail
+            ? `Too many inquiries from this connection. Email ${fallbackEmail} instead.`
+            : 'Too many inquiries from this connection. Try again in an hour.';
+        } else {
+          throw new Error(`HTTP ${res.status}`);
+        }
+      } catch {
+        status.textContent = fallbackEmail
+          ? `Your inquiry was not sent. Try again, or email ${fallbackEmail}.`
+          : 'Your inquiry was not sent. Check your connection and try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .inquiry {
+    display: grid;
+    gap: 22px;
+    max-width: 760px;
+  }
+  .row.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  label,
+  legend {
+    font-weight: 600;
+    font-stretch: 104%;
+  }
+  .opt {
+    color: var(--fg-2);
+    font-weight: 450;
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--fg);
+    font: inherit;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  [aria-invalid='true'] {
+    border-color: var(--danger) !important;
+  }
+  .hint {
+    color: var(--fg-2);
+    font-size: 0.92rem;
+  }
+  .error {
+    color: var(--danger);
+    font-size: 0.92rem;
+    font-weight: 550;
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+  }
+  .group + .group {
+    margin-top: 14px;
+  }
+  .group-title {
+    margin: 8px 0 6px;
+    color: var(--fg-2);
+    font-size: 0.92rem;
+  }
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 450;
+    cursor: pointer;
+  }
+  .check input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+  }
+  .consent .check {
+    font-size: 0.95rem;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .status {
+    color: var(--fg-2);
+  }
+  @media (max-width: 640px) {
+    .row.two {
+      grid-template-columns: 1fr;
+    }
+    .submit .btn {
+      width: 100%;
+    }
+  }
+</style>

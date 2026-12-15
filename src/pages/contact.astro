@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import { site } from '../data/site';
+
+const checklist = [
+  'Drawing or size table',
+  'Quantity per size',
+  'Steel grade, if you have a requirement',
+  'Finish: plain, electro-galvanized or hot-dip galvanized',
+  'Packing: bags, cartons, pallets or crates',
+  'Destination port and trade term, such as FOB or CIF',
+];
+---
+
+<Base
+  title="Request a quote"
+  description="Send your drawing or size list for construction steel parts. Tell us quantities, finish and destination port, and we'll reply with a quote."
+>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/contact/', label: 'Request a quote' },
+      ]}
+    />
+    <h1>Request a quote</h1>
+    <p class="lede">
+      Tell us what you need. We reply by email, often with a few questions about sizes and finish
+      before we quote.
+    </p>
+  </div>
+
+  <section class="wrap layout">
+    <InquiryForm />
+
+    <aside class="side on-deep" aria-labelledby="checklist">
+      <h2 id="checklist">What helps us quote faster</h2>
+      <ul class="marks">
+        {checklist.map((item) => <li>{item}</li>)}
+      </ul>
+      {
+        (site.email || site.whatsapp || site.address) && (
+          <div class="direct">
+            <h3>Contact us directly</h3>
+            {site.email && (
+              <p>
+                <a href={`mailto:${site.email}`}>{site.email}</a>
+              </p>
+            )}
+            {site.whatsapp && <p>WhatsApp {site.whatsapp}</p>}
+            {site.address && <p class="muted">{site.address}</p>}
+          </div>
+        )
+      }
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 40px 72px;
+    align-items: start;
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+  .side {
+    display: grid;
+    gap: 20px;
+    padding: clamp(22px, 3vw, 36px);
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .side h2 {
+    font-size: 1.7rem;
+  }
+  .direct {
+    display: grid;
+    gap: 6px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

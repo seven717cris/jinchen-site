@@ -1,0 +1,271 @@
+/**
+ * Company facts used across the site. Values set to null are hidden on the
+ * page until filled in. Only put facts here that the company can back up.
+ */
+export const site = {
+  brand: 'JINCHEN',
+  legalName: 'Nanjing JINCHEN Import & Export Co., Ltd.',
+  /** What the company is. JINCHEN is the trading company; the factory is separate. */
+  role: 'Trading company',
+  location: 'Nanjing, China',
+  /** The factory is in the same city as the trading company. */
+  factoryLocation: 'Nanjing, China',
+  /** One-line description used on the home page, factory page and in structured data. */
+  about: 'JINCHEN is our trading company in Nanjing, and our factory is in the same city.',
+  /** Sales mailbox on the new domain, e.g. sales@<domain>. TODO(owner) */
+  email: null as string | null,
+  /** International format, e.g. +86 180 0000 0000. TODO(owner) */
+  whatsapp: null as string | null,
+  /** Factory address in English. TODO(owner) */
+  address: null as string | null,
+  inquiryEndpoint: '/api/inquiry',
+  preview: import.meta.env.PUBLIC_PREVIEW === 'true',
+  turnstileSiteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || null,
+} as const;
+
+/** A picture placed by the site (not a product picture). */
+export type Media = {
+  src: string;
+  srcset?: string;
+  alt: string;
+  kind: 'photo' | 'render';
+  width: number;
+  height: number;
+};
+
+const photo = (name: string, width: number, height: number, small: number, alt: string): Media => ({
+  src: `/images/factory/${name}-${width}.webp`,
+  srcset: `/images/factory/${name}-${small}.webp ${small}w, /images/factory/${name}-${width}.webp ${width}w`,
+  alt,
+  kind: 'photo',
+  width,
+  height,
+});
+
+/**
+ * Photos of our own factory, supplied by the owner and listed in
+ * compliance/photos.json. Crops keep goods made for other customers,
+ * the factory name sign and screens out of frame.
+ */
+export const photos = {
+  laserPortrait: photo(
+    'laser-tube-cutter-portrait',
+    1200,
+    1500,
+    640,
+    'Laser tube cutter in our factory, with a square tube held in the chuck',
+  ),
+  laser: photo('laser-tube-cutter', 1400, 933, 700, 'Cutting head of our laser tube cutter above a square tube'),
+  robot: photo('welding-robot', 1000, 1250, 520, 'Our welding robot at work, with the arc visible at the torch'),
+  shear: photo('plate-shear', 1180, 885, 600, 'Hydraulic plate shear in our factory'),
+  brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
+  bender: photo('tube-bender', 1600, 900, 800, 'Hydraulic tube bender in our factory'),
+  spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
+  laserHole: photo('laser-cutting-hole', 660, 495, 400, 'Nozzle of our laser tube cutter cutting a hole in a square tube'),
+  wire: photo('welding-wire-spool', 1050, 1400, 540, 'Spool of welding wire in our factory'),
+  loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
+};
+
+/**
+ * Home page copy. This is the only place outside src/content/ that changes
+ * when the product lines change.
+ */
+export const home = {
+  title: 'Construction steel parts made to your drawing | JINCHEN',
+  description:
+    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, bent, threaded and welded.',
+  /**
+   * Hero headline, one entry per line. Lines never wrap: keep each one about as
+   * long as 'made to your' (12 characters), or the longest line will be cut off.
+   */
+  headline: ['Steel parts,', 'made to your', 'drawing.'],
+  lede: 'Construction steel parts from our own factory in Nanjing. We cut, punch, bend, thread and weld to your drawing; hot-dip galvanizing is done by partner plants.',
+  /** Short facts under the hero. Only facts we can back up. */
+  heroFacts: [
+    { label: 'Office and factory', value: 'Both in Nanjing, China' },
+    { label: 'How we sell', value: 'Made to order, quoted per size' },
+    { label: 'New items', value: 'Samples before production' },
+  ],
+  /** Photo beside the hero headline. null shows the headline alone. */
+  heroPhoto: photos.laserPortrait as Media | null,
+  heroPhotoCaption: 'Laser tube cutter, our factory in Nanjing',
+  /** Words in the scrolling band. */
+  band: [
+    'Laser tube cutting',
+    'Plate shearing',
+    'Punching',
+    'Bending',
+    'Tube bending',
+    'Thread rolling',
+    'Robot welding',
+    'Hot-dip galvanizing',
+  ],
+  statement:
+    'Quotes, orders and export are handled by JINCHEN, our trading company in Nanjing. Our factory is in the same city, so questions about your drawing go straight to the people who make the part.',
+};
+
+/**
+ * Figures shown under the statement. value: null hides the figure on the
+ * live site; the preview shows the example with an "example" tag so the
+ * owner can see what to fill in. Every confirmed figure needs a document we
+ * hold (see compliance/evidence.json).
+ */
+export const figures: {
+  value: string | null;
+  example: string;
+  unit?: string;
+  label: string;
+  detail: string;
+  /** Shown in the preview only: what to fill in. */
+  todo?: string;
+}[] = [
+  {
+    value: '7',
+    example: '7',
+    label: 'in-house processes',
+    detail: 'Tube cutting, plate shearing, punching, bending, tube bending, thread rolling and welding.',
+  },
+  {
+    value: null,
+    example: '20',
+    label: 'machines on the shop floor',
+    detail: 'Cutting, forming, threading and welding equipment.',
+    todo: '填真实设备台数',
+  },
+  {
+    value: null,
+    example: '3,000',
+    unit: 'm²',
+    label: 'factory floor',
+    detail: 'Production, inspection and packing areas.',
+    todo: '填真实厂房面积',
+  },
+  {
+    value: null,
+    example: '15',
+    label: 'export markets',
+    detail: 'Countries we have shipped to.',
+    todo: '填真实出口国家数，要有出货单据',
+  },
+];
+
+/**
+ * How an order moves through the company, in order. Steps with `equipment`
+ * also appear in the process table on the factory page.
+ *
+ * `shot` is a note for the photographer, shown in the preview only.
+ * Close-ups work best: they look professional and don't show the size of
+ * the workshop. Never show goods made for other customers.
+ */
+export const steps: {
+  name: string;
+  where: string;
+  equipment?: string;
+  detail: string;
+  shot: string;
+  media: Media | null;
+}[] = [
+  {
+    name: 'Drawing review',
+    where: 'Trading office, Nanjing',
+    detail:
+      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote.',
+    shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
+    media: null,
+  },
+  {
+    name: 'Cutting',
+    where: 'Factory, Nanjing',
+    equipment: 'Laser tube cutter and hydraulic plate shear',
+    detail:
+      'Tubes cut to length, with holes, slots and notches cut in the same pass. Plate is sheared to size before punching and bending.',
+    shot: '特写：刚切好的管材切口和孔，切口要干净。可以把几根并排放在一起拍。',
+    media: photos.laserHole,
+  },
+  {
+    name: 'Punching',
+    where: 'Factory, Nanjing',
+    equipment: 'Punch press',
+    detail: 'Plates, brackets, clamps and strip parts punched from steel plate and strip.',
+    shot: '特写：冲好孔的板件整齐叠放，或冲床的模具口。',
+    media: null,
+  },
+  {
+    name: 'Bending',
+    where: 'Factory, Nanjing',
+    equipment: 'Press brake and tube bender',
+    detail: 'Plate and strip bent into brackets and formed parts on the press brake; tube bent on the tube bender.',
+    shot: '特写：折弯好的零件，能看清折弯角和边。',
+    media: photos.bender,
+  },
+  {
+    name: 'Thread rolling',
+    where: 'Factory, Nanjing',
+    equipment: 'Thread rolling machine',
+    detail: 'Rolled threads on bars and rods.',
+    shot: '特写：滚好丝的螺杆一排摆好，螺纹清楚。',
+    media: null,
+  },
+  {
+    name: 'Welding',
+    where: 'Factory, Nanjing',
+    equipment: 'Welding robot, manual welding stations and a spot welder',
+    detail:
+      'Assemblies of tube, plate and bar. The robot handles repeat runs; manual stations handle short runs and samples.',
+    shot: '特写：一条干净的焊缝，或焊接机器人的焊枪。不要拍整个车间。',
+    media: photos.wire,
+  },
+  {
+    name: 'Hot-dip galvanizing',
+    where: 'Partner plants',
+    equipment: 'Partner hot-dip galvanizing plants',
+    detail: 'Hot-dip galvanizing is done by partner plants. Other finishes on request.',
+    shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
+    media: null,
+  },
+  {
+    name: 'Checks and packing',
+    where: 'Factory, Nanjing',
+    detail:
+      'Dimensions are checked against your drawing before galvanizing and again before packing. Packed to your instructions, with export documents prepared.',
+    shot: '特写：拿卡尺量零件的手；或者打好包、贴好标签的托盘。',
+    media: null,
+  },
+];
+
+/** The order process shown on the home page. */
+export const orderSteps = [
+  { title: 'Send your drawing or size list', text: 'Include quantities, finish and the destination port.' },
+  { title: 'Get a written quote', text: 'Material, finish, packing and lead time, item by item.' },
+  { title: 'Approve samples', text: 'New items start with samples you can check or have tested.' },
+  {
+    title: 'Production and checks',
+    text: 'Dimensions are checked against your drawing before galvanizing and again before packing.',
+  },
+  { title: 'Shipment', text: 'Packed to your instructions, with export documents prepared.' },
+];
+
+/**
+ * Machines shown on the factory page. Only list machines we have; `media`
+ * is a photo of our own machine (see compliance/photos.json).
+ */
+export const equipment: { name: string; use: string; media: Media }[] = [
+  {
+    name: 'Laser tube cutter',
+    use: 'Cuts tube to length, with holes, slots and notches in one pass.',
+    media: photos.laser,
+  },
+  {
+    name: 'Laser tube cutter loading rack',
+    use: 'Holds tube and feeds it into the laser tube cutter.',
+    media: photos.loader,
+  },
+  { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
+  { name: 'Press brake', use: 'Bends plate and strip into brackets and formed parts.', media: photos.brake },
+  { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
+  { name: 'Welding robot', use: 'Repeat welds on assemblies of tube, plate and bar.', media: photos.robot },
+  { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },
+];
+
+/** Machines we have but have no photo of yet. */
+export const otherEquipment = ['Punch press', 'Thread rolling machine', 'Manual welding stations'];

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+.DS_Store
+*.log
+
+# Owner originals for tools/photos.py (may show other customers goods)
+photos-original/
+
+# Local Claude Code settings (launch.json is shared, settings are personal)
+.claude/settings.local.json
+__pycache__/

@@ -1,0 +1,362 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ProductImage from '../../../components/ProductImage.astro';
+import SizeTable from '../../../components/SizeTable.astro';
+import { site } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const products = await getCollection('products', ({ data }) => !data.draft);
+  return products.map((product) => ({
+    params: { category: product.data.category.id, slug: product.id },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: CollectionEntry<'products'>;
+}
+
+const { product } = Astro.props;
+const { data } = product;
+const category = (await getEntry(data.category))!;
+const { Content } = await render(product);
+
+const related = (
+  await getCollection(
+    'products',
+    (p) => !p.data.draft && p.data.category.id === category.id && p.id !== product.id,
+  )
+)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const statusLabel = data.status === 'made-to-order' ? 'Made to order' : 'In regular production';
+const quoteHref = `/contact/?product=${encodeURIComponent(product.id)}`;
+const origin = Astro.site!;
+const pageUrl = new URL(`/products/${category.id}/${product.id}/`, origin).href;
+
+const productLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: data.title,
+  description: data.summary,
+  image: data.images.map((i) => new URL(i.src, origin).href),
+  category: category.data.title,
+  url: pageUrl,
+  brand: { '@type': 'Brand', name: site.brand },
+  manufacturer: { '@type': 'Organization', name: site.legalName },
+  ...(data.ratings.length
+    ? {
+        additionalProperty: data.ratings.map((r) => ({
+          '@type': 'PropertyValue',
+          name: r.label,
+          value: r.value,
+          ...(r.unit ? { unitText: r.unit } : {}),
+        })),
+      }
+    : {}),
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Products', item: new URL('/products/', origin).href },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: category.data.title,
+      item: new URL(`/products/${category.id}/`, origin).href,
+    },
+    { '@type': 'ListItem', position: 4, name: data.title, item: pageUrl },
+  ],
+};
+const faqLd = data.faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: data.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
+---
+
+<Base
+  title={data.seoTitle}
+  description={data.seoDescription}
+  jsonLd={[productLd, breadcrumbLd, ...(faqLd ? [faqLd] : [])]}
+>
+  <div class="wrap crumbs-row">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/products/', label: 'Products' },
+        { href: `/products/${category.id}/`, label: category.data.title },
+        { href: `/products/${category.id}/${product.id}/`, label: data.title },
+      ]}
+    />
+  </div>
+
+  <section class="wrap top">
+    <div class="visuals">
+      {data.images.map((image, i) => <ProductImage image={image} eager={i === 0} />)}
+    </div>
+
+    <div class="summary">
+      <h1>{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+      <dl class="title-block" aria-label="Key facts">
+        {
+          data.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Status</dt>
+          <dd>{statusLabel}</dd>
+        </div>
+      </dl>
+      <div class="actions">
+        <a class="btn btn-primary" href={quoteHref}>Request a quote for this item</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="sizes">
+    <h2 id="sizes">Sizes we quote</h2>
+    <SizeTable table={data.sizeTable} caption={`${data.title} sizes`} />
+  </section>
+
+  {(data.loadBearing || data.ratings.length > 0) && (
+  <section class="wrap block" aria-labelledby="ratings">
+    <h2 id="ratings">Load ratings</h2>
+    {
+      data.ratings.length ? (
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Property</th>
+                <th scope="col">Value</th>
+                <th scope="col">Test report</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.ratings.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td>
+                    {r.value}
+                    {r.unit && ` ${r.unit}`}
+                  </td>
+                  <td>{r.evidence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="muted">
+          We don't publish load ratings for this item yet. Tell us the working load and safety
+          factor you need, and we can test samples before mass production.
+        </p>
+      )
+    }
+  </section>
+  )}
+
+  <section class="wrap block">
+    <div class="prose">
+      <Content />
+    </div>
+  </section>
+
+  {
+    data.applications.length > 0 && (
+      <section class="wrap block" aria-labelledby="uses">
+        <h2 id="uses">Where it's used</h2>
+        <ul class="marks">
+          {data.applications.map((a) => (
+            <li>{a}</li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    data.faqs.length > 0 && (
+      <section class="wrap block" aria-labelledby="faq">
+        <h2 id="faq">Questions buyers ask</h2>
+        <div class="faqs">
+          {data.faqs.map((f) => (
+            <details class="faq">
+              <summary>{f.q}</summary>
+              <div>
+                <p>{f.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap">
+    <div class="quote on-deep">
+      <div>
+        <h2>Quote this item</h2>
+        <p class="muted">Tell us the sizes, quantity, finish and destination port.</p>
+      </div>
+      <a class="btn btn-primary" href={quoteHref}>Request a quote</a>
+    </div>
+  </section>
+
+  {
+    related.length > 0 && (
+      <section class="wrap block related" aria-labelledby="related">
+        <h2 id="related">More {category.data.title.toLowerCase()}</h2>
+        <ul>
+          {related.map((p) => (
+            <li>
+              <a href={`/products/${category.id}/${p.id}/`}>
+                <img
+                  src={p.data.images[0].src}
+                  alt=""
+                  width={p.data.images[0].width}
+                  height={p.data.images[0].height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span>{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .crumbs-row {
+    padding-block: 28px 8px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 72px);
+    align-items: start;
+    padding-top: 24px;
+  }
+  .visuals {
+    display: grid;
+    gap: 16px;
+  }
+  .summary {
+    display: grid;
+    gap: 22px;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .summary h1 {
+    font-size: clamp(2.4rem, 4.4vw, 4.2rem);
+  }
+  .title-block {
+    display: grid;
+    border-top: 1px solid var(--rule);
+  }
+  .title-block div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .title-block dt {
+    color: var(--fg-2);
+  }
+  .title-block dd {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .block {
+    display: grid;
+    gap: 22px;
+    padding-block: clamp(56px, 6vw, 88px) 0;
+  }
+  .block h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  }
+  .quote {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px 40px;
+    align-items: center;
+    margin-top: clamp(56px, 6vw, 88px);
+    padding: clamp(28px, 4vw, 52px);
+  }
+  .quote h2 {
+    margin-bottom: 8px;
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  }
+  .related {
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+  .related ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding: 0;
+    list-style: none;
+  }
+  .related a {
+    display: grid;
+    gap: 12px;
+    color: var(--fg);
+    font-weight: 620;
+    text-decoration: none;
+  }
+  .related img {
+    background: #fff;
+    border: 1px solid var(--rule);
+    transition: border-color 0.2s var(--ease);
+  }
+  .related a:hover span {
+    text-decoration: underline;
+  }
+  .related a:hover img {
+    border-color: var(--fg);
+  }
+  @media (max-width: 900px) {
+    .top {
+      grid-template-columns: 1fr;
+    }
+    .summary {
+      position: static;
+    }
+  }
+  @media (max-width: 640px) {
+    .crumbs-row {
+      padding-block: 12px 0;
+    }
+    .summary .btn {
+      width: 100%;
+    }
+    .quote {
+      grid-template-columns: 1fr;
+    }
+    .related ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

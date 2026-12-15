@@ -1,0 +1,4 @@
+{
+  "$comment": "Claims we can back with a document we hold. Each entry: { \"claim\": \"<claims pattern id from rules.json>\", \"files\": [\"src/content/products/<file>.md\"], \"document\": \"<internal document id or file name>\", \"summary\": \"what it proves\" }. Keep the documents themselves out of this public repository.",
+  "entries": []
+}

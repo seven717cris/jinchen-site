@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Inquiry sent"
+  description="Your inquiry was sent to JINCHEN. We'll reply by email."
+>
+  <section class="wrap done">
+    <h1>Inquiry sent</h1>
+    <p class="lede">
+      We've received your inquiry and will reply by email. If you have a drawing, keep it to hand:
+      we may ask for it before we quote.
+    </p>
+    <div class="actions">
+      <a class="btn btn-secondary" href="/products/">Back to products</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .done {
+    display: grid;
+    gap: 20px;
+    padding-block: clamp(64px, 10vw, 140px);
+  }
+</style>
