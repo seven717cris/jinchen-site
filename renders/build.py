@@ -1,0 +1,136 @@
+"""Renders the example designs and exports them for the site.
+
+python renders/build.py                 all products, final quality
+python renders/build.py NAME ...        only these
+python renders/build.py --draft NAME    quick look in .cache/renders/, nothing exported
+
+Needs Blender 5 (set BLENDER to its program if it isn't found) and Pillow.
+Writes public/images/renders/<name>-1600.webp and -800.webp without any text in
+the picture, and lists them in compliance/renders.json. The page caption must
+read "3D rendering — example design". Temporary files stay in .cache/.
+"""
+import argparse
+import datetime
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CACHE = ROOT / ".cache"
+OUT = CACHE / "renders"
+IMAGES = ROOT / "public" / "images" / "renders"
+REGISTER = ROOT / "compliance" / "renders.json"
+sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True
+from products import PRODUCTS  # noqa: E402
+
+CAPTION = "3D rendering — example design"
+GROUND = (229, 230, 231)  # neutral light grey
+WIDTHS = (1600, 800)
+CHINA = datetime.timezone(datetime.timedelta(hours=8))  # dates follow the owner's calendar
+COMMENT = (
+    "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; "
+    "caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture "
+    "only, not a specification: never put them on the site); ownDesign (our declaration); renderedOn; blender."
+)
+OWN_DESIGN = (
+    "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. "
+    "Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people "
+    "and no brand."
+)
+
+
+def find_blender():
+    store = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WindowsApps" / "blender-launcher.exe"
+    for program in (os.environ.get("BLENDER"), shutil.which("blender"), store if os.path.lexists(store) else None):
+        if program:
+            return str(program)
+    sys.exit("Blender not found. Install it, or set BLENDER to its program.")
+
+
+def render(names, samples, width):
+    temp = CACHE / "tmp"
+    for folder in (OUT, temp):
+        folder.mkdir(parents=True, exist_ok=True)
+    for old in [OUT / "error.txt", *(OUT / f"{n}.ok" for n in names)]:
+        old.unlink(missing_ok=True)
+    env = os.environ | {
+        "TEMP": str(temp), "TMP": str(temp), "PYTHONDONTWRITEBYTECODE": "1",
+        "OPTIX_CACHE_PATH": str(CACHE / "optix"), "BLENDER_USER_RESOURCES": str(CACHE / "blender"),
+    }
+    process = subprocess.Popen([
+        find_blender(), "--background", "--factory-startup", "--python", str(HERE / "scene.py"),
+        "--", str(OUT), str(samples), str(width), *names,
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    # The Store version starts Blender and may return at once, so wait for the files.
+    limit = time.time() + 600 * len(names)
+    while not all((OUT / f"{n}.ok").exists() for n in names):
+        if (OUT / "error.txt").exists():
+            sys.exit((OUT / "error.txt").read_text(encoding="utf-8"))
+        if time.time() > limit or process.poll() not in (None, 0):
+            sys.exit("Blender stopped or took too long without finishing.")
+        time.sleep(1)
+
+
+def export(name):
+    picture = Image.open(OUT / f"{name}.png").convert("RGBA")
+    ground = Image.new("RGBA", picture.size, (*GROUND, 255))
+    picture = Image.alpha_composite(ground, picture).convert("RGB")
+    IMAGES.mkdir(parents=True, exist_ok=True)
+    files = []
+    for width in WIDTHS:
+        image = picture.resize((width, round(width * 5 / 8)), Image.Resampling.LANCZOS)
+        path = IMAGES / f"{name}-{width}.webp"
+        image.save(path, quality=86, method=6)
+        files.append(path.relative_to(ROOT / "public").as_posix())
+    return files
+
+
+def register(entries):
+    data = json.loads(REGISTER.read_text(encoding="utf-8")) if REGISTER.exists() else {"renders": []}
+    by_id = {e["id"]: e for e in data["renders"]} | {e["id"]: e for e in entries}
+    data = {"$comment": COMMENT, "renders": [by_id[n] for n in PRODUCTS if n in by_id]}
+    REGISTER.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(PRODUCTS))
+    parser.add_argument("--draft", action="store_true")
+    args = parser.parse_args()
+    unknown = set(args.names) - set(PRODUCTS)
+    if unknown:
+        parser.error(f"unknown product: {', '.join(sorted(unknown))}")
+    names = args.names or list(PRODUCTS)
+    render(names, 48 if args.draft else 512, 1000 if args.draft else 1920)
+    if args.draft:
+        print("drafts in", OUT)
+        return
+    entries = []
+    for name in names:
+        product = PRODUCTS[name]
+        entries.append({
+            "id": name,
+            "files": export(name),
+            "product": product["title"],
+            "caption": CAPTION,
+            "script": "renders/build.py",
+            "parameters": product["parameters"],
+            "view": product["view"],
+            "ownDesign": OWN_DESIGN,
+            "renderedOn": datetime.datetime.now(CHINA).date().isoformat(),
+            "blender": (OUT / f"{name}.ok").read_text(),
+        })
+    register(entries)
+    print("exported", len(entries), "products to", IMAGES)
+
+
+if __name__ == "__main__":
+    main()

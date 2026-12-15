@@ -17,3 +17,6 @@ photos-original/
 # Local Claude Code settings (launch.json is shared, settings are personal)
 .claude/settings.local.json
 __pycache__/
+
+# Caches, temporary files and test output (kept on this drive, not on C:)
+.cache/

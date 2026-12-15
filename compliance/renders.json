@@ -1,0 +1,240 @@
+{
+  "$comment": "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture only, not a specification: never put them on the site); ownDesign (our declaration); renderedOn; blender.",
+  "renders": [
+    {
+      "id": "solar-ground-mount",
+      "files": [
+        "images/renders/solar-ground-mount-1600.webp",
+        "images/renders/solar-ground-mount-800.webp"
+      ],
+      "product": "Solar ground-mount structure",
+      "caption": "3D rendering — example design",
+      "script": "renders/build.py",
+      "parameters": {
+        "frames": 3,
+        "frame_spacing": 2300,
+        "depth": 2300,
+        "tilt_degrees": 24,
+        "front_post_height": 750,
+        "post": [
+          100,
+          100,
+          5
+        ],
+        "rafter": [
+          100,
+          60,
+          5
+        ],
+        "brace": [
+          60,
+          60,
+          4
+        ],
+        "purlin": [
+          110,
+          50,
+          18,
+          4
+        ],
+        "purlins": 4,
+        "base_plate": [
+          240,
+          240,
+          16
+        ],
+        "panel": [
+          1050,
+          1700,
+          35
+        ],
+        "panel_columns": 3
+      },
+      "view": {
+        "azimuth": -52,
+        "elevation": 17,
+        "lens": 70
+      },
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-15",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "pipe-supports-racks",
+      "files": [
+        "images/renders/pipe-supports-racks-1600.webp",
+        "images/renders/pipe-supports-racks-800.webp"
+      ],
+      "product": "Pipe support and pipe rack",
+      "caption": "3D rendering — example design",
+      "script": "renders/build.py",
+      "parameters": {
+        "beam_top": 1250,
+        "width": 1150,
+        "h_column_above_beam": 330,
+        "column": [
+          100,
+          100,
+          6
+        ],
+        "beam": [
+          100,
+          100,
+          6
+        ],
+        "frame_spacing": 1500,
+        "base_plate": [
+          240,
+          240,
+          16
+        ],
+        "gusset": [
+          90,
+          90,
+          8
+        ],
+        "pipes": [
+          [
+            -210,
+            219
+          ],
+          [
+            190,
+            168
+          ]
+        ],
+        "pipe_overhang": 420
+      },
+      "view": {
+        "azimuth": -40,
+        "elevation": 19,
+        "lens": 75
+      },
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-15",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "rooftop-equipment-supports",
+      "files": [
+        "images/renders/rooftop-equipment-supports-1600.webp",
+        "images/renders/rooftop-equipment-supports-800.webp"
+      ],
+      "product": "Rooftop equipment support",
+      "caption": "3D rendering — example design",
+      "script": "renders/build.py",
+      "parameters": {
+        "length": 2400,
+        "width": 1200,
+        "leg_height": 320,
+        "tube": [
+          100,
+          100,
+          5
+        ],
+        "cross_member": [
+          80,
+          80,
+          5
+        ],
+        "base_plate": [
+          220,
+          220,
+          14
+        ],
+        "gusset": [
+          80,
+          80,
+          8
+        ],
+        "mounting_plate": [
+          150,
+          100,
+          12
+        ]
+      },
+      "view": {
+        "azimuth": -48,
+        "elevation": 26,
+        "lens": 75
+      },
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-15",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "anchor-bolt-cages",
+      "files": [
+        "images/renders/anchor-bolt-cages-1600.webp",
+        "images/renders/anchor-bolt-cages-800.webp"
+      ],
+      "product": "Anchor bolt cage",
+      "caption": "3D rendering — example design",
+      "script": "renders/build.py",
+      "parameters": {
+        "bolts": 8,
+        "bolt_diameter": 30,
+        "bolt_length": 900,
+        "thread_length": 170,
+        "thread_pitch": 3.5,
+        "bolt_circle": 480,
+        "ring_outer": 590,
+        "ring_inner": 350,
+        "ring_thickness": 14,
+        "tie_rings": [
+          0.36,
+          0.66
+        ],
+        "tie_bar": 12
+      },
+      "view": {
+        "azimuth": -35,
+        "elevation": 20,
+        "lens": 80
+      },
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-15",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "base-embedded-plates",
+      "files": [
+        "images/renders/base-embedded-plates-1600.webp",
+        "images/renders/base-embedded-plates-800.webp"
+      ],
+      "product": "Column base plate",
+      "caption": "3D rendering — example design",
+      "script": "renders/build.py",
+      "parameters": {
+        "plate": [
+          440,
+          440,
+          28
+        ],
+        "holes": [
+          160,
+          34
+        ],
+        "column": [
+          200,
+          200,
+          9,
+          15,
+          13
+        ],
+        "column_height": 330,
+        "stiffener_height": 150,
+        "stiffener_thickness": 12,
+        "flange_stiffener_offset": 55
+      },
+      "view": {
+        "azimuth": -38,
+        "elevation": 27,
+        "lens": 80
+      },
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-15",
+      "blender": "5.3.1"
+    }
+  ]
+}
