@@ -210,3 +210,30 @@ def test_replace_failure_rolls_back_both_new_and_existing_outputs(job, tmp_path,
     assert "destination in use" in reject(capsys)
     assert old.read_bytes() == b"old"
     assert list(out.iterdir()) == [old]
+
+
+def test_stage_outside_public_on_same_volume(job, tmp_path, monkeypatch):
+    monkeypatch.setattr(photos, "ROOT", tmp_path)
+    out = tmp_path / "public/images/factory"
+    save = Image.Image.save
+
+    def inspect(image, path, *args, **kwargs):
+        assert not path.is_relative_to(tmp_path / "public")
+        assert path.parent.stat().st_dev == out.stat().st_dev
+        return save(image, path, *args, **kwargs)
+
+    monkeypatch.setattr(Image.Image, "save", inspect)
+    run("--out", out)
+    assert len(list(out.glob("*.webp"))) == 2
+
+
+def test_check_warns_only_for_orphan_webp_in_selected_output(job, tmp_path, capsys):
+    out = tmp_path / "other"
+    out.mkdir()
+    for name in ["part-40.webp", "old.WEBP", "keep.txt"]:
+        (out / name).touch()
+    run("--check", "--out", out)
+    warning = capsys.readouterr().err
+    assert "old.WEBP" in warning and "orphan" in warning
+    assert "part-40.webp" not in warning and "keep.txt" not in warning
+    assert len(list(out.iterdir())) == 3

@@ -11,6 +11,7 @@ dist/
 
 # Owner originals for tools/photos.py (may show other customers goods)
 photos-original/
+.cache/photos/
 
 # Local Claude Code settings (launch.json is shared, settings are personal)
 .claude/settings.local.json

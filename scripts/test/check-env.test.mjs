@@ -7,7 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../check-env.mjs', import.meta.url));
-const siteUrl = 'https://factory.invalid';
+const siteUrl = 'https://factory.jinchen-check.org';
 const siteKey = 'test-public-key';
 const mailbox = 'sales@factory.invalid';
 
@@ -18,6 +18,9 @@ function check(t, { email = null, vars = {}, file = '' } = {}) {
   writeFileSync(join(cwd, 'src/data/site.ts'), [
     "// email: 'comment@factory.invalid',",
     'export const site = {',
+    '  /*',
+    '  email: "comment@factory.invalid",',
+    '  */',
     '  email: ' + JSON.stringify(email) + ' as string | null,',
     '} as const;',
   ].join('\n'));
@@ -41,6 +44,20 @@ test('production reports all missing settings without exposing values', (t) => {
   assert.equal(result.status, 1);
   for (const field of ['SITE_URL', 'site.email', 'PUBLIC_TURNSTILE_SITE_KEY']) {
     assert.ok(result.stderr.includes(field));
+  }
+});
+
+test('rejects non-HTTPS, local, IP and placeholder site URLs', (t) => {
+  for (const SITE_URL of [
+    'http://factory.jinchen-check.org', 'https://example.com', 'https://shop.your-domain.com',
+    'https://localhost:8787', 'https://app.localhost.', 'https://factory.local',
+    'https://127.0.0.1', 'https://[::1]:443', 'https://192.168.1.12',
+    'https://intranet', 'https://example.org', 'https://factory.invalid',
+  ]) {
+    const result = check(t, { email: mailbox, vars: { SITE_URL, PUBLIC_TURNSTILE_SITE_KEY: siteKey } });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /SITE_URL/);
+    assert.ok(!result.stderr.includes(SITE_URL));
   }
 });
 

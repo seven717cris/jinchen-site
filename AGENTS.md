@@ -36,6 +36,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 - Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D, no video, no third-party scripts (owner's decision).
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
+- Production deployment must build with `npm run build`. Never invoke `astro build` directly. That bypasses the production checks in `scripts/check-env.mjs`.
 - Security and cache headers: `public/_headers`.
 - Illustrations: `tools/drawings.py` generates `public/drawings/types/*.svg` (the six kinds on /what-we-make/). Factory photos: `tools/photos.py` (section 5c).
 

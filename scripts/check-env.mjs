@@ -1,40 +1,40 @@
 import { readFileSync } from 'node:fs';
-import ts from 'typescript';
-import { loadEnv } from 'vite';
+import { isIP } from 'node:net';
+import { parseEnv } from 'node:util';
 
-function unwrap(expression) {
-  while (ts.isAsExpression(expression) || ts.isParenthesizedExpression(expression)
-    || ts.isSatisfiesExpression(expression)) {
-    expression = expression.expression;
+function productionEnv() {
+  const env = {};
+  for (const file of ['.env', '.env.local', '.env.production', '.env.production.local']) {
+    try {
+      Object.assign(env, parseEnv(readFileSync(file, 'utf8')));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
   }
-  return expression;
+  return { ...env, ...process.env };
 }
 
-// Inspect the same site.email literal used by Astro, without executing site.ts
-// or accepting a commented example as the sales address.
+// site.ts declares one literal email on its own line. Skip comments but keep
+// quoted strings intact (for example, URLs can contain two slashes).
 function hasSalesEmail() {
-  const path = 'src/data/site.ts';
-  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest);
-  const declarations = source.statements.filter(ts.isVariableStatement)
-    .flatMap((statement) => statement.declarationList.declarations);
-  const site = declarations.find((decl) => decl.name.text === 'site');
-  if (!site?.initializer) return false;
-  const object = unwrap(site.initializer);
-  if (!ts.isObjectLiteralExpression(object)) return false;
-  const email = object.properties.find((prop) => prop.name?.text === 'email');
-  if (!email || !ts.isPropertyAssignment(email)) return false;
-  const value = unwrap(email.initializer);
-  return ts.isStringLiteralLike(value) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.text);
+  const source = readFileSync('src/data/site.ts', 'utf8')
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+      (token) => token.startsWith('/') ? ' ' : token);
+  const site = source.match(/export\s+const\s+site\s*=\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
+  return /^\s*email\s*:\s*(['"])[^\s@'"]+@[^\s@'"]+\.[^\s@'"]+\1\s*(?:as\s+string\s*\|\s*null\s*)?,?\s*$/m.test(site);
 }
 
 function validSiteUrl(value) {
   if (!URL.canParse(value)) return false;
   const url = new URL(value);
-  return ['https:', 'http:'].includes(url.protocol) && !/example\.com/i.test(url.hostname);
+  const host = url.hostname.replace(/\.$/, '');
+  if (url.protocol !== 'https:' || url.username || url.password || isIP(host)) return false;
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)) return false;
+  return !/(^|\.)(?:example\.(?:com|net|org)|your-domain\.com|localhost|local|internal|lan|home|test|example|invalid)$/.test(host);
 }
 
 function check() {
-  const env = loadEnv('production', process.cwd(), ['SITE_URL', 'PUBLIC_']);
+  const env = productionEnv();
   // Keep the default in sync with site.preview and compliance/rules.json.
   if (env.PUBLIC_PREVIEW === 'true') return;
 
