@@ -229,8 +229,9 @@ export const commitments = {
   samples: 'Free samples, shipping included',
   approval: 'We make samples first and start volume production after you approve them.',
   photos: 'We send you packing photos and videos before shipment.',
+  /** Production orders only: samples don't come in a stillage. */
   packing:
-    'Parts ship in galvanized steel stillages, included free with every order. No timber pallets, no fumigation.',
+    'Parts ship in galvanized steel stillages (post pallets), included free with every production order. No wooden pallets, no fumigation.',
   documents: ['Material test reports', 'Inspection reports'],
 };
 
@@ -247,7 +248,7 @@ export const drawingPrivacy =
 /** Questions buyers ask, shown on /what-we-make/. */
 export const faqs: { q: string; a: string }[] = [
   {
-    q: 'Do you sell from a catalogue?',
+    q: 'Do you sell standard parts?',
     a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
   },
   { q: 'Can we have samples?', a: `${commitments.samples}. ${commitments.approval}` },
@@ -344,7 +345,7 @@ export const steps: {
     name: 'Checks and packing',
     where: 'Factory, Nanjing',
     detail:
-      'Five fixed inspection points, the last three before galvanizing, before packing and before shipment. Parts ship in galvanized steel stillages, included free with every order, with export documents prepared.',
+      `Five fixed inspection points, the last three before galvanizing, before packing and before shipment. ${commitments.packing} Export documents are prepared with the goods.`,
     shot: '特写：拿卡尺量零件的手。不要拍装着货物的堆垛架。',
     media: null,
   },
@@ -364,7 +365,7 @@ export const orderSteps = [
   },
   {
     title: 'Shipment',
-    text: 'You get packing photos and videos first. Parts ship in galvanized steel stillages, included free.',
+    text: `You get packing photos and videos first. ${commitments.packing}`,
   },
 ];
 

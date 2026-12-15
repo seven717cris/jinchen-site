@@ -1,7 +1,7 @@
 ---
 title: Formwork accessories
 order: 1
-summary: Tie rods, water-stop tie rods, waler clamps, and pins, wedges and flat ties for aluminium formwork.
+summary: Tie rods, water-stop tie rods, waler clamps, and pins, wedges and flat ties for aluminum formwork.
 image:
   src: /drawings/tie-rod.svg
   alt: Technical illustration of a threaded formwork tie rod with a wing nut and bearing plate
@@ -9,7 +9,7 @@ image:
   width: 800
   height: 440
 seoTitle: Formwork accessories made to order
-seoDescription: Formwork tie rods, water-stop tie rods, waler clamps, and aluminium formwork pins, wedges and flat ties, made to your drawing in Nanjing, China.
+seoDescription: Formwork tie rods, water-stop tie rods, waler clamps, and aluminum formwork pins, wedges and flat ties, made to your drawing in Nanjing, China.
 ---
 
 ## How we make them

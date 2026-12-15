@@ -45,7 +45,7 @@ sizeTable:
       nuts: Wing nut, anchor nut
   note: Other thread sizes and lengths to your drawing. We check the thread fit against your nuts or ours before production.
 applications:
-  - Wall and column formwork with timber beams or steel frames
+  - Wall and column formwork with wooden beams or steel frames
   - Single-sided and double-sided wall forms
   - Replacement tie rods for formwork already on site
 faqs:

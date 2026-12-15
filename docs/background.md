@@ -7,7 +7,7 @@ Why the site looks the way it does, what the owner asked for, which product line
 ## 1. Style reference: the friend's site
 
 - Site: wenzhouroller.com (BOWEI, industrial rollers). Also built with Astro.
-- Colours: black `#212123`, red `#fe0e0e`, white. Typeface: Die Grotesk.
+- Colors: black `#212123`, red `#fe0e0e`, white. Typeface: Die Grotesk.
 - Page structure, top to bottom:
   1. Full-screen video hero with a pause button.
   2. Large words scrolling on a red band.
@@ -22,14 +22,14 @@ Why the site looks the way it does, what the owner asked for, which product line
 
 What we borrowed (structure only): the scrolling band, the figures, the product list with a picture on hover, the oversized footer wordmark and the page-to-page transition.
 
-What we did not take: its colours, its typeface and its content (text, images, code). We also left out the client logo wall and the video. See AGENTS.md section 2, red line 8.
+What we did not take: its colors, its typeface and its content (text, images, code). We also left out the client logo wall and the video. See AGENTS.md section 2, red line 8.
 
 ## 2. Owner's requirements
 
 - No 3D animation.
 - The factory is small: no wide workshop shots. Use close-ups instead.
 - The factory videos are not sharp enough, so no video for now.
-- Low-saturation colours only, nothing harsh on the eye.
+- Low-saturation colors only, nothing harsh on the eye.
 
 ## 3. Candidate product lines (owner, 15 Dec 2026)
 
@@ -44,14 +44,14 @@ What we did not take: its colours, its typeface and its content (text, images, c
 The existing customer is excluded as a whole group: head office, every branch and foreign company, and every division. Their names and countries are not written here (AGENTS.md red line 1); the owner keeps the full list outside the repository. Anything that belongs to these product lines, or is a part or accessory for them, is out, whatever the part looks like:
 
 - ladders, including platform and telescopic ladders;
-- scaffolding of every kind (aluminium, mobile, H-frame, modular), its parts and accessories;
+- scaffolding of every kind (aluminum, mobile, H-frame, modular), its parts and accessories;
 - work platforms, including lifting platforms;
 - stairs, including temporary stair towers and work stairs;
 - access ramps, walkways and temporary access bridges;
 - edge protection, enclosures and guardrail systems, including guardrail systems clamped to beam edges;
 - construction hoists;
 - aircraft boarding and maintenance stands;
-- custom maintenance access structures for defence and mining;
+- custom maintenance access structures for defense and mining;
 - order pickers;
 - floor and surface protection products;
 - shrink-wrap products.

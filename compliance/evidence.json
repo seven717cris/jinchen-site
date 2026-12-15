@@ -139,7 +139,7 @@
     {
       "id": "commitment-packing",
       "claim": "commitment",
-      "text": "Parts ship in galvanized steel stillages, included free with every order. No timber pallets, no fumigation.",
+      "text": "Parts ship in galvanized steel stillages (post pallets), included free with every production order. No wooden pallets, no fumigation.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-15",
@@ -150,7 +150,7 @@
         "src/pages/what-we-make.astro",
         "src/components/Band.astro"
       ],
-      "summary": "Packing for all orders. No stillage sizes, loads or stacking heights, and no photos of loaded stillages."
+      "summary": "Packing for production orders. The free stillage comes with production orders only, not with samples. No stillage sizes, loads or stacking heights, and no photos of loaded stillages."
     },
     {
       "id": "commitment-documents",

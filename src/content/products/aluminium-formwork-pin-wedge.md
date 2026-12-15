@@ -1,10 +1,10 @@
 ---
-title: Pin and wedge for aluminium formwork
+title: Pin and wedge for aluminum formwork
 category: formwork-accessories
 order: 4
 # Example content only: never made by us, kept offline (owner, 15 Dec 2026).
 draft: true
-summary: Steel pins and wedges that lock aluminium formwork panels together through their edge holes.
+summary: Steel pins and wedges that lock aluminum formwork panels together through their edge holes.
 images:
   - src: /drawings/pin-wedge.svg
     alt: Technical illustration of a headed steel pin with a slot near its end and a tapered wedge plate, with pin length L, diameter d and wedge length w marked
@@ -39,9 +39,9 @@ sizeTable:
     - part: Wedge
       size: About 70 long, 3 to 4 thick
       use: Locks the pin in place
-  note: Sizes differ between aluminium formwork systems. Send a sample pin and wedge, or a drawing, and we'll match it.
+  note: Sizes differ between aluminum formwork systems. Send a sample pin and wedge, or a drawing, and we'll match it.
 applications:
-  - High-rise residential projects built with aluminium formwork
+  - High-rise residential projects built with aluminum formwork
   - Panel-to-panel connections on walls and slabs
   - Connecting flat ties through wall panels
 faqs:
@@ -49,8 +49,8 @@ faqs:
     a: Yes. Send a sample pin and wedge. We measure them, make samples and send them for you to check in your panels before production.
   - q: Do you sell pins and wedges as sets?
     a: Yes. We can pack them in matched quantities or separately, whichever suits your site.
-seoTitle: Aluminium formwork pin and wedge, made to order
-seoDescription: Steel pins and wedges for aluminium formwork, short and long pins, plain or electro-galvanized, matched to your system. Made in Nanjing, China.
+seoTitle: Aluminum formwork pin and wedge, made to order
+seoDescription: Steel pins and wedges for aluminum formwork, short and long pins, plain or electro-galvanized, matched to your system. Made in Nanjing, China.
 ---
 
 ## How we make it

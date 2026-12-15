@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Data contract for catalog content. Changing a field here is an architecture
+ * Data contract for product content. Changing a field here is an architecture
  * change: update AGENTS.md and compliance/rules.json in the same commit.
  */
 

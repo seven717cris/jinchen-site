@@ -1,5 +1,5 @@
 {
-  "$comment": "Owned by the architect (Claude). Implemented by scripts/compliance-lint.mjs (Codex). Patterns are JavaScript regular expressions, matched case-insensitively against text with HTML tags stripped. See AGENTS.md > Red lines.",
+  "$comment": "Owned by the developer; the lint (scripts/compliance-lint.mjs) is built by the reviewer. Roles: AGENTS.md section 7. Patterns are JavaScript regular expressions, matched case-insensitively against text with HTML tags stripped. See AGENTS.md > Red lines.",
   "scan": {
     "source": [
       "src/content/**/*.md",
@@ -83,7 +83,7 @@
     ]
   },
   "dimensions": {
-    "$comment": "Added 15 Dec 2026. No size, weight or area figure with a unit may appear on a public page (built HTML text, alt, title and aria-label text, meta tags and JSON-LD) unless compliance/evidence.json has an entry with claim 'dimension' whose 'values' list holds the same text (spaces normalised). Page CSS and scripts other than JSON-LD are not scanned. Product sizes stay off the site until the factory has confirmed them.",
+    "$comment": "Added 15 Dec 2026. No size, weight or area figure with a unit may appear on a public page (built HTML text, alt, title and aria-label text, meta tags and JSON-LD) unless compliance/evidence.json has an entry with claim 'dimension' whose 'values' list holds the same text (spaces normalized). Page CSS and scripts other than JSON-LD are not scanned. Product sizes stay off the site until the factory has confirmed them.",
     "scan": [
       "dist/**/*.html"
     ],
@@ -94,6 +94,34 @@
     "$comment": "Every <img data-kind=\"render\"> in dist must sit in a <figure> whose <figcaption> starts with '3D rendering'. Every <img data-kind=\"drawing\"> caption must contain 'not to scale'. Images with data-kind=\"photo\" must be listed in compliance/photos.json with what they show and when they were taken (proof that they are our own product or factory).",
     "renderCaption": "^3D rendering",
     "drawingCaption": "not to scale"
+  },
+  "renders": {
+    "$comment": "Added 15 Dec 2026. Every file in public/images/renders must be listed in compliance/renders.json, with its script, parameters, own-design statement and date. On a page its caption must hold the text in 'caption' (AGENTS.md section 5d).",
+    "folder": "public/images/renders",
+    "register": "compliance/renders.json",
+    "caption": "3D rendering — example design",
+    "requiredFields": ["files", "script", "parameters", "ownDesign", "renderedOn"]
+  },
+  "spelling": {
+    "$comment": "Added 15 Dec 2026. American spelling and preferred words on the whole site (AGENTS.md section 5e). Matches are hints for the writer, not errors: print file, excerpt and 'use', and don't fail the build. Scan the same source and built text as the forbidden patterns, without file names, paths and URLs.",
+    "level": "hint",
+    "patterns": [
+      { "pattern": "\\bgalvanis\\w*", "use": "galvaniz-" },
+      { "pattern": "\\b(un|dis)?colour\\w*", "use": "color" },
+      { "pattern": "\\bcentr(e|es|ed|ing)\\b", "use": "center" },
+      { "pattern": "\\b(re)?(organis|specialis|customis|standardis|recognis|realis|utilis|optimis|minimis|maximis|summaris|normalis|finalis|authoris)\\w*", "use": "-iz-" },
+      { "pattern": "\\banalys(e|ed|es|ing)\\b", "use": "analyz-" },
+      { "pattern": "\\baluminium\\b", "use": "aluminum" },
+      { "pattern": "\\b(milli|centi|kilo)?metres?\\b|\\blitres?\\b|\\bfibres?\\b", "use": "meter, liter, fiber" },
+      { "pattern": "\\bgrey(s|ish)?\\b", "use": "gray" },
+      { "pattern": "\\b(behaviour|favour|labour|neighbour|harbour|honour)\\w*", "use": "-or" },
+      { "pattern": "\\b(defence|offence|licence|licences)\\b", "use": "defense, offense, license" },
+      { "pattern": "\\b(mould|moulds|moulded|moulding)\\b", "use": "mold" },
+      { "pattern": "\\b(cancelled|cancelling|labelled|labelling|modelled|modelling|travelled|travelling|levelled|levelling)\\b", "use": "single l" },
+      { "pattern": "\\b(enquir(y|ies|e|ed|ing)|programmes?|cheques?|tyres?|kerbs?|artefacts?|whilst|fulfil|sulphur)\\b", "use": "American form" },
+      { "pattern": "\\btimbers?\\b", "use": "wooden, wood" },
+      { "pattern": "\\bcatalog(ue)?s?\\b", "use": "standard parts" }
+    ]
   },
   "photoContent": {
     "$comment": "What a factory photo may show (AGENTS.md red line 7 and section 5c; owner's decision, 14 Dec 2026). A person checks this frame by frame before a photo is registered; the lint only checks that every entry in compliance/photos.json has a non-empty 'checked' note. Equipment makers' brands are allowed: don't paint them out and don't add them to any forbidden pattern.",

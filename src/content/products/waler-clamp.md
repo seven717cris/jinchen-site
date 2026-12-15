@@ -7,7 +7,7 @@ draft: true
 summary: Pressed steel clamp that locks a pair of round steel tubes to the tie rod. It is tightened by the wing nut or hex nut on the rod.
 images:
   - src: /drawings/waler-clamp.svg
-    alt: Technical illustration of a pressed steel clamp sitting over two parallel steel tubes with a centre hole for the tie rod, with tube diameter D and spacing s marked
+    alt: Technical illustration of a pressed steel clamp sitting over two parallel steel tubes with a center hole for the tie rod, with tube diameter D and spacing s marked
     kind: drawing
     width: 800
     height: 440
@@ -43,10 +43,10 @@ sizeTable:
   note: Other tube sizes and tube spacings to your drawing.
 applications:
   - Wall and column formwork using steel tube walers
-  - Small jobs where timber or tube forms are built on site
+  - Small jobs where wooden or tube forms are built on site
 faqs:
   - q: Is this the same as a 3-type or mountain clamp?
-    a: Yes. It is the same part under different names. Chinese catalogues usually list it as 山型卡 (mountain clamp).
+    a: Yes. It is the same part under different names. Chinese suppliers usually list it as 山型卡 (mountain clamp).
   - q: Can you make it for square tubes?
     a: Yes, if you send the tube size and spacing. We draw the clamp and send it for your approval before samples.
 seoTitle: Waler clamp for double tubes (3-type clamp)

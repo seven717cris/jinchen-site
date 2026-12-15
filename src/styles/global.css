@@ -22,9 +22,9 @@
 }
 
 /*
- * Colours: the zinc palette, chosen by the owner on 14 Dec 2026. Low
- * saturation on purpose: light blue-grey ground, one deep tone for dark
- * sections, one muted accent and the band colour.
+ * Colors: the zinc palette, chosen by the owner on 14 Dec 2026. Low
+ * saturation on purpose: light blue-gray ground, one deep tone for dark
+ * sections, one muted accent and the band color.
  */
 :root {
   --bg: #e9ecee;
@@ -54,7 +54,7 @@
   --header-h: 72px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  /* Semantic colours for light sections (the default). */
+  /* Semantic colors for light sections (the default). */
   --fg: var(--ink);
   --fg-2: var(--ink-2);
   --rule: var(--line);
@@ -66,7 +66,7 @@
   color-scheme: light;
 }
 
-/* Dark sections swap the semantic colours. */
+/* Dark sections swap the semantic colors. */
 .on-deep {
   --fg: var(--on-deep);
   --fg-2: var(--on-deep-2);
@@ -302,7 +302,7 @@ p {
   gap: 12px;
 }
 
-/* Product pictures: a plain frame on the surface colour. */
+/* Product pictures: a plain frame on the surface color. */
 .frame {
   margin: 0;
   background: #fff;

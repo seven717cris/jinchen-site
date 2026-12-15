@@ -1,10 +1,10 @@
 ---
-title: Flat tie for aluminium formwork
+title: Flat tie for aluminum formwork
 category: formwork-accessories
 order: 5
 # Example content only: never made by us, kept offline (owner, 15 Dec 2026).
 draft: true
-summary: Steel strip tie that holds opposite aluminium wall panels at the wall thickness. Long pins lock it through the holes at each end.
+summary: Steel strip tie that holds opposite aluminum wall panels at the wall thickness. Long pins lock it through the holes at each end.
 images:
   - src: /drawings/flat-tie.svg
     alt: Technical illustration of a steel flat tie strip with two holes at each end, shown from above and edge-on, with length L, width w, thickness t and hole spacing e marked
@@ -40,17 +40,17 @@ sizeTable:
     - wall: 250 to 300
       strip: 25 × 3
       holes: To your system
-  note: Length, hole size and hole spacing must match your aluminium formwork system. Send a sample or a drawing.
+  note: Length, hole size and hole spacing must match your aluminum formwork system. Send a sample or a drawing.
 applications:
-  - Shear walls built with aluminium formwork
+  - Shear walls built with aluminum formwork
   - Repeat floors where wall thickness stays the same
 faqs:
   - q: Does the flat tie stay in the wall?
     a: Yes. The middle part is cast into the concrete, and the ends are snapped or cut off after the panels come off.
   - q: Can you add a break-off notch?
     a: Yes. Tell us where the notch should be and we'll add it to the punching die.
-seoTitle: Aluminium formwork flat tie, made to order
-seoDescription: Steel flat ties for aluminium formwork walls, punched to your system's hole size and spacing, plain or electro-galvanized. Made in Nanjing, China.
+seoTitle: Aluminum formwork flat tie, made to order
+seoDescription: Steel flat ties for aluminum formwork walls, punched to your system's hole size and spacing, plain or electro-galvanized. Made in Nanjing, China.
 ---
 
 ## How we make it
