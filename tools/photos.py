@@ -4,7 +4,7 @@ Usage: put the owner's original photos in photos-original/ (not committed),
 edit tools/photos.config.json, then run:
 
     python3 tools/photos.py            export to public/images/factory
-    python3 tools/photos.py --check    only match files and check the boxes
+    python3 tools/photos.py --check    validate originals, crops, masks and outputs without writing
     python3 tools/photos.py --out DIR  export somewhere else (to compare first)
 
 Needs: pip install pillow opencv-python-headless numpy pillow-heif
@@ -16,7 +16,8 @@ upright from its EXIF orientation, then every box is scaled by
 (long side of the original / boxBasis), so the same config works for the
 4032 px iPhone original and for a 2576 px export of it. An entry can set its
 own `boxBasis` (for example 1920 for a picture sent through a chat app) when
-its boxes were measured on a picture of another size.
+its boxes were measured on a picture of another size. The global basis may be
+omitted when every entry supplies its own.
 
 A config entry matches an original by file name without the extension,
 ignoring case: IMG_6947.jpeg, IMG_6947.JPG and IMG_6947.HEIC are the same
@@ -41,8 +42,11 @@ gentle, shared tone correction; the site adds its colour grade in CSS
 import argparse
 import io
 import json
+import math
+import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cv2
 import numpy as np
@@ -93,25 +97,43 @@ def find_originals(src, entries):
 def load(path):
     """Open, turn upright from EXIF, convert to sRGB; returns an OpenCV BGR array."""
     if path.suffix.lower() in {".heic", ".heif"} and not HEIF:
-        sys.exit(f"{path.name} is HEIC: run  pip install pillow-heif  first.")
-    im = Image.open(path)
-    icc = im.info.get("icc_profile")
-    im = ImageOps.exif_transpose(im).convert("RGB")
-    if icc:
-        # iPhone pictures are in Display P3; the site and browsers assume sRGB.
-        src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
-        im = ImageCms.profileToProfile(im, src, SRGB, outputMode="RGB")
-    return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
+        raise ValueError(f"{path.name}: HEIC decode requires pip install pillow-heif")
+    try:
+        with Image.open(path) as original:
+            im = ImageOps.exif_transpose(original)
+            icc = im.info.get("icc_profile")
+    except Exception as exc:
+        # Decoder plugins can raise their own exception types, including on lazy reads.
+        raise ValueError(f"{path.name}: decode failed: {exc}") from exc
+    if icc is not None:
+        try:
+            src = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+            if im.mode == "P":
+                im = im.convert("RGB")
+            im = ImageCms.profileToProfile(im, src, SRGB, outputMode="RGB")
+        except Exception as exc:
+            raise ValueError(f"{path.name}: ICC conversion to sRGB failed: {exc}") from exc
+    else:
+        print(f"{path.name}: no ICC profile, assuming sRGB")
+    try:
+        return cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
+    except (ValueError, OSError, cv2.error) as exc:
+        raise ValueError(f"{path.name}: pixel conversion failed: {exc}") from exc
 
 
 def scale_box(box, s, shape, label):
     """Scale a [left, top, right, bottom] box and check it lies inside the picture."""
     h, w = shape[:2]
-    x0, y0, x1, y1 = (round(v * s) for v in box)
+    if not isinstance(box, (list, tuple)) or len(box) != 4 or not all(
+        type(v) in (int, float) and math.isfinite(v) for v in box
+    ):
+        raise ValueError(f"{label}: expected four finite coordinates")
+    x0, y0, right, bottom = (round(v * s) for v in box)
     # One pixel of slack for rounding at the picture edge.
-    if x0 < 0 or y0 < 0 or x1 > w + 1 or y1 > h + 1 or x0 >= x1 or y0 >= y1:
-        raise ValueError(f"{label}: box {box} scaled to {[x0, y0, x1, y1]} falls outside {w}x{h}")
-    return [x0, y0, min(x1, w), min(y1, h)]
+    x1, y1 = min(right, w), min(bottom, h)
+    if right > w + 1 or bottom > h + 1 or not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
+        raise ValueError(f"{label}: box {box} is empty or outside {w}x{h} after scaling")
+    return [x0, y0, x1, y1]
 
 
 def odd(n):
@@ -122,7 +144,7 @@ def odd(n):
 CLEAN_MODES = ("light", "ink", "fill", "fillv", "fillh")
 
 
-def clean(img, box, s, mode="light"):
+def clean(img, box, s, mode="light", label="clean"):
     """Paint out writing inside box (see CLEAN_MODES). Sizes follow the scale s."""
     x0, y0, x1, y1 = box
     k = odd(5 * s)
@@ -137,6 +159,9 @@ def clean(img, box, s, mode="light"):
         gray = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
         diff = cv2.subtract(gray, cv2.medianBlur(gray, odd(31 * s)))
         mask = cv2.dilate((diff > 12).astype(np.uint8) * 255, np.ones((k, k), np.uint8), iterations=2)
+    if not mask.any():
+        print(f"Warning: {label} {mode} {box}: empty mask, check the image", file=sys.stderr)
+        return img
     full = np.zeros(img.shape[:2], np.uint8)
     full[y0:y1, x0:x1] = mask
     return cv2.inpaint(img, full, max(1, round(7 * s)), cv2.INPAINT_TELEA)
@@ -146,10 +171,16 @@ def fill(img, box, way=""):
     """Replace box with a blend of its edges, plus a little of their grain."""
     x0, y0, x1, y1 = box
     h, w = img.shape[:2]
-    x0, y0, x1, y1 = max(x0, 1), max(y0, 1), min(x1, w - 1), min(y1, h - 1)
     f = img.astype(np.float32)
-    top, bottom = f[y0 - 1, x0:x1], f[y1, x0:x1]
-    left, right = f[y0:y1, x0 - 1], f[y0:y1, x1]
+    # Auto compares both pairs. A forced direction needs only its own pair.
+    if way != "h":
+        if y0 <= 0 or y1 >= h:
+            raise ValueError(f"fill{way} needs samples above and below {box}")
+        top, bottom = f[y0 - 1, x0:x1], f[y1, x0:x1]
+    if way != "v":
+        if x0 <= 0 or x1 >= w:
+            raise ValueError(f"fill{way} needs samples left and right of {box}")
+        left, right = f[y0:y1, x0 - 1], f[y0:y1, x1]
     if way == "v" or (way != "h" and np.abs(top - bottom).mean() <= np.abs(left - right).mean()):
         a = (np.arange(y1 - y0, dtype=np.float32) + 1) / (y1 - y0 + 1)
         patch = top[None] * (1 - a)[:, None, None] + bottom[None] * a[:, None, None]
@@ -179,63 +210,136 @@ def tone(img):
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
 
 
+def prepare(entry, img, default_basis, output_names):
+    """Validate one crop and run its cleaning steps identically in both CLI modes."""
+    basis = entry.get("boxBasis", default_basis)
+    if type(basis) not in (int, float) or not math.isfinite(basis) or basis <= 0:
+        raise ValueError("boxBasis must be a finite positive number (entry or global)")
+    scale = max(img.shape[:2]) / basis
+    if not math.isfinite(scale) or scale <= 0:
+        raise ValueError("boxBasis gives an unusable scale")
+    name = entry["name"]
+    if not isinstance(name, str) or not name.strip() or any(c in name for c in "/\\:"):
+        raise ValueError("name must be a nonempty file name without a path")
+    print(f"  {name}: scale {scale:.4f}")
+    box = scale_box(entry.get("box"), scale, img.shape, "box")
+
+    widths = entry.get("widths")
+    if not isinstance(widths, list) or not widths:
+        raise ValueError("widths must be a nonempty list of positive integers")
+    # Use the original box ratio so scaling never changes the site's expected sizes.
+    left, top, right, bottom = entry["box"]
+    outputs = []
+    for width in widths:
+        if type(width) is not int or width <= 0:
+            raise ValueError("widths must contain only positive integers")
+        height = round((bottom - top) * width / (right - left))
+        if height <= 0:
+            raise ValueError(f"widths: {width} would give a zero height")
+        filename = f"{name}-{width}.webp"
+        if filename.casefold() in output_names:
+            raise ValueError(f"widths: duplicate output {filename}")
+        output_names.add(filename.casefold())
+        outputs.append((filename, width, height))
+
+    for i, c in enumerate(entry.get("clean", [])):
+        label = f"{name} clean[{i}]"
+        if not isinstance(c, list) or len(c) not in (4, 5):
+            raise ValueError(f"{label}: expected four coordinates and an optional mode")
+        mode = c[4] if len(c) == 5 else "light"
+        if mode not in CLEAN_MODES:
+            raise ValueError(f"{label}: mode must be one of {CLEAN_MODES}")
+        area = scale_box(c[:4], scale, img.shape, label)
+        try:
+            img = clean(img, area, scale, mode, label)
+        except (ValueError, cv2.error) as exc:
+            raise ValueError(f"{label}: {exc}") from exc
+    x0, y0, x1, y1 = box
+    return img[y0:y1, x0:x1], outputs
+
+
+def publish(staged):
+    """Roll back earlier replacements if a later destination is locked."""
+    replaced = []
+    try:
+        for temp, path, _ in staged:
+            backup = None
+            if path.exists():
+                backup = temp.with_suffix(".bak")
+                shutil.copy2(path, backup)
+            temp.replace(path)
+            replaced.append((path, backup))
+    except OSError:
+        for path, backup in reversed(replaced):
+            if backup is None:
+                path.unlink(missing_ok=True)
+            else:
+                backup.replace(path)
+        raise
+
+
+def export(jobs, out):
+    """Stage the entire batch on the destination volume before replacing any file."""
+    out.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out, prefix=".photos-") as folder:
+        staged = []
+        for pixels, outputs in jobs:
+            crop = Image.fromarray(cv2.cvtColor(tone(pixels), cv2.COLOR_BGR2RGB))
+            for filename, width, height in outputs:
+                im = crop.resize((width, height), Image.LANCZOS).filter(
+                    ImageFilter.UnsharpMask(radius=1.1, percent=55, threshold=2)
+                )
+                temp = Path(folder) / filename
+                im.save(temp, "WEBP", quality=80, method=6)
+                staged.append((temp, out / filename, im.size))
+        publish(staged)
+        for _, path, size in staged:
+            shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+            print("wrote", shown, size)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--source", type=Path, help="folder of originals (default: config 'source')")
     ap.add_argument("--out", type=Path, help="output folder (default: config 'out')")
-    ap.add_argument("--check", action="store_true", help="match files and check boxes; write nothing")
+    ap.add_argument("--check", action="store_true", help="validate inputs and output sizes; write nothing")
     args = ap.parse_args()
 
     src = args.source or ROOT / CONFIG["source"]
     out = args.out or ROOT / CONFIG["out"]
-    basis = CONFIG["boxBasis"]
     entries = CONFIG["photos"]
 
     found, problems = find_originals(src, entries)
-    if problems:
-        print("Originals that don't match the config:")
-        for p in problems:
-            print("  -", p)
-        sys.exit(1)
-
-    # Load every original and check every box before writing anything.
     jobs = []
+    output_names = set()
     for name, path in found.items():
-        img = load(path)
+        try:
+            img = load(path)
+        except (ValueError, OSError, cv2.error) as exc:
+            problems.append(str(exc))
+            continue
         print(f"{name} <- {path.name}: {img.shape[1]}x{img.shape[0]}")
-        for p in (e for e in entries if e["file"] == name):
-            s = max(img.shape[:2]) / p.get("boxBasis", basis)
-            print(f"  {p['name']}: scale {s:.4f}")
-            box = scale_box(p["box"], s, img.shape, p["name"])
-            cleans = []
-            for c in p.get("clean", []):
-                mode = c[4] if len(c) == 5 else "light"
-                if len(c) not in (4, 5) or mode not in CLEAN_MODES:
-                    raise ValueError(f"{p['name']}: clean {c} needs 4 numbers and an optional mode {CLEAN_MODES}")
-                cleans.append((scale_box(c[:4], s, img.shape, p["name"] + " clean"), mode))
-            jobs.append((p, img, s, box, cleans))
+        for i, entry in enumerate(entries):
+            if entry["file"] != name:
+                continue
+            try:
+                jobs.append(prepare(entry, img, CONFIG.get("boxBasis"), output_names))
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:
+                problems.append(f"{path.name} photos[{i}] ({entry.get('name')}): {exc}")
+    if problems:
+        print(f"Photo validation failed ({len(problems)} problems). No files written.", file=sys.stderr)
+        for problem in problems:
+            print("  -", problem, file=sys.stderr)
+        sys.exit(1)
     if args.check:
-        print("Check passed: all originals found and all boxes inside their pictures.")
+        print(f"Check passed: {len(found)} originals, {len(jobs)} crops, {len(output_names)} outputs.")
         return
 
-    out.mkdir(parents=True, exist_ok=True)
-    for p, img, s, box, cleans in jobs:
-        for c, mode in cleans:
-            img = clean(img, c, s, mode)
-        x0, y0, x1, y1 = box
-        crop = Image.fromarray(cv2.cvtColor(tone(img[y0:y1, x0:x1]), cv2.COLOR_BGR2RGB))
-        # Output size follows the config box, not the scaled one, so rounding
-        # never changes the sizes the site expects (src/data/site.ts).
-        bx0, by0, bx1, by1 = p["box"]
-        for w in p["widths"]:
-            h = round((by1 - by0) * w / (bx1 - bx0))
-            im = crop.resize((w, h), Image.LANCZOS).filter(
-                ImageFilter.UnsharpMask(radius=1.1, percent=55, threshold=2)
-            )
-            path = out / f"{p['name']}-{w}.webp"
-            im.save(path, "WEBP", quality=80, method=6)
-            shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-            print("wrote", shown, im.size)
+    try:
+        export(jobs, out)
+    except (OSError, ValueError, cv2.error) as exc:
+        print(f"Photo export failed: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
