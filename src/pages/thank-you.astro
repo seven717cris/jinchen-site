@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { replyPromise } from '../data/site';
 ---
 
 <Base
@@ -9,8 +10,7 @@ import Base from '../layouts/Base.astro';
   <section class="wrap done">
     <h1>Inquiry sent</h1>
     <p class="lede">
-      We've received your inquiry and will reply by email. If you have a drawing, keep it to hand:
-      we may ask for it before we quote.
+      We've received your inquiry. {replyPromise}
     </p>
     <div class="actions">
       <a class="btn btn-secondary" href="/what-we-make/">Back to what we make</a>

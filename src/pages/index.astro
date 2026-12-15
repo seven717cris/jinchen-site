@@ -4,7 +4,7 @@ import Band from '../components/Band.astro';
 import LineList from '../components/LineList.astro';
 import Photo from '../components/Photo.astro';
 import ProcessStory from '../components/ProcessStory.astro';
-import { figures, home, orderSteps } from '../data/site';
+import { figures, home, orderSteps, replyPromise } from '../data/site';
 
 // Figures show only when at least three are listed (each one is in compliance/evidence.json).
 const shownFigures = figures.length >= 3 ? figures : [];
@@ -128,8 +128,7 @@ const words = home.statement.split(' ');
       <h2 id="cta-title" class="display cta-title">Send us the drawing.</h2>
       <div class="cta-side">
         <p class="lede">
-          Add quantities, finish and the destination port. We reply by email, often with a few
-          questions before we quote.
+          Add quantities, finish and the destination port. {replyPromise}
         </p>
         <a class="btn btn-primary" href="/contact/">Request a quote</a>
       </div>

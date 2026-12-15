@@ -24,6 +24,13 @@ export default defineConfig({
   // The dev server's floating toolbar sits on top of photos in the preview.
   devToolbar: { enabled: false },
   build: { format: 'directory' },
+  vite: {
+    worker: {
+      format: 'es',
+      // One folder per worker: public/_headers gives the STEP reader its own policy.
+      rollupOptions: { output: { entryFileNames: '_astro/workers/[name]/[hash].js' } },
+    },
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/thank-you/'),

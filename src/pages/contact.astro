@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import InquiryForm from '../components/InquiryForm.astro';
-import { site } from '../data/site';
+import { replyPromise, site } from '../data/site';
 
 const checklist = [
   'Drawing or size table',
@@ -15,7 +15,7 @@ const checklist = [
 
 <Base
   title="Request a quote"
-  description="Send your drawing or size list for construction steel parts. Tell us quantities, finish and destination port, and we'll reply with a quote."
+  description="Attach your drawing or size list for welded steel structures. An engineer reviews your drawing and replies with a quote within 48 hours."
 >
   <div class="wrap page-head">
     <Breadcrumbs
@@ -26,8 +26,7 @@ const checklist = [
     />
     <h1>Request a quote</h1>
     <p class="lede">
-      Tell us what you need. We reply by email, often with a few questions about sizes and finish
-      before we quote.
+      Attach your drawing and tell us what you need. {replyPromise}
     </p>
   </div>
 

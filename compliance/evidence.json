@@ -166,6 +166,39 @@
         "src/pages/what-we-make.astro"
       ],
       "summary": "Documents a buyer can ask for. No certifications are claimed."
+    },
+    {
+      "id": "commitment-reply-time",
+      "claim": "commitment",
+      "text": "An engineer reviews your drawing and replies with a quote within 48 hours.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro",
+        "src/pages/contact.astro",
+        "src/pages/thank-you.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "Reply time for inquiries with a drawing. No automatic prices on the site."
+    },
+    {
+      "id": "commitment-drawing-privacy",
+      "claim": "commitment",
+      "text": "Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/components/FileField.astro",
+        "src/pages/privacy.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "How uploaded files are used and when they are deleted. The Worker must delete them after 90 days before this goes live."
     }
   ]
 }

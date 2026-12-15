@@ -234,6 +234,16 @@ export const commitments = {
   documents: ['Material test reports', 'Inspection reports'],
 };
 
+/**
+ * Two sentences used wherever the site talks about sending a drawing (owner's
+ * wording, 15 Dec 2026, registered in compliance/evidence.json). The site
+ * never shows an automatic price.
+ */
+export const replyPromise =
+  'An engineer reviews your drawing and replies with a quote within 48 hours.';
+export const drawingPrivacy =
+  'Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.';
+
 /** Questions buyers ask, shown on /what-we-make/. */
 export const faqs: { q: string; a: string }[] = [
   {
@@ -250,6 +260,8 @@ export const faqs: { q: string; a: string }[] = [
   { q: 'How are the parts packed?', a: commitments.packing },
   { q: 'Can we see the goods before they ship?', a: `Yes. ${commitments.photos}` },
   { q: 'Which documents can you supply?', a: 'Material test reports and inspection reports.' },
+  { q: 'What happens after I send a drawing?', a: replyPromise },
+  { q: 'Who sees my drawings?', a: drawingPrivacy },
 ];
 
 /**
@@ -340,8 +352,11 @@ export const steps: {
 
 /** The order process shown on the home page. */
 export const orderSteps = [
-  { title: 'Send your drawing or size list', text: 'Include quantities, finish and the destination port.' },
-  { title: 'Get a written quote', text: 'Material, finish and lead time, item by item.' },
+  { title: 'Send your drawing or size list', text: 'Attach it to the inquiry form, with quantities, finish and the destination port.' },
+  {
+    title: 'Get a written quote',
+    text: `${replyPromise} Material, finish and lead time, item by item.`,
+  },
   { title: 'Approve samples', text: 'Free samples, shipping included. Volume production starts after you approve them.' },
   {
     title: 'Production and checks',

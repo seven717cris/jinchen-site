@@ -1,0 +1,232 @@
+---
+import { drawingPrivacy } from '../data/site';
+import { ACCEPT, MAX_FILE_MB, MAX_FILES, MAX_TOTAL_MB } from '../scripts/upload/rules';
+
+/**
+ * Drawings for the inquiry form, field name `files`. Without JavaScript this
+ * is a plain file input. With it: drop area, checks and local previews
+ * (src/scripts/upload/). The 3D viewer loads only when a STEP file is picked.
+ */
+---
+
+<div class="field upload" data-upload>
+  <label for="f-files">Drawings <span class="opt">optional</span></label>
+  <div class="up-zone">
+    <input
+      id="f-files"
+      name="files"
+      type="file"
+      multiple
+      accept={ACCEPT}
+      aria-describedby="h-files e-files"
+    />
+    <p class="up-prompt" aria-hidden="true">
+      <span class="up-drop">Drop your drawings here, or</span>
+      <label class="btn btn-secondary up-choose" for="f-files">Choose files</label>
+    </p>
+    <p class="hint" id="h-files">
+      PDF, DXF, STEP, STP, DWG, PNG or JPG. Up to {MAX_FILES} files, {MAX_FILE_MB} MB each and {
+        MAX_TOTAL_MB
+      } MB in total.
+    </p>
+  </div>
+  <p class="error" id="e-files" aria-live="assertive" data-live></p>
+  <ul class="up-list" aria-label="Attached files" hidden></ul>
+  <p class="sr-only up-live" aria-live="polite"></p>
+  <p class="hint">{drawingPrivacy}</p>
+</div>
+
+<script>
+  import { setUpFileField } from '../scripts/upload/field';
+  document.querySelectorAll<HTMLElement>('[data-upload]').forEach(setUpFileField);
+</script>
+
+{/* Global, because the script builds the list. Every class starts with "up-". */}
+<style is:global>
+  .upload {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .upload > label {
+    font-weight: 600;
+    font-stretch: 104%;
+  }
+  .upload .opt,
+  .upload .hint {
+    color: var(--fg-2);
+  }
+  .upload .opt {
+    font-weight: 450;
+  }
+  .upload .hint {
+    font-size: 0.92rem;
+  }
+  .up-zone {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
+  }
+  .up-zone input[type='file'] {
+    max-width: 100%;
+    font: inherit;
+  }
+  .up-prompt {
+    display: none;
+  }
+  [data-upload][data-ready] .up-prompt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+  }
+  /* With the script running, the button stands in for the input, which keeps the keyboard focus. */
+  [data-upload][data-ready] .up-zone input[type='file'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .up-zone:has(input:focus-visible) .up-choose {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .up-zone[data-over] {
+    border-color: var(--accent);
+    border-style: solid;
+    background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  }
+  .up-choose {
+    min-height: 46px;
+    cursor: pointer;
+  }
+  #e-files {
+    display: grid;
+    gap: 4px;
+    color: var(--danger);
+    font-size: 0.92rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .up-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .up-list[hidden] {
+    display: none;
+  }
+  .up-item {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: #fff;
+  }
+  .up-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px 6px 8px 16px;
+  }
+  .up-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .up-size {
+    grid-row: 2;
+    color: var(--fg-2);
+    font-size: 0.92rem;
+  }
+  .up-remove,
+  .up-tools button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+  .up-remove {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .up-remove:hover,
+  .up-tools button:hover {
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+  .up-remove:focus-visible,
+  .up-tools button:focus-visible,
+  .up-view canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .up-view {
+    color: var(--ink);
+  }
+  .up-view:not(:empty) {
+    border-top: 1px solid var(--line);
+  }
+  .up-view canvas {
+    display: block;
+    width: 100%;
+    background: var(--bg);
+    cursor: grab;
+  }
+  .up-view canvas:active {
+    cursor: grabbing;
+  }
+  .up-view svg,
+  .up-view img {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    padding: 12px;
+    object-fit: contain;
+  }
+  .up-view img {
+    max-height: 260px;
+  }
+  .up-view iframe {
+    display: block;
+    width: 100%;
+    height: 420px;
+    border: 0;
+  }
+  .up-tools {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+  }
+  .up-progress {
+    display: block;
+    width: calc(100% - 32px);
+    height: 6px;
+    margin: 4px 16px 0;
+    accent-color: var(--accent);
+  }
+  .up-progress[hidden] {
+    display: none;
+  }
+  .up-note {
+    max-width: none;
+    padding: 10px 16px 14px;
+    color: var(--fg-2);
+    font-size: 0.92rem;
+  }
+  .up-view:not(:empty) ~ .up-note {
+    border-top: 1px solid var(--line);
+  }
+</style>
