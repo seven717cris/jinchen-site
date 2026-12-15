@@ -67,11 +67,12 @@ export const photos = {
 };
 
 /**
- * Kinds of parts we make, shown on /what-we-make/, in the header menu, on the
- * home page and as choices in the inquiry form (`id` is the value the form
- * sends). Generic part types by process only: no sizes, specifications or
- * certifications. Real product pages come later, from the candidate list in
- * docs/background.md (see AGENTS.md 5a).
+ * Kinds of welded structures we make, shown as examples on /what-we-make/, in
+ * the header menu, on the home page and as choices in the inquiry form (`id`
+ * is the value the form sends). First batch of docs/background.md section 3.
+ * No sizes, specifications or certifications, and nothing that people could
+ * stand or walk on (AGENTS.md red line 2). Illustrations come from
+ * docs/illustrations/part_types.py.
  */
 export type PartType = {
   id: string;
@@ -79,6 +80,9 @@ export type PartType = {
   text: string;
   drawing: { src: string; alt: string; kind: 'drawing'; width: number; height: number };
 };
+
+/** Shown with every kind of part (owner's wording). */
+export const exampleNote = 'Shown as an example — we fabricate similar parts to your drawing';
 
 const drawing = (id: string, alt: string): PartType['drawing'] => ({
   src: `/drawings/types/${id}.svg`,
@@ -90,40 +94,40 @@ const drawing = (id: string, alt: string): PartType['drawing'] => ({
 
 export const partTypes: PartType[] = [
   {
-    id: 'brackets-angles',
-    name: 'Brackets & angles',
-    text: 'Steel plate cut, punched or drilled, then bent into angles, U-brackets and connector plates.',
-    drawing: drawing('brackets-angles', 'Illustration of an angle bracket with a slotted hole and a U-bracket with round holes'),
+    id: 'solar-ground-mount',
+    name: 'Solar ground-mount structures',
+    text: 'Posts, rafters, braces and purlins for solar arrays on open ground.',
+    drawing: drawing('solar-ground-mount', 'Illustration of posts, sloping rafters, braces and purlins carrying a row of solar panels'),
   },
   {
-    id: 'clamps-pipe-hangers',
-    name: 'Clamps & pipe hangers',
-    text: 'Flat bar rolled into clamps and pipe hangers, punched or drilled for the bolts.',
-    drawing: drawing('clamps-pipe-hangers', 'Illustration of a two-part pipe clamp hanging from a threaded rod'),
+    id: 'pipe-supports-racks',
+    name: 'Pipe supports & pipe racks',
+    text: 'Portal and H-shaped frames that carry pipe runs.',
+    drawing: drawing('pipe-supports-racks', 'Illustration of two portal frames with cross beams carrying three pipes'),
   },
   {
-    id: 'base-plates-embeds',
-    name: 'Base plates & embeds',
-    text: 'Plates cut to shape and drilled, with studs or anchors welded on where your drawing shows them.',
-    drawing: drawing('base-plates-embeds', 'Illustration of a base plate with four holes and an embed plate with headed studs'),
+    id: 'rooftop-equipment-supports',
+    name: 'Rooftop equipment supports',
+    text: 'Welded base frames that carry equipment units on a roof.',
+    drawing: drawing('rooftop-equipment-supports', 'Illustration of a low base frame on four legs, filled by an equipment unit'),
   },
   {
-    id: 'welded-frames',
-    name: 'Welded frames',
-    text: 'Frames of tube, angle or flat bar, cut, drilled and welded to your drawing.',
-    drawing: drawing('welded-frames', 'Illustration of a rectangular frame of square tube with a cross member'),
+    id: 'anchor-bolt-cages',
+    name: 'Anchor bolt cages & foundation templates',
+    text: 'Anchor bolts held in position by plates, with templates drilled to the bolt pattern on your drawing.',
+    drawing: drawing('anchor-bolt-cages', 'Illustration of four anchor bolts held upright between a lower plate and an upper template'),
   },
   {
-    id: 'threaded-rods',
-    name: 'Threaded rods & parts',
-    text: 'Bars with rolled threads, cut to length and bent or welded where the drawing calls for it.',
-    drawing: drawing('threaded-rods', 'Illustration of a threaded rod with a nut and washer, and a U-bolt with two nuts'),
+    id: 'base-embedded-plates',
+    name: 'Column base plates & embedded plates',
+    text: 'Steel plates drilled and welded in our factory, with the stiffeners, studs or anchors on your drawing.',
+    drawing: drawing('base-embedded-plates', 'Illustration of a drilled base plate with stiffeners and an embedded plate with headed studs'),
   },
   {
-    id: 'tube-assemblies',
-    name: 'Tube assemblies',
-    text: 'Tube cut on the laser tube cutter, then bent and welded into assemblies with tabs and plates.',
-    drawing: drawing('tube-assemblies', 'Illustration of a bent tube with welded tabs and a flattened, drilled end'),
+    id: 'custom-fabrications',
+    name: 'Custom welded fabrications to your drawing',
+    text: 'Other welded assemblies of tube, section and plate.',
+    drawing: drawing('custom-fabrications', 'Illustration of a welded saddle with a base plate, two side plates, a cross tube and gussets'),
   },
 ];
 
@@ -273,7 +277,7 @@ export const steps: {
     where: 'Factory, Nanjing',
     equipment: 'Punch press',
     detail:
-      'Plates, brackets, clamps and strip parts punched from steel plate and strip, and drilled where the drawing calls for it.',
+      'Parts punched from steel plate and strip, and drilled where the drawing calls for it.',
     shot: '特写：冲好孔的板件整齐叠放，或冲床的模具口。',
     media: null,
   },
@@ -281,7 +285,7 @@ export const steps: {
     name: 'Bending',
     where: 'Factory, Nanjing',
     equipment: 'Press brake and tube bender',
-    detail: 'Plate and strip bent into brackets and formed parts on the press brake; tube bent on the tube bender.',
+    detail: 'Plate and strip formed on the press brake; tube bent on the tube bender.',
     shot: '特写：折弯好的零件，能看清折弯角和边。',
     media: photos.bender,
   },
@@ -349,7 +353,7 @@ export const equipment: { name: string; use: string; media: Media }[] = [
     media: photos.loader,
   },
   { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
-  { name: 'Press brake', use: 'Bends plate and strip into brackets and formed parts.', media: photos.brake },
+  { name: 'Press brake', use: 'Bends plate and strip to the angles on your drawing.', media: photos.brake },
   { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
   { name: 'Welding robot', use: 'Repeat welds on assemblies of tube, plate and bar.', media: photos.robot },
   { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },

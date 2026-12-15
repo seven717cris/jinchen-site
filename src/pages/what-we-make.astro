@@ -2,10 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ProductImage from '../components/ProductImage.astro';
-import { faqs, partTypes } from '../data/site';
+import { exampleNote, faqs, partTypes } from '../data/site';
 
 /*
- * Kinds of parts we make, by process. No sizes, specifications or
+ * Kinds of welded structures we make, shown as examples. No sizes, specifications or
  * certifications on this page: every part is quoted from the buyer's drawing.
  */
 const origin = Astro.site!;
@@ -26,7 +26,7 @@ const breadcrumbLd = {
 
 <Base
   title="What we make"
-  description="Steel parts made to your drawing in Nanjing: brackets and angles, clamps and pipe hangers, base plates and embeds, welded frames, threaded rods and tube assemblies."
+  description="Welded steel structures made to your drawing in Nanjing: solar ground mounts, pipe racks, rooftop equipment supports, anchor bolt cages, base and embedded plates."
   jsonLd={[breadcrumbLd]}
 >
   <div class="wrap page-head">
@@ -38,8 +38,8 @@ const breadcrumbLd = {
     />
     <h1>What we make</h1>
     <p class="lede">
-      We don't sell from a catalogue. These are the kinds of steel parts our machines make, and
-      every order is made to your drawing. Send your drawing for a quote.
+      Welded steel structures, made to your drawing and not from a catalogue. These are examples of
+      what we fabricate. Send your drawing for a quote.
     </p>
   </div>
 
@@ -50,8 +50,14 @@ const breadcrumbLd = {
           partTypes.map((t) => (
             <li class="type" id={t.id}>
               <ProductImage image={t.drawing} />
-              <h2>{t.name}</h2>
+              <h2>
+                {t.name.split(' ').map((word) => [
+                  word.includes('-') ? <span class="whole">{word}</span> : word,
+                  ' ',
+                ])}
+              </h2>
               <p class="muted">{t.text}</p>
+              <p class="example">{exampleNote}</p>
               <a class="quote-link" href={`/contact/?type=${t.id}`}>
                 Send your drawing for a quote
               </a>
@@ -105,7 +111,8 @@ const breadcrumbLd = {
   }
   .type {
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
     gap: 12px;
     scroll-margin-top: calc(var(--header-h) + 24px);
   }
@@ -120,6 +127,15 @@ const breadcrumbLd = {
   }
   .type .muted {
     max-width: 42ch;
+  }
+  /* Keep 'ground-mount' on one line. */
+  .whole {
+    white-space: nowrap;
+  }
+  .example {
+    max-width: 42ch;
+    color: var(--fg-2);
+    font-size: 0.92rem;
   }
   .quote-link {
     justify-self: start;
