@@ -98,6 +98,13 @@ Only after a lawyer has checked clause 12.6 of the supply agreement and the owne
 - Laser tube cutter: tube length 7 to 8 m.
 - Plate shear: 12 mm × 2500 mm.
 
+## Later features (owner, 15 Dec 2026)
+
+Planned only. Nothing here is built, and the site shows no automatic price until the first one is.
+
+- **Budget price by weight.** Work out volume and weight from the STEP model, multiply by a price per kilogram (the owner supplies it) and show a range, with the note "Budget estimate only — final price by quotation". The STEP reader on the inquiry page already gives the triangles a volume can be worked out from. The weight and the price would be shown for the buyer's own file only.
+- **Parameter configurator** for anchor bolt cages and column base plates. Starts once the factory has confirmed the range of each parameter.
+
 ## 4. Machines
 
 - In house: laser tube cutter, plate shear, punch press, press brake, tube bender, thread rolling machine, welding robot, manual welding, spot welder.

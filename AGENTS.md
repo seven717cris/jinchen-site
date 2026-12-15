@@ -25,7 +25,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 
    **Design limits:** no couplers, bases or adjustable U-heads that fit 48.3 mm scaffold tube; no beam-edge clamps that carry a guardrail; no product that people can stand or walk on. Anything on the "Watching" list in docs/background.md needs a lawyer's check of clause 12.6 and the owner's written consent first; the agreement also asks for one month's notice before marketing similar or competing products.
 3. **Never use the customer's material.** Their drawings, specifications, samples, tooling and fixture designs, and anything developed while making their goods, stay out of this repository and out of product content. Every new product is our own design (clauses 11.2 and 12.5).
-4. **No claim without evidence.** Certifications, standards compliance, load ratings, coating thickness, stock levels, sales figures, superlatives ("leading", "No.1"), years in business and customer counts are only allowed when `compliance/evidence.json` lists a document we hold or the owner's dated confirmation (`basis: owner-confirmation`; the home page figures and the commitments on inspections, zinc thickness, threads, samples, photos and videos, packing and documents were confirmed on 15 Dec 2026). Use the registered wording without extending it. Until then, write what we do ("we can test samples"), not what a test would show. Sizes, weights and areas with a unit (mm, kg, m² and so on) count as claims too: none may appear on a public page or in JSON-LD unless `compliance/evidence.json` lists that value (`dimensions` in `compliance/rules.json`).
+4. **No claim without evidence.** Certifications, standards compliance, load ratings, coating thickness, stock levels, sales figures, superlatives ("leading", "No.1"), years in business and customer counts are only allowed when `compliance/evidence.json` lists a document we hold or the owner's dated confirmation (`basis: owner-confirmation`; the home page figures and the commitments on inspections, zinc thickness, threads, samples, photos and videos, packing, documents, the 48-hour reply and the handling of drawings were confirmed on 15 Dec 2026). Use the registered wording without extending it. Until then, write what we do ("we can test samples"), not what a test would show. Sizes, weights and areas with a unit (mm, kg, m² and so on) count as claims too: none may appear on a public page or in JSON-LD unless `compliance/evidence.json` lists that value (`dimensions` in `compliance/rules.json`).
 5. **Label every image honestly.** Renders are captioned "3D rendering". Drawings and illustrations are captioned "Illustration, not to scale". Photos must be of our own products or factory and listed in `compliance/photos.json`. The `ProductImage` and `Photo` components write these captions; don't bypass them.
 6. **Check design patents before copying any other company's product appearance**, in China and in the target markets. Prefer generic, standard shapes and our own design details.
 7. **Photos show our own factory and machines only.** Crop out goods made for other customers (galvanized panels, posts with base plates, barriers, mesh panels, frames), die and fixture shelves (customer tooling belongs to the customer) and people. Crop out or paint out our factory's name (name signs, nameplates, logos), phone numbers, readable screen content, customer labels, shipping marks and customer brands, vehicle plates and container numbers. **Equipment makers' brands, model numbers and trademarks on our machines may stay** (owner's decision, 14 Dec 2026). No photos of loaded stillages (owner, 15 Dec 2026). Strip location data. See section 5c.
@@ -33,7 +33,9 @@ These come from a signed supply agreement with an existing OEM customer and from
 
 ## 3. Stack and hosting
 
-- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D, no video, no third-party scripts (owner's decision).
+- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D decoration, no video, no scripts from other servers (owner's decision). One exception, asked for by the owner on 15 Dec 2026: the inquiry page previews a buyer's own STEP file in 3D.
+- Drawing uploads on the inquiry page (`src/components/FileField.astro`, `src/scripts/upload/`): previews are made in the visitor's browser and nothing is sent before the form is. STEP uses `occt-import-js` (LGPL-2.1, a separate .wasm file) and `three`, DXF uses `dxf-parser`; each loads only when such a file is picked, so other pages carry none of it. Limits live in `rules.ts` and must match the Worker. Licences: `public/licenses/`.
+- `occt-import-js` builds functions at run time, so `public/_headers` gives its worker (`/_astro/workers/step.worker/*`) its own policy with 'unsafe-eval'. Never add 'unsafe-eval' to the policy of the pages.
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, licence file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Production deployment must build with `npm run build`. Never invoke `astro build` directly. That bypasses the production checks in `scripts/check-env.mjs`.
@@ -117,7 +119,9 @@ The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the 
 
 `POST /api/inquiry`, implemented in `worker/` (Codex).
 
-Request: `application/json`, or `application/x-www-form-urlencoded` from the no-JavaScript form post. Max body 32 KB.
+Request: `multipart/form-data`, with and without JavaScript. Codex writes the full contract in `docs/api-inquiry.md`; where the two differ, that file wins. Up to 5 files as `files`, 20 MB each and 50 MB in total. With JavaScript the form asks for JSON (`Accept: application/json`).
+
+The site promises that files are deleted 90 days after the inquiry unless the two companies go on to work together, and that they are never shared (`drawingPrivacy` in `src/data/site.ts`). The storage must do this before the form goes live, and copies in email attachments count too.
 
 | Field | Type | Rule |
 |---|---|---|
@@ -129,6 +133,7 @@ Request: `application/json`, or `application/x-www-form-urlencoded` from the no-
 | products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field, and as an empty one (`products=`) when nothing is chosen: treat that as no value, not as an error |
 | quantity | string | optional, max 200 |
 | message | string | required, 10 to 5000 chars |
+| files | file[] | optional, max 5: .pdf .dxf .step .stp .dwg .png .jpg .jpeg. Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
 | consent | true / "true" | required |
 | website | string | honeypot; must be empty |
 | cf-turnstile-response | string | required when TURNSTILE_SECRET_KEY is set |
@@ -139,7 +144,7 @@ Responses:
 - Honeypot filled: answer exactly like success, but store and send nothing.
 - 400 `{ "ok": false, "error": "validation", "fields": { "<field>": "<message>" } }`. Messages are short instructions in the site's voice, for example "Enter your email address."
 - 400 `{ "ok": false, "error": "turnstile" }` when the token is missing or invalid.
-- 405 for other methods (with `Allow: POST`), 413 over 32 KB, 415 other content types.
+- 405 for other methods (with `Allow: POST`), 413 over the size limits, 415 other content types.
 - 429 `{ "ok": false, "error": "rate_limited" }` after 5 stored inquiries from the same IP hash in 60 minutes.
 - 500 `{ "ok": false, "error": "server" }` only when both storing and notifying fail.
 
@@ -196,6 +201,7 @@ Done in v2 (built in a Claude chat, continued in Claude Code):
 - New look: light zinc ground, slate dark sections, muted band.
 - Home: type-led hero with the laser tube cutter photo, scrolling band, statement that lights up on scroll, figures, the six part types as a list, process story (8 steps, sticky picture), order steps, closing call to action, footer with a large wordmark.
 - What we make (/what-we-make/): six kinds of welded structures with illustrations, FAQ, quote links that preselect the type in the inquiry form.
+- Inquiry page (15 Dec 2026): drawing upload with drop area, checks and local previews for STEP (3D), DXF, PDF and pictures. The Worker side is open (Codex).
 - Factory page: machine photos grid, process table, working-from-drawing, inspection points, documents and samples, made to order.
 - Header: What we make dropdown (hover opens, click pins, keyboard), full-screen menu on phones with focus kept inside, hides on scroll down except while it has keyboard focus.
 - Codex review of v2 (docs/review/v2-review.md): groups 1, 2, 4 and 5 handled on 15 Dec 2026, apart from the fallback font metrics (group 5). Group 3 (checks in `tools/photos.py`) is handled by Codex in `47ae2f9`. The welding robot photo stays as it is for now (owner).
