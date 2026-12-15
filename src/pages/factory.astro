@@ -3,14 +3,8 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Photo from '../components/Photo.astro';
 import ProcessTable from '../components/ProcessTable.astro';
-import { equipment, otherEquipment, site } from '../data/site';
+import { commitments, equipment, otherEquipment, site } from '../data/site';
 
-const documents = [
-  'Dimensional check records for your order, against your drawing',
-  'Photos and videos of your goods before packing and before loading',
-  'Zinc coating thickness readings from the galvanizing plant',
-  'Material test reports from the steel mill',
-];
 const also = otherEquipment.map((e, i) => (i === 0 ? e : e.toLowerCase()));
 const alsoText =
   also.length > 1 ? `${also.slice(0, -1).join(', ')} and ${also.at(-1)}` : (also[0] ?? '');
@@ -18,7 +12,7 @@ const alsoText =
 
 <Base
   title="Factory and equipment"
-  description="JINCHEN is a trading company in Nanjing with its own factory in the same city: laser tube cutting, plate shearing, punching, bending, tube bending, thread rolling and robot welding."
+  description="JINCHEN is a trading company in Nanjing with its own factory in the same city: tube cutting, plate shearing, punching, drilling, press-brake bending, tube bending, thread rolling, welding, in-house tooling and packing."
 >
   <div class="wrap page-head">
     <Breadcrumbs
@@ -29,8 +23,9 @@ const alsoText =
     />
     <h1>Factory and equipment</h1>
     <p class="lede">
-      {site.about} The trading company handles quotes, orders and export. In the factory we cut,
-      punch, bend, thread and weld steel; hot-dip galvanizing is done by partner plants.
+      {site.about} The trading company handles quotes, orders and export. In the factory we cut
+      tube, shear plate, punch, drill, bend plate and tube, roll threads, weld, make our own tooling
+      and pack. Hot-dip galvanizing is done by partner plants.
     </p>
   </div>
 
@@ -73,22 +68,37 @@ const alsoText =
       <div class="prose">
         <p>
           Send a PDF, DWG or STEP file, or a sample part. We confirm dimensions, tolerances, steel
-          grade and finish with you in writing before we quote, then make samples for new items.
+          grade and finish with you in writing before we quote.
         </p>
         <p>
-          Production starts after you approve the samples. If anything on the drawing can't be made
-          as shown, we tell you before quoting, not after.
+          If anything on the drawing can't be made as shown, we tell you before quoting, not after.
+          {commitments.samples}
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="checks">
+    <div class="wrap split">
+      <h2 id="checks">Checks at fixed points</h2>
+      <div class="stack">
+        <ul class="marks">
+          {commitments.inspections.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="muted">{commitments.threads}</p>
       </div>
     </div>
   </section>
 
   <section class="section" aria-labelledby="documents">
     <div class="wrap split">
-      <h2 id="documents">What you can ask us for</h2>
-      <ul class="marks">
-        {documents.map((d) => <li>{d}</li>)}
-      </ul>
+      <h2 id="documents">Documents and samples</h2>
+      <div class="stack">
+        <ul class="marks">
+          {commitments.documents.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="muted">{commitments.samples}</p>
+      </div>
     </div>
   </section>
 

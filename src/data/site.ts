@@ -137,80 +137,101 @@ export const otherPartType = { id: 'other', name: 'Other / my own drawing' };
 export const home = {
   title: 'Construction steel parts made to your drawing | JINCHEN',
   description:
-    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, bent, threaded and welded.',
+    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, drilled, bent, threaded and welded.',
   /**
    * Hero headline, one entry per line. Lines never wrap: keep each one about as
    * long as 'made to your' (12 characters), or the longest line will be cut off.
    */
   headline: ['Steel parts,', 'made to your', 'drawing.'],
-  lede: 'Construction steel parts from our own factory in Nanjing. We cut, punch, bend, thread and weld to your drawing; hot-dip galvanizing is done by partner plants.',
+  lede: 'Construction steel parts from our own factory in Nanjing: ten processes in house, from tube cutting to packing. Hot-dip galvanizing is done by partner plants.',
   /** Short facts under the hero. Only facts we can back up. */
   heroFacts: [
     { label: 'Office and factory', value: 'Both in Nanjing, China' },
     { label: 'How we sell', value: 'Made to order, quoted per size' },
-    { label: 'New items', value: 'Samples before production' },
+    { label: 'Samples', value: 'Free; freight agreed separately' },
   ],
   /** Photo beside the hero headline. null shows the headline alone. */
   heroPhoto: photos.laserPortrait as Media | null,
   heroPhotoCaption: 'Laser tube cutter, our factory in Nanjing',
-  /** Words in the scrolling band. */
+  /** Words in the scrolling band: the in-house processes (see `figures`). */
   band: [
-    'Laser tube cutting',
+    'Tube cutting',
     'Plate shearing',
     'Punching',
-    'Bending',
+    'Drilling',
+    'Press-brake bending',
     'Tube bending',
     'Thread rolling',
-    'Robot welding',
-    'Hot-dip galvanizing',
+    'Welding',
+    'In-house tooling',
+    'Packing',
   ],
   statement:
     'Quotes, orders and export are handled by JINCHEN, our trading company in Nanjing. Our factory is in the same city, so questions about your drawing go straight to the people who make the part.',
 };
 
 /**
- * Figures shown under the statement. value: null hides the figure on the
- * live site; the preview shows the example with an "example" tag so the
- * owner can see what to fill in. Every confirmed figure needs a document we
- * hold (see compliance/evidence.json).
+ * Figures shown under the statement. The live site shows them only when at
+ * least three are listed. Each one is registered in compliance/evidence.json
+ * (owner's confirmation, 15 Dec 2026); change both together.
  */
 export const figures: {
-  value: string | null;
-  example: string;
+  value: string;
   unit?: string;
   label: string;
   detail: string;
-  /** Shown in the preview only: what to fill in. */
-  todo?: string;
 }[] = [
   {
-    value: '7',
-    example: '7',
+    value: '10',
     label: 'in-house processes',
-    detail: 'Tube cutting, plate shearing, punching, bending, tube bending, thread rolling and welding.',
+    detail:
+      'Tube cutting, plate shearing, punching, drilling, press-brake bending, tube bending, thread rolling, welding, in-house tooling and packing.',
   },
   {
-    value: null,
-    example: '20',
-    label: 'machines on the shop floor',
-    detail: 'Cutting, forming, threading and welding equipment.',
-    todo: '填真实设备台数',
+    value: '30',
+    label: 'machines and handling equipment',
+    detail: 'Cutting, forming, threading and welding equipment, plus overhead cranes and forklifts.',
   },
   {
-    value: null,
-    example: '3,000',
+    value: '3,000',
     unit: 'm²',
     label: 'factory floor',
     detail: 'Production, inspection and packing areas.',
-    todo: '填真实厂房面积',
   },
   {
-    value: null,
-    example: '15',
-    label: 'export markets',
-    detail: 'Countries we have shipped to.',
-    todo: '填真实出口国家数，要有出货单据',
+    value: '30',
+    label: 'export countries',
+    detail: 'Shipped to the Middle East, North America, Australia, New Zealand and Europe.',
   },
+];
+
+/**
+ * Commitments the owner confirmed on 15 Dec 2026, registered in
+ * compliance/evidence.json. Use this wording; don't extend it.
+ */
+export const commitments = {
+  threads: 'After hot-dip galvanizing, threads are cleaned or re-tapped.',
+  inspections: ['Incoming material inspection', 'First-article inspection', 'Pre-shipment inspection'],
+  samples: 'Samples are free; freight is agreed separately.',
+  documents: ['Material test reports', 'Inspection reports'],
+};
+
+/** Questions buyers ask, shown on /what-we-make/. */
+export const faqs: { q: string; a: string }[] = [
+  {
+    q: 'Do you sell from a catalogue?',
+    a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
+  },
+  {
+    q: 'How do you inspect an order?',
+    a: 'At three fixed points: incoming material inspection, first-article inspection and pre-shipment inspection.',
+  },
+  {
+    q: 'What happens to threads after hot-dip galvanizing?',
+    a: commitments.threads,
+  },
+  { q: 'Can we have samples?', a: `Yes. ${commitments.samples}` },
+  { q: 'Which documents can you supply?', a: 'Material test reports and inspection reports.' },
 ];
 
 /**
@@ -233,7 +254,7 @@ export const steps: {
     name: 'Drawing review',
     where: 'Trading office, Nanjing',
     detail:
-      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote.',
+      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote. Dies and welding fixtures for your part are made in house.',
     shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
     media: null,
   },
@@ -247,10 +268,11 @@ export const steps: {
     media: photos.laserHole,
   },
   {
-    name: 'Punching',
+    name: 'Punching and drilling',
     where: 'Factory, Nanjing',
     equipment: 'Punch press',
-    detail: 'Plates, brackets, clamps and strip parts punched from steel plate and strip.',
+    detail:
+      'Plates, brackets, clamps and strip parts punched from steel plate and strip, and drilled where the drawing calls for it.',
     shot: '特写：冲好孔的板件整齐叠放，或冲床的模具口。',
     media: null,
   },
@@ -283,7 +305,8 @@ export const steps: {
     name: 'Hot-dip galvanizing',
     where: 'Partner plants',
     equipment: 'Partner hot-dip galvanizing plants',
-    detail: 'Hot-dip galvanizing is done by partner plants. Other finishes on request.',
+    detail:
+      'Hot-dip galvanizing is done by partner plants. Afterwards, threads are cleaned or re-tapped. Other finishes on request.',
     shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
     media: null,
   },
@@ -291,7 +314,7 @@ export const steps: {
     name: 'Checks and packing',
     where: 'Factory, Nanjing',
     detail:
-      'Dimensions are checked against your drawing before galvanizing and again before packing. Packed to your instructions, with export documents prepared.',
+      'Inspected at three fixed points: incoming material, the first article and the goods before shipment. Packed to your instructions, with export documents prepared.',
     shot: '特写：拿卡尺量零件的手；或者打好包、贴好标签的托盘。',
     media: null,
   },
@@ -301,10 +324,10 @@ export const steps: {
 export const orderSteps = [
   { title: 'Send your drawing or size list', text: 'Include quantities, finish and the destination port.' },
   { title: 'Get a written quote', text: 'Material, finish, packing and lead time, item by item.' },
-  { title: 'Approve samples', text: 'New items start with samples you can check or have tested.' },
+  { title: 'Check samples', text: 'Samples are free; freight is agreed separately.' },
   {
     title: 'Production and checks',
-    text: 'Dimensions are checked against your drawing before galvanizing and again before packing.',
+    text: 'Inspected at three fixed points: incoming material, the first article and before shipment.',
   },
   { title: 'Shipment', text: 'Packed to your instructions, with export documents prepared.' },
 ];
@@ -332,4 +355,10 @@ export const equipment: { name: string; use: string; media: Media }[] = [
 ];
 
 /** Machines we have but have no photo of yet. */
-export const otherEquipment = ['Punch press', 'Thread rolling machine', 'Manual welding stations'];
+export const otherEquipment = [
+  'Punch press',
+  'Thread rolling machine',
+  'Manual welding stations',
+  'Overhead cranes',
+  'Forklifts',
+];

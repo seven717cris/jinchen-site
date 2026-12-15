@@ -1,4 +1,124 @@
 {
-  "$comment": "Claims we can back with a document we hold. Each entry: { \"claim\": \"<claims pattern id from rules.json>\", \"files\": [\"src/content/products/<file>.md\"], \"document\": \"<internal document id or file name>\", \"summary\": \"what it proves\" }. Keep the documents themselves out of this public repository.",
-  "entries": []
+  "$comment": "What the site may claim, and why. Each entry: id; claim (a claims pattern id from rules.json, or 'figure', 'commitment' or 'dimension'); text (the wording the site uses; don't extend it); values (for 'dimension': the exact figures with units allowed on public pages); basis ('document': a document we hold, named in 'document'; or 'owner-confirmation', with confirmedBy and confirmedOn); files (source files that carry the claim); summary. Keep the documents themselves out of this public repository.",
+  "entries": [
+    {
+      "id": "figure-processes",
+      "claim": "figure",
+      "text": "10 in-house processes: tube cutting, plate shearing, punching, drilling, press-brake bending, tube bending, thread rolling, welding, in-house tooling and packing.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/components/Band.astro",
+        "src/pages/factory.astro"
+      ],
+      "summary": "Number and list of processes done in our own factory. Hot-dip galvanizing is not one of them: partner plants do it."
+    },
+    {
+      "id": "figure-machines",
+      "claim": "figure",
+      "text": "30 machines and handling equipment: cutting, forming, threading and welding equipment, plus overhead cranes and forklifts.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro"
+      ],
+      "summary": "Count of machines and handling equipment in the factory. No models, capacities or counts per type are published."
+    },
+    {
+      "id": "figure-floor",
+      "claim": "dimension",
+      "text": "3,000 m² factory floor: production, inspection and packing areas.",
+      "values": [
+        "3,000 m²"
+      ],
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts"
+      ],
+      "summary": "Factory floor area."
+    },
+    {
+      "id": "figure-export",
+      "claim": "track-record",
+      "text": "30 export countries, shipped to the Middle East, North America, Australia, New Zealand and Europe.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts"
+      ],
+      "summary": "Number of countries we have shipped to, and the regions."
+    },
+    {
+      "id": "commitment-threads",
+      "claim": "commitment",
+      "text": "After hot-dip galvanizing, threads are cleaned or re-tapped.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "Thread treatment after galvanizing."
+    },
+    {
+      "id": "commitment-inspections",
+      "claim": "commitment",
+      "text": "Fixed inspection points: incoming material inspection, first-article inspection and pre-shipment inspection.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "The three inspection points every order goes through. No test standards are named."
+    },
+    {
+      "id": "commitment-samples",
+      "claim": "commitment",
+      "text": "Samples are free; freight is agreed separately.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro",
+        "src/components/Band.astro"
+      ],
+      "summary": "Free samples, freight to be agreed."
+    },
+    {
+      "id": "commitment-documents",
+      "claim": "commitment",
+      "text": "We can supply material test reports and inspection reports.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-15",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/factory.astro",
+        "src/pages/what-we-make.astro"
+      ],
+      "summary": "Documents a buyer can ask for. No certifications are claimed."
+    }
+  ]
 }

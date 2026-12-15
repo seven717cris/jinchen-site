@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import ProductImage from '../components/ProductImage.astro';
-import { partTypes } from '../data/site';
+import { faqs, partTypes } from '../data/site';
 
 /*
  * Kinds of parts we make, by process. No sizes, specifications or
@@ -62,6 +62,22 @@ const breadcrumbLd = {
     </div>
   </section>
 
+  <section class="section faq-section" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title">Questions buyers ask</h2>
+      <dl class="faq">
+        {
+          faqs.map((f) => (
+            <div>
+              <dt>{f.q}</dt>
+              <dd class="muted">{f.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
   <section class="cta on-deep" aria-labelledby="cta-title">
     <div class="wrap cta-inner">
       <h2 id="cta-title" class="cta-title">Something else on your drawing?</h2>
@@ -110,6 +126,33 @@ const breadcrumbLd = {
     color: var(--link);
     font-weight: 600;
   }
+  .faq-section {
+    background: var(--surface);
+  }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 24px 64px;
+    align-items: start;
+  }
+  .faq {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .faq div {
+    display: grid;
+    gap: 6px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .faq dt {
+    font-size: 1.12rem;
+    font-weight: 620;
+  }
+  .faq dd {
+    margin: 0;
+    max-width: 60ch;
+  }
   .cta {
     padding-block: clamp(72px, 9vw, 128px);
   }
@@ -139,7 +182,8 @@ const breadcrumbLd = {
     .types {
       grid-template-columns: 1fr;
     }
-    .cta-inner {
+    .cta-inner,
+    .faq-grid {
       grid-template-columns: 1fr;
     }
   }

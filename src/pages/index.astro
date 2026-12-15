@@ -4,12 +4,10 @@ import Band from '../components/Band.astro';
 import LineList from '../components/LineList.astro';
 import Photo from '../components/Photo.astro';
 import ProcessStory from '../components/ProcessStory.astro';
-import { figures, home, orderSteps, site } from '../data/site';
+import { figures, home, orderSteps } from '../data/site';
 
-// Figures: the live site shows confirmed ones only, and only when there are
-// at least three; the preview shows the examples so the owner can fill them in.
-const confirmed = figures.filter((f) => f.value !== null);
-const shownFigures = site.preview ? figures : confirmed.length >= 3 ? confirmed : [];
+// Figures show only when at least three are listed (each one is in compliance/evidence.json).
+const shownFigures = figures.length >= 3 ? figures : [];
 const words = home.statement.split(' ');
 ---
 
@@ -74,15 +72,10 @@ const words = home.statement.split(' ');
               <div class="figure">
                 <dt class="fig-label">{f.label}</dt>
                 <dd class="fig-value">
-                  {f.value ?? f.example}
+                  {f.value}
                   {f.unit && <span class="unit">{f.unit}</span>}
                 </dd>
                 <dd class="fig-detail">{f.detail}</dd>
-                {f.value === null && (
-                  <dd class="fig-todo" lang="zh-CN">
-                    示例：{f.todo}
-                  </dd>
-                )}
               </div>
             ))}
           </dl>
@@ -346,11 +339,6 @@ const words = home.statement.split(' ');
     margin: 0;
     color: var(--fg-2);
     font-size: 0.95rem;
-  }
-  .fig-todo {
-    margin: 0;
-    color: var(--accent);
-    font-size: 0.85rem;
   }
 
   .lines-section {
