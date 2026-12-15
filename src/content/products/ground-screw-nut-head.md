@@ -46,8 +46,6 @@ applications:
   - Equipment frames and enclosures
   - Light structures that bolt to a single point
 faqs:
-  - q: Will the thread still run freely after galvanizing?
-    a: After hot-dip galvanizing, threads are cleaned or re-tapped.
   - q: Can you weld a different nut or a threaded stud?
     a: Yes. Send the size and we'll draw the head for your approval.
 seoTitle: Nut head ground screw M16 to M24, galvanized

@@ -62,7 +62,7 @@
     {
       "id": "commitment-threads",
       "claim": "commitment",
-      "text": "After hot-dip galvanizing, threads are cleaned or re-tapped.",
+      "text": "Threaded parts are cleaned or re-tapped after hot-dip galvanizing.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-15",
@@ -72,7 +72,7 @@
         "src/pages/factory.astro",
         "src/pages/what-we-make.astro"
       ],
-      "summary": "Thread treatment after galvanizing."
+      "summary": "General process note on threaded parts. Not tied to any particular product."
     },
     {
       "id": "commitment-inspections",

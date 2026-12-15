@@ -210,7 +210,8 @@ export const figures: {
  * compliance/evidence.json. Use this wording; don't extend it.
  */
 export const commitments = {
-  threads: 'After hot-dip galvanizing, threads are cleaned or re-tapped.',
+  /** General process note: never tie it to a particular product (owner, 15 Dec 2026). */
+  threads: 'Threaded parts are cleaned or re-tapped after hot-dip galvanizing.',
   inspections: ['Incoming material inspection', 'First-article inspection', 'Pre-shipment inspection'],
   samples: 'Samples are free; freight is agreed separately.',
   documents: ['Material test reports', 'Inspection reports'],
@@ -227,7 +228,7 @@ export const faqs: { q: string; a: string }[] = [
     a: 'At three fixed points: incoming material inspection, first-article inspection and pre-shipment inspection.',
   },
   {
-    q: 'What happens to threads after hot-dip galvanizing?',
+    q: 'What happens to threaded parts after hot-dip galvanizing?',
     a: commitments.threads,
   },
   { q: 'Can we have samples?', a: `Yes. ${commitments.samples}` },
@@ -254,7 +255,7 @@ export const steps: {
     name: 'Drawing review',
     where: 'Trading office, Nanjing',
     detail:
-      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote. Dies and welding fixtures for your part are made in house.',
+      'We check your drawing, steel grade, finish and packing, and confirm anything unclear in writing before we quote. Tooling is made in house.',
     shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
     media: null,
   },
@@ -306,7 +307,7 @@ export const steps: {
     where: 'Partner plants',
     equipment: 'Partner hot-dip galvanizing plants',
     detail:
-      'Hot-dip galvanizing is done by partner plants. Afterwards, threads are cleaned or re-tapped. Other finishes on request.',
+      'Hot-dip galvanizing is done by partner plants. Threaded parts are cleaned or re-tapped after hot-dip galvanizing. Other finishes on request.',
     shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
     media: null,
   },
