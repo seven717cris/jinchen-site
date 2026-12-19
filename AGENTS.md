@@ -136,8 +136,9 @@ The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the 
 ## 5d. 3D renderings
 
 - `python renders/build.py` models and renders every product in Blender 5 and writes `public/images/renders/<id>-1600.webp` and `-800.webp` plus `compliance/renders.json`. `--draft <id>` gives a quick look in `.cache/renders/`. Numbers and camera angles are in `renders/products.py`, shapes and light in `renders/scene.py`. Never edit an exported picture or the register by hand: change the script and run it again.
-- Look: hot-dip galvanized steel as dull mid-gray metal, with faint crystals, uneven roughness and a thin highlight on edges; never white or bright silver. Neutral light gray ground, soft studio light, contact shadow, three-quarter view. No people, brands or text in the picture.
-- Page caption: "3D rendering — example design". No sizes: the numbers in `products.py` only set the proportions of a picture.
+- Look: hot-dip galvanized steel as dull mid-gray metal, with spangle that is stronger in some places than others, a few drain runs, uneven roughness and a thin highlight on 1–2 mm edge chamfers; never white or bright silver. Every welded joint gets a fillet weld with ripples; bolts have threads and chamfered tips, nuts are chamfered hexagons with their own washers. Neutral light gray ground, contact shadow, three-quarter view, slight depth of field focused on the product. No people, brands or text in the picture.
+- Light: a CC0 HDRI of an industrial interior from Poly Haven (downloaded once into `.cache/hdri/`, checked against its checksum and registered under `lighting` in `compliance/renders.json`) for reflections, softened for diffuse light so shadows stay soft, plus two soft area lights. Any other HDRI or texture must be CC0 or similar and registered the same way.
+- Page caption: "3D rendering — example design"; where solar panels appear, add "Solar panels shown for context only". No sizes: the numbers in `products.py` only set the proportions of a picture.
 - Every shape is our own design from common practice. Never work from a customer's drawing, sample or product, or from another company's product (red lines 2, 3 and 6). Nothing that looks like scaffold, a guardrail, a ladder or a platform.
 - New or changed renderings go to the owner for approval before they appear on a page.
 
