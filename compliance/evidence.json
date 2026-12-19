@@ -198,7 +198,34 @@
         "src/pages/privacy.astro",
         "src/pages/what-we-make.astro"
       ],
-      "summary": "How uploaded files are used and when they are deleted. The Worker must delete them after 90 days before this goes live."
+      "summary": "How uploaded files are used and when they are deleted. The Worker deletes stored files after 90 days (R2 lifecycle rule, to be set up before launch); copies downloaded from notification emails are covered by commitment-downloaded-copies."
+    },
+    {
+      "id": "commitment-downloaded-copies",
+      "claim": "commitment",
+      "text": "Copies we download to our own computers from a notification email are deleted on the same schedule, unless we go on to work together.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-18",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/privacy.astro"
+      ],
+      "summary": "Drawings downloaded from the notification email's links to our computers are deleted 90 days after the inquiry, as the stored files are. The owner deletes them by hand; see docs/handoff.md."
+    },
+    {
+      "id": "privacy-processors",
+      "claim": "commitment",
+      "text": "The website, the inquiry database and the files you attach are stored on Cloudflare's network. Notification emails about your inquiry are sent through Microsoft 365.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-18",
+      "document": null,
+      "files": [
+        "src/pages/privacy.astro"
+      ],
+      "summary": "Where inquiry data is stored and how notifications are sent (Worker: R2 and D1 on Cloudflare, Microsoft Graph for email). Replaces the earlier wording that put the email on Cloudflare."
     }
   ]
 }

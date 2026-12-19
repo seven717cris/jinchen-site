@@ -244,6 +244,9 @@ export const replyPromise =
   'An engineer reviews your drawing and replies with a quote within 48 hours.';
 export const drawingPrivacy =
   'Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.';
+/** Owner's wording, 18 Dec 2026: copies downloaded from notification emails. */
+export const downloadedCopies =
+  'Copies we download to our own computers from a notification email are deleted on the same schedule, unless we go on to work together.';
 
 /** Questions buyers ask, shown on /what-we-make/. */
 export const faqs: { q: string; a: string }[] = [

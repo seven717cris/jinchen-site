@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { drawingPrivacy, site } from '../data/site';
+import { downloadedCopies, drawingPrivacy, site } from '../data/site';
 
 // TODO(owner): have this policy reviewed before launch, and set the date
 // to the day it takes effect.
-const updated = 'December 15, 2026';
+const updated = 'December 18, 2026';
 ---
 
 <Base
@@ -61,12 +61,13 @@ const updated = 'December 15, 2026';
       We use your details to reply to your inquiry, prepare quotes and follow up on that inquiry. We
       don't sell your details and don't use them for advertising.
     </p>
-    <p>{drawingPrivacy}</p>
+    <p>{drawingPrivacy} {downloadedCopies}</p>
 
     <h2>Where it's stored</h2>
     <p>
-      The website, the inquiry database, the files you attach and the notification email run on Cloudflare's network, which
-      may process data outside your country. Our team reads inquiries in China.
+      The website, the inquiry database and the files you attach are stored on Cloudflare's network.
+      Notification emails about your inquiry are sent through Microsoft 365. Both may process data
+      outside your country. Our team reads inquiries in China.
     </p>
 
     <h2>How long we keep it</h2>
