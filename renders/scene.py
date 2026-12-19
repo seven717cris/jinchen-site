@@ -1,13 +1,15 @@
 """Models and renders the products. Runs inside Blender; start it with build.py.
 
-blender --background --factory-startup --python renders/scene.py -- OUT SAMPLES WIDTH name...
+blender --background --factory-startup --python renders/scene.py -- OUT SAMPLES WIDTH HDRI name...
 Writes OUT/<name>.png with a see-through background and OUT/<name>.ok when done.
 """
 import math
+import random
 import sys
 import traceback
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
@@ -15,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from products import PRODUCTS  # noqa: E402
 
 MM = 0.001
-STEEL = WELD = PANEL = CELL = None
+STEEL = WELD = PANEL = CELL = FRAME = PIPE = None
+RNG = random.Random(7)  # the same picture on every run
 
 
 # Materials ------------------------------------------------------------------
@@ -80,20 +83,52 @@ def galvanized(name, size, tone=0.33, spangle=1.0, dull=0.0):
     fine.inputs["Scale"].default_value = 260
     link.new(where, fine.inputs["Vector"])
 
-    s = 0.027 * spangle
-    value = math_node("ADD", scaled(crystals.outputs[0], -s, s), scaled(clouds.outputs["Fac"], tone - 0.045, tone + 0.045, 0.3, 0.7))
+    # Spangle is strong in some places and faint in others.
+    patches = n.new("ShaderNodeTexNoise")
+    patches.inputs["Scale"].default_value = 3.5 / max(size, 0.5)
+    link.new(where, patches.inputs["Vector"])
+    strength = scaled(patches.outputs["Fac"], 0.25, 1.35, 0.35, 0.65)
+    s = 0.03 * spangle
+    spangle_value = math_node("MULTIPLY", scaled(crystals.outputs[0], -s, s), strength)
+    # Runs where the zinc drained off the part: thin streaks that follow gravity.
+    stretch = n.new("ShaderNodeMapping")
+    stretch.inputs["Scale"].default_value = (90 / max(size, 0.5), 90 / max(size, 0.5), 4 / max(size, 0.5))
+    link.new(where, stretch.inputs["Vector"])
+    runs = n.new("ShaderNodeTexNoise")
+    runs.inputs["Scale"].default_value = 1.0
+    runs.inputs["Detail"].default_value = 2
+    link.new(stretch.outputs[0], runs.inputs["Vector"])
+    drip = n.new("ShaderNodeMapRange")
+    drip.inputs["From Min"].default_value, drip.inputs["From Max"].default_value = 0.66, 0.74
+    link.new(runs.outputs["Fac"], drip.inputs["Value"])
+    drips = drip.outputs["Result"]
+    # A few dull gray patches, as galvanized steel ages unevenly.
+    dull_noise = n.new("ShaderNodeTexNoise")
+    dull_noise.inputs["Scale"].default_value = 5 / max(size, 0.5)
+    dull_noise.inputs["Detail"].default_value = 3
+    link.new(where, dull_noise.inputs["Vector"])
+    matte = n.new("ShaderNodeMapRange")
+    matte.inputs["From Min"].default_value, matte.inputs["From Max"].default_value = 0.58, 0.72
+    link.new(dull_noise.outputs["Fac"], matte.inputs["Value"])
+    mattes = matte.outputs["Result"]
+
+    value = math_node("ADD", spangle_value, scaled(clouds.outputs["Fac"], tone - 0.045, tone + 0.045, 0.3, 0.7))
+    value = math_node("ADD", value, math_node("MULTIPLY", drips, 0.03))
+    value = math_node("ADD", value, math_node("MULTIPLY", mattes, -0.035))
     value = math_node("ADD", value, scaled(info.outputs["Random"], -0.015, 0.015))
     colour = n.new("ShaderNodeCombineColor")
     link.new(math_node("MULTIPLY", value, 0.975), colour.inputs[0])
     link.new(value, colour.inputs[1])
     link.new(math_node("MULTIPLY", value, 1.02), colour.inputs[2])
     link.new(colour.outputs[0], bsdf.inputs["Base Color"])
-    rough = math_node("ADD", scaled(crystals.outputs[1], -0.07 * spangle, 0.07 * spangle), scaled(clouds.outputs["Fac"], 0.42 + dull, 0.58 + dull, 0.3, 0.7))
+    rough = math_node("ADD", math_node("MULTIPLY", scaled(crystals.outputs[1], -0.07 * spangle, 0.07 * spangle), strength), scaled(clouds.outputs["Fac"], 0.40 + dull, 0.56 + dull, 0.3, 0.7))
+    rough = math_node("ADD", rough, math_node("MULTIPLY", drips, -0.10))
+    rough = math_node("ADD", rough, math_node("MULTIPLY", mattes, 0.14))
     link.new(rough, bsdf.inputs["Roughness"])
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.12
     bump.inputs["Distance"].default_value = 0.0004
-    link.new(fine.outputs["Fac"], bump.inputs["Height"])
+    link.new(math_node("ADD", fine.outputs["Fac"], math_node("MULTIPLY", drips, 0.6)), bump.inputs["Height"])
     link.new(bump.outputs[0], bsdf.inputs["Normal"])
     return mat
 
@@ -129,14 +164,17 @@ def circle(x, y, d, steps=64):
     ]
 
 
-def extrude(outline, depth, matrix, holes=(), bevel=0.8, material=None, smooth=35):
+def extrude(outline, depth, matrix, holes=(), bevel=1.5, material=None, smooth=35):
     """Pushes a flat outline from z = 0 to z = depth, then places it. Edges are broken by `bevel`."""
     curve = bpy.data.curves.new("shape", "CURVE")
     curve.dimensions = "2D"
     curve.fill_mode = "BOTH"
     curve.extrude = (depth / 2 - bevel) * MM
     curve.bevel_depth = bevel * MM
-    curve.bevel_resolution = 1
+    curve.bevel_depth = min(bevel, depth / 2.2) * MM
+    curve.extrude = max(depth / 2 - min(bevel, depth / 2.2), 0) * MM
+    curve.offset = -min(bevel, depth / 2.2) * MM
+    curve.bevel_resolution = 2
     curve.offset = -bevel * MM
     for loop in (outline, *holes):
         spline = curve.splines.new("POLY")
@@ -152,7 +190,13 @@ def extrude(outline, depth, matrix, holes=(), bevel=0.8, material=None, smooth=3
     return add_mesh(mesh, matrix, material or STEEL, smooth)
 
 
-def add_mesh(mesh, matrix, material, smooth=35):
+def add_mesh(mesh, matrix, material, smooth=35, fix_normals=False):
+    if fix_normals:  # meshes built from points: make every face point outwards
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
     mesh.materials.clear()
     mesh.materials.append(material)
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
@@ -181,11 +225,11 @@ def along(start, end, up=(0, 0, 1)):
 def tube(start, end, w, h, t, up=(0, 0, 1)):
     """Rectangular hollow section; h is measured towards `up`."""
     length = (Vector(end) - Vector(start)).length
-    return extrude(rect(w, h, t * 1.8), length, along(start, end, up), [rect(w - 2 * t, h - 2 * t, t * 0.8)])
+    return extrude(rect(w, h, t * 1.8), length, along(start, end, up), [rect(w - 2 * t, h - 2 * t, t * 0.8)], bevel=1.2)
 
 
 def plate(w, h, t, matrix, holes=(), r=6):
-    return extrude(rect(w, h, r), t, matrix, [circle(*hole) for hole in holes], bevel=1)
+    return extrude(rect(w, h, r), t, matrix, [circle(*hole) for hole in holes], bevel=1.5)
 
 
 def lathe(profile, matrix, steps=56, material=None, smooth=35):
@@ -203,73 +247,197 @@ def lathe(profile, matrix, steps=56, material=None, smooth=35):
     faces.append(tuple((len(profile) - 1) * steps + i for i in range(steps)))
     mesh = bpy.data.meshes.new("turned")
     mesh.from_pydata(verts, [], faces)
-    return add_mesh(mesh, matrix, material or STEEL, smooth)
+    return add_mesh(mesh, matrix, material or STEEL, smooth, fix_normals=True)
 
 
-def weld(points, size=6, closed=False):
-    """A fillet weld along a line of points: a bead with the ripples of a welding run."""
+def around(centre, axis):
+    """Leg directions for a weld round a member that leaves a surface along `axis`."""
+    c, ax = Vector(centre), Vector(axis).normalized()
+
+    def legs(a, b):
+        u = ax.cross((b - a).normalized())
+        u = (u if u.length > 1e-6 else ax.orthogonal()).normalized()
+        if u.dot((a + b) / 2 - c) < 0:
+            u = -u
+        return u, ax
+
+    return legs
+
+
+def weld(points, size=6, closed=False, legs=None, ends=(True, True)):
+    """Weld along a line of points.
+
+    With `legs`, a fillet weld: a convex bead in the corner between two faces,
+    with the ripples of a welding run and a slightly uneven width. legs is
+    (u, v) or a function of the segment that returns them: u runs along the
+    first face away from the corner, v along the second. Without legs, a round
+    tack weld. `ends` says which ends of an open run taper off; an end that runs
+    into another weld doesn't.
+    """
     points = [Vector(p) for p in points]
     if closed:
         points.append(points[0])
-    ring = 10
     for a, b in zip(points, points[1:]):
-        length = (b - a).length
-        if length < 1:
+        if (b - a).length < 1:
             continue
-        step = size * 0.22
-        count = max(2, int(length / step))
-        verts, faces = [], []
-        for k in range(count + 1):
-            s = k / count * length
-            ripple = 1 + 0.05 * abs(math.sin(math.pi * s / (size * 0.7)))
-            r = size * 0.62 * ripple
-            for i in range(ring):
-                t = 2 * math.pi * i / ring
-                verts.append((r * math.cos(t) * MM, r * math.sin(t) * MM, s * MM))
-        for k in range(count):
-            for i in range(ring):
-                j = (i + 1) % ring
-                faces.append((k * ring + i, k * ring + j, (k + 1) * ring + j, (k + 1) * ring + i))
-        faces.append(tuple(reversed(range(ring))))
-        faces.append(tuple(count * ring + i for i in range(ring)))
-        mesh = bpy.data.meshes.new("weld")
-        mesh.from_pydata(verts, [], faces)
-        up = (0, 0, 1) if abs((b - a).normalized().z) < 0.9 else (1, 0, 0)
-        add_mesh(mesh, along(a, b, up), WELD, 60)
+        if legs is None:
+            bead(a, b, size)
+        else:
+            u, v = legs(a, b) if callable(legs) else (Vector(legs[0]).normalized(), Vector(legs[1]).normalized())
+            fillet(a, b, u, v, size, taper=(False, False) if closed else ends)
 
 
-def weld_box(x, y, z, w, h, size=6):
-    """Weld around a w × h tube standing at x, y on height z."""
-    weld([(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)], size, True)
+def fillet(a, b, u, v, size, taper=(True, True)):
+    d = (b - a).normalized()
+    # Ends that don't taper reach a little past the corner to meet the next weld.
+    a = a if taper[0] else a - d * size * 0.45
+    b = b if taper[1] else b + d * size * 0.45
+    length = (b - a).length
+    leg, pitch, across = size * 0.85, size * 0.55, 9
+    mid = (u + v).normalized()
+    phase = [RNG.uniform(0, 2 * math.pi) for _ in range(3)]
+    count = max(4, int(length / (size * 0.16)))
+    verts, faces, ring = [], [], across + 2
+    for k in range(count + 1):
+        s = length * k / count
+        wobble = 1 + 0.08 * math.sin(s / (size * 2.7) + phase[0]) + 0.05 * math.sin(s / (size * 1.1) + phase[1])
+        gap = min(s if taper[0] else 1e9, length - s if taper[1] else 1e9)
+        end = 0.3 + 0.7 * min(1.0, gap / (size * 0.9)) ** 0.5
+        base = a + d * s
+        for i in range(across + 1):
+            t = i / across
+            # Ripples bend into crescents, as the puddle solidifies behind the arc.
+            ripple = 0.5 - 0.5 * math.cos(2 * math.pi * (s - 0.4 * size * math.sin(math.pi * t)) / pitch + phase[2])
+            width = leg * wobble * end
+            bulge = size * (0.15 + 0.07 * ripple) * end * wobble * math.sin(math.pi * t)
+            sink = -v * 0.4 if i == 0 else (-u * 0.4 if i == across else Vector())
+            verts.append((base + u * width * (1 - t) + v * width * t + mid * bulge + sink) * MM)
+        verts.append((base - mid * size * 0.35) * MM)
+    for k in range(count):
+        for i in range(ring):
+            j = (i + 1) % ring
+            faces.append((k * ring + i, k * ring + j, (k + 1) * ring + j, (k + 1) * ring + i))
+    faces.append(tuple(reversed(range(ring))))
+    faces.append(tuple(count * ring + i for i in range(ring)))
+    mesh = bpy.data.meshes.new("weld")
+    mesh.from_pydata(verts, [], faces)
+    add_mesh(mesh, Matrix.Identity(4), WELD, 70, fix_normals=True)
+
+
+def bead(a, b, size):
+    """A short round tack weld."""
+    length, ring = (b - a).length, 10
+    count = max(2, int(length / (size * 0.22)))
+    verts, faces = [], []
+    for k in range(count + 1):
+        s = k / count * length
+        end = 0.45 + 0.55 * min(1.0, min(s, length - s) / (size * 0.6)) ** 0.5
+        r = size * 0.62 * end * (1 + 0.06 * abs(math.sin(math.pi * s / (size * 0.6))))
+        for i in range(ring):
+            t = 2 * math.pi * i / ring
+            verts.append((r * math.cos(t) * MM, r * math.sin(t) * MM, s * MM))
+    for k in range(count):
+        for i in range(ring):
+            j = (i + 1) % ring
+            faces.append((k * ring + i, k * ring + j, (k + 1) * ring + j, (k + 1) * ring + i))
+    faces.append(tuple(reversed(range(ring))))
+    faces.append(tuple(count * ring + i for i in range(ring)))
+    mesh = bpy.data.meshes.new("tack")
+    mesh.from_pydata(verts, [], faces)
+    up = (0, 0, 1) if abs((b - a).normalized().z) < 0.9 else (1, 0, 0)
+    add_mesh(mesh, along(a, b, up), WELD, 60, fix_normals=True)
+
+
+def weld_box(x, y, z, w, h, size=6, axis=(0, 0, 1)):
+    """Fillet weld round a w × h tube that leaves a plate at height z along `axis`."""
+    corners = [(x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z)]
+    weld(corners, size, True, around((x, y, z), axis))
+
+
+def hex_nut(af, high, bore):
+    """Hexagon nut: flats `af` apart, 30° chamfer on both faces, round bore."""
+    sides, per_side = 6, 8
+    corner = af / math.sqrt(3)
+    outline = []
+    for k in range(sides):
+        a0, a1 = math.radians(60 * k), math.radians(60 * (k + 1))
+        p0 = Vector((corner * math.cos(a0), corner * math.sin(a0)))
+        p1 = Vector((corner * math.cos(a1), corner * math.sin(a1)))
+        outline += [p0.lerp(p1, i / per_side) for i in range(per_side)]
+    face_circle = af / 2 * 0.95
+    levels = sorted({0.0, high} | {f * high for f in (0.02, 0.04, 0.06, 0.09, 0.91, 0.94, 0.96, 0.98)})
+    verts, faces, n = [], [], len(outline)
+    for z in levels:
+        reach = face_circle + min(z, high - z) * math.tan(math.radians(60))
+        for p in outline:
+            r = min(p.length, reach)
+            verts.append((p.x / p.length * r * MM, p.y / p.length * r * MM, z * MM))
+    for z in (0.0, high):
+        for p in outline:
+            verts.append((p.x / p.length * bore / 2 * MM, p.y / p.length * bore / 2 * MM, z * MM))
+    rings = len(levels)
+    quad = lambda r0, r1, i: (r0 * n + i, r0 * n + (i + 1) % n, r1 * n + (i + 1) % n, r1 * n + i)
+    for r in range(rings - 1):
+        faces += [quad(r, r + 1, i) for i in range(n)]
+    bottom, top = rings, rings + 1
+    faces += [quad(bottom, 0, i) for i in range(n)]
+    faces += [quad(rings - 1, top, i) for i in range(n)]
+    faces += [quad(top, bottom, i) for i in range(n)]
+    mesh = bpy.data.meshes.new("nut")
+    mesh.from_pydata(verts, [], faces)
+    return mesh
 
 
 def nut(x, y, z, d, up=True):
-    """Hexagon nut with a washer, on (up) or under a plate face at height z."""
+    """Hexagon nut with its own washer, on (up) or under a plate face at height z."""
     flat, high, washer = d * 1.55, d * 0.82, d * 0.14
-    six = [(flat / math.sqrt(3) * math.cos(math.radians(60 * i)), flat / math.sqrt(3) * math.sin(math.radians(60 * i))) for i in range(6)]
     turn = (x * 7 + y * 3) % 60
     base = z if up else z - washer
-    extrude(circle(0, 0, d * 1.95), washer, at(x, y, base), [circle(0, 0, d)], bevel=0.5)
-    extrude(six, high, at(x, y, z + washer if up else z - washer - high, rz=turn), [circle(0, 0, d * 0.9)], bevel=1.6)
+    extrude(circle(0, 0, d * 1.95), washer, at(x, y, base), [circle(0, 0, d * 1.05)], bevel=0.5)
+    place = at(x, y, z + washer if up else z - washer - high, rz=turn)
+    add_mesh(hex_nut(flat, high, d * 0.92), place, STEEL, 35, fix_normals=True)
 
 
-def bolt(x, y, z, length, d, thread, pitch):
-    """Round bar with threads at both ends."""
-    r, root = d / 2, d / 2 - pitch * 0.55
-    profile = [(root - 1.5, 0)]
+def thread(length, d, pitch):
+    """Helical thread from z = 0 to `length`, made with a Screw modifier."""
+    r, root = d / 2, d / 2 - pitch * 0.6
+    mesh = bpy.data.meshes.new("tooth")
+    tooth = [(root, 0), (r, pitch * 0.4), (r, pitch * 0.6), (root, pitch)]
+    mesh.from_pydata([(x * MM, 0, z * MM) for x, z in tooth], [(0, 1), (1, 2), (2, 3)], [])
+    obj = bpy.data.objects.new("thread", mesh)
+    bpy.context.collection.objects.link(obj)
+    screw = obj.modifiers.new("screw", "SCREW")
+    screw.axis = "Z"
+    screw.angle = 2 * math.pi
+    screw.steps = screw.render_steps = 36
+    screw.screw_offset = pitch * MM
+    screw.iterations = max(1, int(length / pitch) - 1)
+    screw.use_merge_vertices = True
+    screw.merge_threshold = 0.00001
+    screw.use_normal_calculate = True
+    out = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(obj)
+    return out
 
-    def threads(start, end):
-        s = start
-        while s < end:
-            profile.extend([(root, s), (r, s + pitch * 0.42), (r, s + pitch * 0.58)])
-            s += pitch
-        profile.append((root, s))
 
-    threads(2, thread)
-    profile.extend([(r, thread + 6), (r, length - thread - 6)])
-    threads(length - thread, length - 4)
-    profile.append((root - 1.5, length))
-    lathe(profile, at(x, y, z), 48, smooth=25)
+def bolt(x, y, z, length, d, thread_length, pitch):
+    """Round bar threaded at both ends, with 45° chamfered tips."""
+    r, root = d / 2, d / 2 - pitch * 0.6
+    c = d * 0.12
+    lathe([(r - c, 0), (root, c), (root, thread_length), (r, thread_length + pitch),
+           (r, length - thread_length - pitch), (root, length - thread_length), (root, length - c), (r - c, length)],
+          at(x, y, z), 48, smooth=25)
+    for start, flip in ((0, False), (length, True)):
+        mesh = thread(thread_length, d, pitch)
+        for v in mesh.vertices:
+            depth = v.co.z / MM  # distance from the tip
+            reach = (r - c + depth) * MM
+            radial = Vector((v.co.x, v.co.y))
+            if radial.length > reach:  # the chamfer cuts the first turn
+                radial = radial.normalized() * max(reach, root * MM)
+                v.co.x, v.co.y = radial
+        place = at(x, y, z + start, rx=180) if flip else at(x, y, z)
+        add_mesh(mesh, place, STEEL, 50)
 
 
 def gusset(corner, along_dir, w, h, t):
@@ -283,9 +451,11 @@ def gusset(corner, along_dir, w, h, t):
     out = Vector((math.cos(math.radians(along_dir)), math.sin(math.radians(along_dir)), 0))
     side = Vector((-out.y, out.x, 0)) * t / 2
     foot = Vector(corner)
+    up = Vector((0, 0, 1))
     for s in (side, -side):
-        weld([foot + s + out * 2, foot + s + out * (w - 2)], 5)
-        weld([foot + s + Vector((0, 0, 2)), foot + s + Vector((0, 0, h - 2))], 5)
+        way = s.normalized()
+        weld([foot + s, foot + s + out * (w - 3)], 5, legs=(way, up), ends=(False, True))
+        weld([foot + s, foot + s + up * (h - 4)], 5, legs=(way, out), ends=(False, True))
 
 
 def foot_plate(x, y, size, tube_w, tube_h, holes=18):
@@ -387,11 +557,11 @@ def pipe_supports(p):
             for s in (-1, 1):
                 x = s * inner
                 weld([(x, y - beam[0] / 2, top - beam[1]), (x, y + beam[0] / 2, top - beam[1]),
-                      (x, y + beam[0] / 2, top), (x, y - beam[0] / 2, top)], 6, True)
+                      (x, y + beam[0] / 2, top), (x, y - beam[0] / 2, top)], 6, True, around((x, y, top - beam[1] / 2), (-s, 0, 0)))
         else:
             for s in (-1, 1):
                 tube((s * half, y, plate_t), (s * half, y, top - beam[1]), *col, up=(0, 1, 0))
-                weld_box(s * half, y, top - beam[1], col[0], col[1])
+                weld_box(s * half, y, top - beam[1], col[0], col[1], axis=(0, 0, -1))
             end = half + col[0] / 2 + 90
             tube((-end, y, top - beam[1] / 2), (end, y, top - beam[1] / 2), *beam)
             for s in (-1, 1):
@@ -424,8 +594,8 @@ def knee(corner, direction, g):
         outline = [(-a, b) for a, b in outline][::-1]
     extrude(outline, t, at(x, y + t / 2, z, rx=90))
     for s in (-1, 1):
-        weld([(x + direction * 3, y + s * t / 2, z), (x + direction * (w - 3), y + s * t / 2, z)], 5)
-        weld([(x, y + s * t / 2, z - 3), (x, y + s * t / 2, z - h + 3)], 5)
+        weld([(x, y + s * t / 2, z), (x + direction * (w - 3), y + s * t / 2, z)], 5, legs=((0, s, 0), (0, 0, -1)), ends=(False, True))
+        weld([(x, y + s * t / 2, z), (x, y + s * t / 2, z - h + 4)], 5, legs=((0, s, 0), (direction, 0, 0)), ends=(False, True))
 
 
 def u_bolt(x, y, z, d, under):
@@ -464,9 +634,8 @@ def rooftop_support(p):
             plate(w + 4, h + 4, 5, at(e * length / 2 - (5 if e < 0 else 0), y, z, ry=90))
             yy = e * inner
             xx = x - s * 8
-            weld([(xx - w / 2, yy, leg + h), (xx + w / 2, yy, leg + h)], 6)
-            for q in (-1, 1):
-                weld([(xx + q * w / 2, yy, leg + 4), (xx + q * w / 2, yy, leg + h - 4)], 6)
+            weld([(xx - w / 2, yy, leg), (xx + w / 2, yy, leg), (xx + w / 2, yy, leg + h), (xx - w / 2, yy, leg + h)],
+                 6, True, around((xx, yy, leg + h / 2), (0, -e, 0)))
     # Two cross members at the height of the frame: the middle stays open.
     cw, ch, ct = p["cross_member"]
     for x in (-length / 6, length / 6):
@@ -474,16 +643,15 @@ def rooftop_support(p):
         zc = leg + h - ch / 2
         tube((x, -inner, zc), (x, inner, zc), cw, ch, ct)
         for e in (-1, 1):
-            weld([(x - cw / 2, e * inner, leg + h), (x + cw / 2, e * inner, leg + h)], 6)
-            for q in (-1, 1):
-                weld([(x + q * cw / 2, e * inner, leg + h - ch), (x + q * cw / 2, e * inner, leg + h)], 6)
+            weld([(x - cw / 2, e * inner, leg + h - ch), (x + cw / 2, e * inner, leg + h - ch), (x + cw / 2, e * inner, leg + h),
+                  (x - cw / 2, e * inner, leg + h)], 6, True, around((x, e * inner, zc), (0, -e, 0)))
     g = p["gusset"]
     for x in (-length / 2 + w / 2 + 60, 0, length / 2 - w / 2 - 60):
         for s in (-1, 1):
             y = s * (width / 2 - w / 2)
             foot_plate(x, y, base, w, w)
             tube((x, y, base[2]), (x, y, leg), w, w, t, up=(0, 1, 0))
-            weld_box(x, y, leg, w, w)
+            weld_box(x, y, leg, w, w, axis=(0, 0, -1))
             for q in (-1, 1):
                 if q * x <= 0 or abs(x) < 1:  # at the ends only on the inner side
                     knee((x + q * w / 2, y, leg), q, g)
@@ -494,7 +662,7 @@ def rooftop_support(p):
             y = s * (width / 2 - w / 2)
             plate(mw, mh - 6, mt, at(x, y, leg + h), [(-45, 0, 18), (45, 0, 18)], r=4)
             for e in (-1, 1):
-                weld([(x + e * mw / 2, y - 38, leg + h), (x + e * mw / 2, y + 38, leg + h)], 5)
+                weld([(x + e * mw / 2, y - 38, leg + h), (x + e * mw / 2, y + 38, leg + h)], 5, legs=((e, 0, 0), (0, 0, 1)))
 
 
 def anchor_cage(p):
@@ -538,13 +706,14 @@ def base_plate(p):
     right += [(x, -y) for x, y in right[::-1]]
     outline = right + [(-x, -y) for x, y in right]
     extrude(outline[::-1], p["column_height"], at(0, 0, t), bevel=0.8)
+    up = (0, 0, 1)
     for s in (-1, 1):
-        weld([(-cb / 2, s * half, t), (cb / 2, s * half, t)], 9)
-        weld([(-cb / 2, s * inner, t), (-web / 2 - 4, s * inner, t)], 8)
-        weld([(cb / 2, s * inner, t), (web / 2 + 4, s * inner, t)], 8)
-        weld([(s * web / 2, -inner, t), (s * web / 2, inner, t)], 8)
+        weld([(-cb / 2, s * half, t), (cb / 2, s * half, t)], 9, legs=((0, s, 0), up), ends=(False, False))
+        weld([(-cb / 2, s * inner, t), (-web / 2 - root, s * inner, t)], 8, legs=((0, -s, 0), up), ends=(False, False))
+        weld([(cb / 2, s * inner, t), (web / 2 + root, s * inner, t)], 8, legs=((0, -s, 0), up), ends=(False, False))
+        weld([(s * web / 2, -inner + root, t), (s * web / 2, inner - root, t)], 8, legs=((s, 0, 0), up), ends=(False, False))
         for e in (-1, 1):
-            weld([(e * cb / 2, s * inner, t), (e * cb / 2, s * half, t)], 8)
+            weld([(e * cb / 2, s * inner, t), (e * cb / 2, s * half, t)], 8, legs=((e, 0, 0), up), ends=(False, False))
     sh, st, off = p["stiffener_height"], p["stiffener_thickness"], p["flange_stiffener_offset"]
     for s in (-1, 1):
         for x in (-off, off):
@@ -576,7 +745,7 @@ def softbox(name, direction, distance, size, power, centre, tint=(1, 1, 1)):
     obj.rotation_euler = (-place).to_track_quat("-Z", "Y").to_euler()
 
 
-def studio(view, width, samples):
+def studio(view, width, samples, hdri):
     scene = bpy.context.scene
     bpy.context.view_layer.update()
     corners = [o.matrix_world @ Vector(c) for o in scene.objects for c in o.bound_box]
@@ -584,37 +753,50 @@ def studio(view, width, samples):
     high = Vector([max(c[i] for c in corners) for i in range(3)])
     centre, r = (low + high) / 2, (high - low).length / 2
 
-    # A floor that only takes the shadow; build.py puts the grey behind it.
+    # A floor that only takes the shadow; build.py puts the gray behind it.
     bpy.ops.mesh.primitive_plane_add(size=r * 30, location=(centre.x, centre.y, 0))
     floor = bpy.context.object
     floor.is_shadow_catcher = True
 
-    world = bpy.data.worlds.new("studio")
+    # A neutral industrial interior (Poly Haven, CC0) with its color taken down so
+    # the zinc stays gray. Reflections see the hall as it is; diffuse light sees a
+    # softened version, so shadows stay soft as in a studio. Two soft lights add
+    # shape.
+    world = bpy.data.worlds.new("hall")
     scene.world = world
     world.use_nodes = True
     n, link = world.node_tree.nodes, world.node_tree.links
     back = n["Background"]
     place = n.new("ShaderNodeTexCoord")
-    split = n.new("ShaderNodeSeparateXYZ")
-    ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0.42, (0.10, 0.102, 0.105, 1)
-    ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = 0.85, (0.46, 0.47, 0.48, 1)
-    half = n.new("ShaderNodeMapRange")
-    half.inputs["From Min"].default_value = -1
-    link.new(place.outputs["Generated"], split.inputs[0])
-    link.new(split.outputs["Z"], half.inputs["Value"])
-    link.new(half.outputs["Result"], ramp.inputs[0])
-    link.new(ramp.outputs[0], back.inputs["Color"])
-    back.inputs["Strength"].default_value = 0.55
+    turn = n.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value = (0, 0, math.radians(view.get("hdri_turn", 120)))
+    picture = n.new("ShaderNodeTexEnvironment")
+    picture.image = bpy.data.images.load(hdri)
+    grey = n.new("ShaderNodeHueSaturation")
+    grey.inputs["Saturation"].default_value = 0.25
+    link.new(place.outputs["Generated"], turn.inputs["Vector"])
+    link.new(turn.outputs[0], picture.inputs["Vector"])
+    link.new(picture.outputs["Color"], grey.inputs["Color"])
+    soft = n.new("ShaderNodeMix")
+    soft.data_type = "RGBA"
+    soft.inputs["Factor"].default_value = 0.12
+    soft.inputs["A"].default_value = (0.42, 0.42, 0.42, 1)
+    link.new(grey.outputs["Color"], soft.inputs["B"])
+    path = n.new("ShaderNodeLightPath")
+    pick = n.new("ShaderNodeMix")
+    pick.data_type = "RGBA"
+    link.new(path.outputs["Is Glossy Ray"], pick.inputs["Factor"])
+    link.new(soft.outputs["Result"], pick.inputs["A"])
+    link.new(grey.outputs["Color"], pick.inputs["B"])
+    link.new(pick.outputs["Result"], back.inputs["Color"])
+    back.inputs["Strength"].default_value = 1.0
 
     azimuth, elevation = math.radians(view["azimuth"]), math.radians(view["elevation"])
     look = Vector((math.cos(azimuth) * math.cos(elevation), math.sin(azimuth) * math.cos(elevation), math.sin(elevation)))
     right = Vector((0, 0, 1)).cross(look).normalized()
     up = Vector((0, 0, 1))
-    k = r * r
-    softbox("key", look * 0.5 - right * 1.0 + up * 1.1, r * 3.2, (r * 2.4, r * 2.4), 150 * k, centre, (1, 0.985, 0.965))
-    softbox("fill", look * 0.7 + right * 1.2 + up * 0.35, r * 3.6, (r * 3, r * 2.4), 30 * k, centre, (0.96, 0.98, 1))
-    softbox("rim", -look + right * 0.7 + up * 1.0, r * 3.2, (r * 2.4, r * 1.2), 80 * k, centre)
+    softbox("key", look * 0.5 - right * 1.0 + up * 1.2, r * 3.2, (r * 2.6, r * 2.6), 95 * r * r, centre, (1, 0.99, 0.975))
+    softbox("fill", look * 0.8 + right * 1.1 + up * 0.4, r * 3.6, (r * 3, r * 2.4), 25 * r * r, centre, (0.98, 0.99, 1))
 
     camera = bpy.data.cameras.new("camera")
     camera.lens = view["lens"]
@@ -638,6 +820,15 @@ def studio(view, width, samples):
     flat = [c for q in points for c in (middle + (q - middle) * margin)]
     obj.location, _ = obj.camera_fit_coords(graph, flat)
 
+    # Slight depth of field, focused on the middle of the product: the f-number
+    # gives a blur of about 0.15 % of the frame width at the nearest and farthest points.
+    camera.dof.use_dof = True
+    distance = (middle - obj.location).length
+    camera.dof.focus_distance = distance
+    reach = max((q - middle).dot((middle - obj.location).normalized()) for q in points)
+    f, blur = camera.lens / 1000, camera.sensor_width / 1000 * 0.0015
+    camera.dof.aperture_fstop = max(1.4, f * f * reach / (blur * (distance - f) * (distance - reach)))
+
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
@@ -653,6 +844,8 @@ def studio(view, width, samples):
             break
     scene.cycles.samples = samples
     scene.cycles.use_denoising = True
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = 0.005
     scene.cycles.seed = 1
     scene.render.film_transparent = True
     scene.view_settings.view_transform = "AgX"
@@ -670,7 +863,7 @@ def studio(view, width, samples):
 
 def main():
     global STEEL, WELD, PANEL, CELL, FRAME, PIPE
-    out, samples, width, *names = sys.argv[sys.argv.index("--") + 1:]
+    out, samples, width, hdri, *names = sys.argv[sys.argv.index("--") + 1:]
     for name in names:
         product = PRODUCTS[name]
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -683,7 +876,7 @@ def main():
         PANEL = plain("panel", (0.16, 0.17, 0.18), 0.35)
         CELL = plain("cell", (0.016, 0.020, 0.026), 0.30)
         BUILD[name](product["parameters"])
-        studio(product["view"], int(width), int(samples))
+        studio(product["view"], int(width), int(samples), hdri)
         bpy.context.scene.render.filepath = str(Path(out) / f"{name}.png")
         bpy.ops.render.render(write_still=True)
         (Path(out) / f"{name}.ok").write_text(bpy.app.version_string)

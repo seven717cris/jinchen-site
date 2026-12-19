@@ -11,12 +11,14 @@ read "3D rendering — example design". Temporary files stay in .cache/.
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 from PIL import Image
@@ -34,11 +36,21 @@ from products import PRODUCTS  # noqa: E402
 CAPTION = "3D rendering — example design"
 GROUND = (229, 230, 231)  # neutral light grey
 WIDTHS = (1600, 800)
+# Light for every picture: an HDRI of an empty warehouse, CC0, downloaded once into .cache/.
+HDRI = {
+    "name": "Empty Warehouse 01",
+    "author": "Sergej Majboroda",
+    "source": "https://polyhaven.com/a/empty_warehouse_01",
+    "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+    "md5": "bc3fa539601289d2a176b5e8d3be1740",
+    "license": "CC0 1.0 (public domain), Poly Haven",
+}
 CHINA = datetime.timezone(datetime.timedelta(hours=8))  # dates follow the owner's calendar
 COMMENT = (
     "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; "
     "caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture "
-    "only, not a specification: never put them on the site); ownDesign (our declaration); renderedOn; blender."
+    "only, not a specification: never put them on the site); view; lighting (the HDRI used and its license); ownDesign "
+    "(our declaration); renderedOn; blender."
 )
 OWN_DESIGN = (
     "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. "
@@ -55,6 +67,18 @@ def find_blender():
     sys.exit("Blender not found. Install it, or set BLENDER to its program.")
 
 
+def hdri():
+    path = CACHE / "hdri" / Path(HDRI["file"]).name
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        request = urllib.request.Request(HDRI["file"], headers={"User-Agent": "render-script"})
+        data = urllib.request.urlopen(request, timeout=120).read()
+        if hashlib.md5(data).hexdigest() != HDRI["md5"]:
+            sys.exit("The HDRI download doesn't match its checksum.")
+        path.write_bytes(data)
+    return path
+
+
 def render(names, samples, width):
     temp = CACHE / "tmp"
     for folder in (OUT, temp):
@@ -67,7 +91,7 @@ def render(names, samples, width):
     }
     process = subprocess.Popen([
         find_blender(), "--background", "--factory-startup", "--python", str(HERE / "scene.py"),
-        "--", str(OUT), str(samples), str(width), *names,
+        "--", str(OUT), str(samples), str(width), str(hdri()), *names,
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     # The Store version starts Blender and may return at once, so wait for the files.
     limit = time.time() + 600 * len(names)
@@ -104,12 +128,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(PRODUCTS))
     parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--samples", type=int, help="override the number of samples")
     args = parser.parse_args()
     unknown = set(args.names) - set(PRODUCTS)
     if unknown:
         parser.error(f"unknown product: {', '.join(sorted(unknown))}")
     names = args.names or list(PRODUCTS)
-    render(names, 48 if args.draft else 512, 1000 if args.draft else 1920)
+    render(names, args.samples or (64 if args.draft else 1536), 1000 if args.draft else 1920)
     if args.draft:
         print("drafts in", OUT)
         return
@@ -124,6 +149,7 @@ def main():
             "script": "renders/build.py",
             "parameters": product["parameters"],
             "view": product["view"],
+            "lighting": HDRI,
             "ownDesign": OWN_DESIGN,
             "renderedOn": datetime.datetime.now(CHINA).date().isoformat(),
             "blender": (OUT / f"{name}.ok").read_text(),

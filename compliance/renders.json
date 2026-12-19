@@ -1,5 +1,5 @@
 {
-  "$comment": "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture only, not a specification: never put them on the site); ownDesign (our declaration); renderedOn; blender.",
+  "$comment": "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture only, not a specification: never put them on the site); view; lighting (the HDRI used and its license); ownDesign (our declaration); renderedOn; blender.",
   "renders": [
     {
       "id": "solar-ground-mount",
@@ -55,8 +55,16 @@
         "elevation": 17,
         "lens": 70
       },
+      "lighting": {
+        "name": "Empty Warehouse 01",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/empty_warehouse_01",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+        "md5": "bc3fa539601289d2a176b5e8d3be1740",
+        "license": "CC0 1.0 (public domain), Poly Haven"
+      },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
-      "renderedOn": "2026-12-15",
+      "renderedOn": "2026-12-19",
       "blender": "5.3.1"
     },
     {
@@ -110,8 +118,16 @@
         "elevation": 19,
         "lens": 75
       },
+      "lighting": {
+        "name": "Empty Warehouse 01",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/empty_warehouse_01",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+        "md5": "bc3fa539601289d2a176b5e8d3be1740",
+        "license": "CC0 1.0 (public domain), Poly Haven"
+      },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
-      "renderedOn": "2026-12-15",
+      "renderedOn": "2026-12-19",
       "blender": "5.3.1"
     },
     {
@@ -158,8 +174,16 @@
         "elevation": 26,
         "lens": 75
       },
+      "lighting": {
+        "name": "Empty Warehouse 01",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/empty_warehouse_01",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+        "md5": "bc3fa539601289d2a176b5e8d3be1740",
+        "license": "CC0 1.0 (public domain), Poly Haven"
+      },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
-      "renderedOn": "2026-12-15",
+      "renderedOn": "2026-12-19",
       "blender": "5.3.1"
     },
     {
@@ -192,8 +216,16 @@
         "elevation": 20,
         "lens": 80
       },
+      "lighting": {
+        "name": "Empty Warehouse 01",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/empty_warehouse_01",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+        "md5": "bc3fa539601289d2a176b5e8d3be1740",
+        "license": "CC0 1.0 (public domain), Poly Haven"
+      },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
-      "renderedOn": "2026-12-15",
+      "renderedOn": "2026-12-19",
       "blender": "5.3.1"
     },
     {
@@ -232,8 +264,16 @@
         "elevation": 27,
         "lens": 80
       },
+      "lighting": {
+        "name": "Empty Warehouse 01",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/empty_warehouse_01",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
+        "md5": "bc3fa539601289d2a176b5e8d3be1740",
+        "license": "CC0 1.0 (public domain), Poly Haven"
+      },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
-      "renderedOn": "2026-12-15",
+      "renderedOn": "2026-12-19",
       "blender": "5.3.1"
     }
   ]
