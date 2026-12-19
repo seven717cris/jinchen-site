@@ -38,18 +38,18 @@
   --line-strong: #9aa6af;
   --ink: #16212b;
   --ink-2: #56626d;
-  --deep: #1d2a35;
-  --deep-2: #253543;
-  --deep-line: #3a4a58;
+  --deep: #202935;
+  --deep-2: #283443;
+  --deep-line: #3d4958;
   --on-deep: #e8edf0;
   --on-deep-2: #a6b3be;
   --brand: #0b1784;
   --brand-hover: #08105e;
   --accent: var(--brand);
   --accent-on-deep: #afb6f4;
-  --band: #2f4b61;
+  --band: #3c4763;
   --on-band: #e8eef2;
-  --tint: #3e6a8a;
+  --tint: #54638e;
 }
 
 :root {
