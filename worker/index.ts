@@ -1,4 +1,5 @@
-import { cleanup, inquiry } from './inquiry';
+import { inquiry } from './inquiry';
+import { cleanup, retryPending } from './scheduled';
 import { download } from './links';
 import type { Env } from './types';
 
@@ -19,5 +20,6 @@ export default {
   },
   async scheduled(event: ScheduledController, env: Env) {
     await cleanup(env.DB, event.scheduledTime);
+    await retryPending(env, event.scheduledTime);
   },
 } satisfies ExportedHandler<Env>;

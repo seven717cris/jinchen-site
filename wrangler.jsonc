@@ -22,5 +22,5 @@
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "jinchen-inquiries" }],
   "vars": { "NOTIFIER": "console" },
-  "triggers": { "crons": ["12 3 * * *"] }
+  "triggers": { "crons": ["12 * * * *"] }
 }

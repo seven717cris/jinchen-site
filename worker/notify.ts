@@ -41,9 +41,9 @@ export class GraphNotifier implements Notifier {
       '', 'Message:', inquiry.message,
     ];
     if (files.length) {
-      lines.push('', 'Private downloads (expire 7 days after submission):');
+      lines.push('', 'Private downloads (expire 7 days after issue):');
       for (const [i, file] of files.entries()) {
-        const link = await fileLink(this.env.FILE_LINK_SECRET, this.origin, inquiry.id, i + 1, inquiry.createdAt);
+        const link = await fileLink(this.env.FILE_LINK_SECRET, this.origin, inquiry.id, i + 1);
         lines.push(file.name + ' (' + file.size + ' bytes)', link);
       }
     }

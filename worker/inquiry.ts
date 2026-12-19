@@ -1,5 +1,7 @@
-import { readSubmission, Rejection, type Upload } from './form';
-import { folder, ipHash } from './links';
+import { readSubmission, Rejection } from './form';
+import { UploadBatch } from './uploads';
+import { leaseUntil, recordDelivery } from './scheduled';
+import { ipHash } from './links';
 import { ConsoleNotifier, GraphNotifier } from './notify';
 import type { Env, Inquiry, StoredFile } from './types';
 
@@ -37,31 +39,24 @@ async function reserve(db: D1Database, id: string, hash: string, now: number) {
   }
 }
 
-async function store(db: D1Database, row: Inquiry, files: StoredFile[], hash: string) {
+async function store(db: D1Database, row: Inquiry, files: StoredFile[], hash: string, graph: boolean) {
   await db.prepare(
     'INSERT INTO inquiries (id, created_at, name, email, company, country, message, products, ' +
-    'configs_json, files_json, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'configs_json, files_json, ip_hash, attempts, retry_after) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
   ).bind(row.id, row.createdAt, row.name, row.email, row.company, row.country, row.message,
-    JSON.stringify(row.products), row.configs, JSON.stringify(files), hash).run();
+    JSON.stringify(row.products), row.configs, JSON.stringify(files), hash,
+    graph ? 1 : 0, leaseUntil(Date.now())).run();
 }
 
-async function accept(env: Env, origin: string, row: Inquiry, uploads: Upload[], hash: string) {
-  const files = uploads.map(({ name, part }, i) => ({
-    name, size: part.size, key: folder(row.id, row.createdAt) + (i + 1) + '-' + name,
-  }));
+async function accept(env: Env, origin: string, row: Inquiry, uploads: UploadBatch, hash: string) {
+  const files = uploads.files;
   await reserve(env.DB, row.id, hash, Date.parse(row.createdAt));
   let stored = false;
   let delivered = false;
   try {
-    for (const [i, file] of files.entries()) {
-      // Only one contiguous file buffer at a time, no binary data in D1.
-      const saved = await env.FILES.put(file.key, uploads[i].part.arrayBuffer, {
-        httpMetadata: { contentType: 'application/octet-stream' },
-      });
-      if (!saved) throw new Error('Upload failed');
-    }
+    await uploads.commit();
     try {
-      await store(env.DB, row, files, hash);
+      await store(env.DB, row, files, hash, env.NOTIFIER === 'graph');
       stored = true;
     } catch {
       console.error('Inquiry insert failed', row.id);
@@ -76,10 +71,10 @@ async function accept(env: Env, origin: string, row: Inquiry, uploads: Upload[],
     }
     // A console entry alone cannot recover a lost inquiry.
     if (!stored && !delivered) throw new Error('No durable delivery');
-    if (stored && (delivered || env.NOTIFIER === 'console')) {
+    if (stored) {
       try {
-        await env.DB.prepare('UPDATE inquiries SET status = ? WHERE id = ?')
-          .bind(delivered ? 'notified' : 'console', row.id).run();
+        if (env.NOTIFIER === 'graph') await recordDelivery(env.DB, row.id, 1, delivered, Date.now());
+        else await env.DB.prepare("UPDATE inquiries SET status='console', retry_after=NULL WHERE id=?").bind(row.id).run();
       } catch {
         console.error('Notification status update failed', row.id);
       }
@@ -102,14 +97,16 @@ export async function inquiry(request: Request, env: Env) {
   const html = /text\/html/i.test(acceptHeader) && !/application\/json/i.test(acceptHeader);
   const redirect = (path: string) => new Response(null, { status: 303, headers: { ...cache, Location: path } });
   const id = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const uploads = new UploadBatch(env.FILES, id, createdAt);
   try {
-    const form = await readSubmission(request);
+    const form = await readSubmission(request, uploads);
     if (form) {
       if (!env.FILE_LINK_SECRET) throw new Error('Missing signing key');
       await verify(env, url, form.token);
       const hash = await ipHash(env.FILE_LINK_SECRET, request.headers.get('CF-Connecting-IP') || 'unknown');
-      const row = { id, createdAt: new Date().toISOString(), ...form.inquiry };
-      await accept(env, url.origin, row, form.uploads, hash);
+      const row = { id, createdAt, ...form.inquiry };
+      await accept(env, url.origin, row, uploads, hash);
     }
     return html ? redirect('/thank-you/') : Response.json({ ok: true, id }, { headers: cache });
   } catch (err) {
@@ -124,13 +121,7 @@ export async function inquiry(request: Request, env: Env) {
       fields: Object.fromEntries(failure.errors.map(({ field, message }) => [field, message])),
     } : {};
     return Response.json({ ok: false, errors: failure.errors, ...aliases }, { status: failure.status, headers: cache });
+  } finally {
+    await uploads.abort();
   }
-}
-
-export async function cleanup(db: D1Database, now: number) {
-  await db.batch([
-    db.prepare("UPDATE inquiries SET files_json = '[]' WHERE files_json <> '[]' AND created_at < ?")
-      .bind(new Date(now - 90 * 24 * HOUR).toISOString()),
-    db.prepare('DELETE FROM inquiry_slots WHERE created_at <= ?').bind(now - HOUR),
-  ]);
 }

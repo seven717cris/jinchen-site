@@ -10,9 +10,15 @@ CREATE TABLE IF NOT EXISTS inquiries (
   configs_json TEXT,
   files_json TEXT NOT NULL DEFAULT '[]',
   ip_hash TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending'
+  status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error_at TEXT,
+  retry_after TEXT
 );
 CREATE INDEX IF NOT EXISTS inquiries_with_files ON inquiries(created_at) WHERE files_json <> '[]';
+
+CREATE INDEX IF NOT EXISTS inquiries_pending ON inquiries(created_at) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS inquiries_email ON inquiries(email COLLATE NOCASE);
 
 -- One conditional insert reserves a slot before any upload, including concurrent submissions.
 CREATE TABLE IF NOT EXISTS inquiry_slots (

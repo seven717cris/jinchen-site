@@ -187,7 +187,7 @@ Responses:
 
 Behavior: reserve a D1 rate-limit slot, write private R2 objects, insert in D1 and notify. If email fails, keep the row with `status = 'pending'` and return 200. If the insert fails but Graph accepts the email, return 200 and log the error.
 
-Bindings: `DB` (D1), `FILES` (private R2), `ASSETS` (static assets). See [the deployment checklist](docs/api-inquiry.md) for Wrangler secrets, Graph, the mandatory 90-day R2 lifecycle rule and the daily cleanup.
+Bindings: `DB` (D1), `FILES` (private R2), `ASSETS` (static assets). See [the deployment checklist](docs/api-inquiry.md) for Wrangler secrets, Graph, the mandatory 90-day R2 lifecycle rule, hourly retries and cleanup.
 
 ## 7. Who does what
 

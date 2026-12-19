@@ -1,8 +1,22 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { unstable_readConfig } from 'wrangler';
+import { productionEnv } from './production-env.mjs';
+import { deploymentErrors } from './deploy-check.mjs';
 
-if (readFileSync('wrangler.jsonc', 'utf8').includes('00000000-0000-0000-0000-000000000000')) {
-  console.error('Deployment blocked. Set the D1 database_id in wrangler.jsonc first.');
+let errors;
+try {
+  const config = unstable_readConfig({ config: 'wrangler.jsonc' });
+  errors = deploymentErrors(config);
+  const site = productionEnv().SITE_URL;
+  if (!errors.length && (!URL.canParse(site) || new URL(site).protocol !== 'https:' ||
+      config.vars.SITE_URL !== new URL(site).origin)) {
+    errors.push('Set vars.SITE_URL in wrangler.jsonc to the same HTTPS origin as the production SITE_URL for retry links.');
+  }
+} catch {
+  errors = ['Check wrangler.jsonc syntax and bindings.'];
+}
+if (errors.length) {
+  console.error('Deployment blocked.\n- ' + errors.join('\n- '));
   process.exit(1);
 }
 

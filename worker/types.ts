@@ -5,6 +5,7 @@ export interface Env {
   NOTIFIER: 'graph' | 'console';
   TURNSTILE_SECRET_KEY?: string;
   FILE_LINK_SECRET: string;
+  SITE_URL?: string;
   INQUIRY_TO?: string;
   GRAPH_TENANT_ID?: string;
   GRAPH_CLIENT_ID?: string;

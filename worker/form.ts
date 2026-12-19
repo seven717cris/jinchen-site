@@ -1,7 +1,5 @@
-import {
-  MaxFileSizeExceededError, MaxHeaderSizeExceededError, MaxPartsExceededError,
-  MaxTotalSizeExceededError, parseMultipartRequest, type MultipartPart,
-} from '@remix-run/multipart-parser';
+import { collect, LimitExceeded, multipart } from './multipart';
+import { StorageError, type UploadBatch } from './uploads';
 import type { FieldError, Inquiry } from './types';
 
 const MB = 1024 * 1024;
@@ -34,37 +32,22 @@ function matchesHeader(ext: string, bytes: Uint8Array) {
   }
 }
 
-// Only inspect the header. Keep chunks until the request has passed every gate.
-function safeName(part: MultipartPart) {
-  const leaf = (part.filename ?? '').normalize('NFKC').split(/[\\/]/).pop()!;
+function safeName(filename: string, header: Uint8Array) {
+  const leaf = filename.normalize('NFKC').split(/[\\/]/).pop()!;
   const dot = leaf.lastIndexOf('.');
   if (dot < 1) return null;
   const ext = leaf.slice(dot + 1).toLowerCase();
-  const header = new Uint8Array(Math.min(part.size, 4096));
-  let offset = 0;
-  for (const chunk of part.content) {
-    const slice = chunk.subarray(0, header.length - offset);
-    header.set(slice, offset);
-    offset += slice.length;
-    if (offset === header.length) break;
-  }
   if (!matchesHeader(ext, header)) return null;
   const stem = leaf.slice(0, dot).replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '');
   return (Array.from(stem).slice(0, 80).join('') || 'drawing') + '.' + ext;
 }
 
-export interface Upload {
-  name: string;
-  part: MultipartPart;
-}
-
 type Submission = {
   inquiry: Omit<Inquiry, 'id' | 'createdAt'>;
   token: string;
-  uploads: Upload[];
 };
 
-export async function readSubmission(request: Request): Promise<Submission | null> {
+export async function readSubmission(request: Request, uploads: UploadBatch): Promise<Submission | null> {
   if (!/^multipart\/form-data\s*;/i.test(request.headers.get('content-type') ?? '')) {
     throw new Rejection(415, 'media_type', [{ field: 'form', message: 'Use multipart/form-data.' }]);
   }
@@ -72,48 +55,68 @@ export async function readSubmission(request: Request): Promise<Submission | nul
 
   const fields = new Map<string, string>();
   const products: string[] = [];
-  const uploads: Upload[] = [];
   const errors: FieldError[] = [];
   const invalid = (field: string, message: string) => errors.push({ field, message });
   let total = 0;
   let count = 0;
   try {
-    const parts = parseMultipartRequest(request, {
-      maxFileSize: MAX_FILE, maxTotalSize: MAX_TOTAL + 65536, maxParts: 48, maxHeaderSize: 8192,
-    });
-    for await (const part of parts) {
-      const field = part.name;
-      if (field === 'website' && part.size) return null;
+    for await (const { field, filename, body } of multipart(request, MAX_TOTAL + MB)) {
       if (field === 'files') {
-        if (!part.filename && !part.size) continue; // Browser with no file selected.
-        total += part.size;
-        if (part.size > MAX_FILE || total > MAX_TOTAL) tooLarge();
-        if (++count > 5) {
-          if (count === 6) invalid('files', 'Attach up to five files.');
-          continue;
+        let size = 0;
+        async function* checked() {
+          for await (const chunk of body) {
+            size += chunk.length;
+            total += chunk.length;
+            if (size > MAX_FILE || total > MAX_TOTAL) tooLarge();
+            yield chunk;
+          }
         }
-        const name = safeName(part);
-        if (!name) invalid('files', 'Choose a PDF, DXF, STEP, STP, DWG, PNG or JPEG with matching contents.');
-        else uploads.push({ name, part });
+        const stream = checked();
+        const header = new Uint8Array(4096);
+        let offset = 0;
+        let rest: Uint8Array | undefined;
+        while (offset < header.length) {
+          const next = await stream.next();
+          if (next.done) break;
+          const slice = next.value.subarray(0, header.length - offset);
+          header.set(slice, offset);
+          offset += slice.length;
+          rest = next.value.subarray(slice.length);
+        }
+        if (!filename && !size) continue;
+        const name = safeName(filename ?? '', header.subarray(0, offset));
+        if (++count > 5 || !name) {
+          if (count === 6) invalid('files', 'Attach up to five files.');
+          if (!name) invalid('files', 'Choose a PDF, DXF, STEP, STP, DWG, PNG or JPEG with matching contents.');
+          for await (const _ of stream) { /* consume to the next boundary */ }
+        } else {
+          async function* chunks() {
+            yield header.subarray(0, offset);
+            if (rest?.length) yield rest;
+            yield* stream;
+          }
+          await uploads.stage(name, chunks());
+        }
         continue;
       }
-      if (!field || part.filename !== undefined) {
+      const bytes = await collect(body, 32768);
+      if (field === 'website' && bytes.length) return null;
+      if (!field || filename !== undefined) {
         invalid('files', 'Use the files field for drawings.');
         continue;
       }
-      if (part.size > 32768) tooLarge();
+      const text = decoder.decode(bytes);
       if (field === 'products') {
-        if (part.text.trim()) products.push(part.text.trim());
+        if (text.trim()) products.push(text.trim());
         continue;
       }
-      if (field === 'configs' && part.size > 8192) invalid('configs', 'Limit configurations to 8 KB.');
+      if (field === 'configs' && bytes.length > 8192) invalid('configs', 'Limit configurations to 8 KB.');
       if (fields.has(field)) invalid('form', 'Send each field only once.');
-      fields.set(field, field === 'configs' ? part.text : part.text.trim());
+      fields.set(field, field === 'configs' ? text : text.trim());
     }
   } catch (err) {
-    if (err instanceof Rejection) throw err;
-    if (err instanceof MaxFileSizeExceededError || err instanceof MaxTotalSizeExceededError
-      || err instanceof MaxHeaderSizeExceededError || err instanceof MaxPartsExceededError) tooLarge();
+    if (err instanceof Rejection || err instanceof StorageError) throw err;
+    if (err instanceof LimitExceeded) tooLarge();
     throw new Rejection(400, 'validation', [{ field: 'form', message: 'Send a complete multipart form.' }]);
   }
   const get = (field: string) => fields.get(field) || '';
@@ -140,6 +143,6 @@ export async function readSubmission(request: Request): Promise<Submission | nul
       name, email, message, company: get('company') || null, country: get('country') || null,
       products: [...new Set(products)], configs: get('configs') || null,
     },
-    token: get('cf-turnstile-response'), uploads,
+    token: get('cf-turnstile-response'),
   };
 }

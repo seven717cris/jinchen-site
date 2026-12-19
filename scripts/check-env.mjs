@@ -1,18 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
-import { parseEnv } from 'node:util';
-
-function productionEnv() {
-  const env = {};
-  for (const file of ['.env', '.env.local', '.env.production', '.env.production.local']) {
-    try {
-      Object.assign(env, parseEnv(readFileSync(file, 'utf8')));
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-  }
-  return { ...env, ...process.env };
-}
+import { productionEnv } from './production-env.mjs';
 
 // site.ts declares one literal email on its own line. Skip comments but keep
 // quoted strings intact (for example, URLs can contain two slashes).

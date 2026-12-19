@@ -40,9 +40,29 @@ HTML 提交失败返回 303 到 `/contact/?error=<code>`。关闭 JavaScript 后
 
 - 对 Cloudflare 提供的 IP 做独立用途的 HMAC-SHA256，只存摘要。D1 表 inquiry_slots 用一条条件插入预占名额，失败时释放。缺失 IP 的请求共用一个限流组。
 - 把文件写入私有 R2 的 `inq/{yyyy}/{mm}/{id}/{n}-{安全文件名}`，年月使用 UTC，序号从 1 开始。D1 表 inquiries 只存询盘及文件引用，结构见 [schema.sql](../worker/schema.sql)。
-- 先入库再通知。console 只记录编号和附件数，不发邮件。Graph 以纯文本发送摘要和下载链接，不附加文件。状态为 console、notified 或 pending。Graph 失败但入库成功仍返回成功，需人工查看 pending，当前没有自动重发。限流正常且只有询盘写入失败时，Graph 接受邮件也算成功。两者都失败会尝试删除本次 R2 对象并释放名额。
-- `GET /api/files/:id/:n?exp=&sig=` 用 HMAC-SHA256 签署路径和 Unix 秒级到期时间，提交后 7 天失效。签名错误、过期返回 403，文件不存在返回 404。成功仅提供禁止缓存的附件下载。持有链接即可下载，禁止记录完整 URL 或转发。轮换 FILE_LINK_SECRET 会使旧链接失效并重置 IP 分组。
-- 每日 UTC 03:12 清空超过 90 天记录的 files_json，保留其余询盘信息，清理已过期限流记录。文件本身由下面的 R2 生命周期规则删除。[Cloudflare 说明](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)指出实际清理通常在到期后 24 小时内完成。上线前核对隐私承诺和实际删除时间。
+- 先入库再通知。console 只记录编号和附件数，不发邮件。Graph 以纯文本发送摘要和下载链接，不附加文件。状态为 console、notified 或 pending。Graph 失败但入库成功仍返回成功，进入下方的自动重试流程。限流正常且只有询盘写入失败时，Graph 接受邮件也算成功。两者都失败会尝试删除本次 R2 对象并释放名额。
+- `GET /api/files/:id/:n?exp=&sig=` 用 HMAC-SHA256 签署路径和 Unix 秒级到期时间，签发后 7 天失效，过期时间不能超过当前时间加 7 天。按 D1 文件记录找存储路径，缺少记录时仅在最近 90 天的 R2 月份前缀内查找对应编号，不从签名反推月份。签名错误、过期返回 403，文件不存在返回 404。成功仅提供禁止缓存的附件下载。持有链接即可下载，禁止记录完整 URL 或转发。轮换 FILE_LINK_SECRET 会使旧链接失效并重置 IP 分组。
+- 图纸保存 90 天，询盘记录保存 2 年，客户可要求提前删除。期限从询盘创建时刻计算。定时任务每小时清空到期的 files_json，删除早于两个日历年前的询盘及其限流记录，并清理超过一小时的限流记录。到达 90 天立即拒绝正常下载。R2 实体文件由下方生命周期规则清理。[Cloudflare 说明](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)指出实际清理通常在到期后 24 小时内完成。上线前核对隐私承诺和实际删除时间。
+
+### 上传与通知重试
+
+- 请求按 multipart 边界增量读取，文件只检查前 4096 字节。每 64 KiB 一段，最多缓存当前 5 MiB 分片，分片通过 [FixedLengthStream](https://developers.cloudflare.com/workers/runtime-apis/streams/transformstream/) 写入 R2。小于等于 64 KiB 的文件等到校验通过才写入。大文件只有在整张表单、验证码和限流通过后才合并，失败会撤销未完成分片。保留 20 / 50 MB 限制。R2 应保留中止未完成分片的清理规则，以处理进程中断。
+- 首次通知计入 attempts。每小时 UTC 第 12 分钟，Graph 模式按上次失败时间和创建时间选出近 7 天的 pending，最多 20 条。持续未送达满 72 小时即转 failed，停止自动重试。last_error_at 只存最近失败时间。retry_after 是 15 分钟的发送占用期限，防止两个任务同时领取。发送成功转 notified，表示 Graph 已接受请求，仍需检查退信。邮件送出后若 D1 写回中断，恢复后可能重复通知，按询盘 ID 去重。
+- 每个工作班次查看 D1 的 pending、failed 和邮件退信，按创建时间跟进。48 小时人工报价需有人负责，不能等到 72 小时才处理。D1 写入失败而 Graph 兜底成功的记录只能在通知中找回，需按邮件中的 ID 人工检查 R2 和邮箱。
+- 旧库和新库都执行同一迁移命令。脚本先执行 schema.sql，再检查表结构，只补缺少的列，保留已有数据。远端上线前先备份 D1，再执行迁移，最后发布新 Worker。
+
+### 本地管理命令
+
+使用 Node 24 和已登录正确账户的 Wrangler。默认操作远端。仅测试本地时在末尾加 `--local`，PowerShell 请把 npm 的分隔符写成 `'--'`，并核对确认提示中的目标环境。下面的占位符需换成实际参数。
+
+```sh
+npm run inquiry:links -- <inquiry-id>
+npm run inquiry:delete -- <email>
+```
+
+- 续签时在受控终端进程里注入正式 SITE_URL 和与 Worker 一致的 FILE_LINK_SECRET，完成后清除。命令通过 Wrangler 读取 D1，逐个核对 R2 对象，保留原序号，只输出仍存在且在 90 天内的文件链接。Wrangler 的读取结果直接丢弃，不生成本地图纸。新链接有效期 7 天，不能延长图纸保留时间。不要保存终端输出或把链接放进工单。
+- 核实请求人身份后按完整邮箱匹配，忽略 ASCII 字母大小写。先列出 ID、创建时间、图纸数量。仅输入小写 `yes` 才处理所列快照。逐条标记 deleting，先删 R2，再删限流记录和询盘。正在发送的记录会拒绝删除，等待发送结束后重新执行。中断时保留未完成条目的引用，可重新执行并再次核对。完成后再查询一次，检查有无新增记录。
+- 删除命令只覆盖能从 D1 找到的询盘及文件。Graph 邮件、退信、D1 未入库的兜底图纸和电脑下载副本须由负责人另行核对处理。电脑下载副本按同一 90 天期限删除，已经合作的按业主确认的例外另行管理，站点 R2 不自动延期。
 
 ## 本地运行
 
@@ -57,9 +77,9 @@ curl -H "Accept: application/json" -F "name=Test" -F "email=buyer@example.org" -
 ## 首次生产部署清单
 
 1. `npx wrangler login`，确认账户与域名。创建私有 R2 桶 **jinchen-inquiries**，关闭公共访问，不给桶绑定域名。在桶的生命周期规则中为前缀 `inq/` 设置 90 天后删除，或执行一次 `npm run r2:lifecycle`。用 `npx wrangler r2 bucket lifecycle list jinchen-inquiries` 核对规则。单独部署 Worker 不会创建这条规则。
-2. 创建 D1 数据库 **jinchen-inquiries**，将 UUID 填入 [wrangler.jsonc](../wrangler.jsonc) 的 database_id，执行 `npm run db:migrate:remote`。确认 Worker **jinchen-site** 绑定 DB、FILES 和 ASSETS，定时触发器为 `12 3 * * *`。
+2. 创建 D1 数据库 **jinchen-inquiries**，将 UUID 填入 [wrangler.jsonc](../wrangler.jsonc) 的 database_id，执行 `npm run db:migrate:remote`。确认 Worker **jinchen-site** 绑定 DB、FILES 和 ASSETS，定时触发器为 `12 * * * *`。
 3. 为正式域名创建 Turnstile 组件，构建环境设置 SITE_URL（真实 HTTPS 地址）、PUBLIC_TURNSTILE_SITE_KEY、PUBLIC_PREVIEW=false。由前端维护者填好 src/data/site.ts 中的 site.email。
-4. 在正确账户下用以下命令逐项交互输入密钥，不把值放进命令行、代码、日志或公开构建变量。FILE_LINK_SECRET 使用密码管理器生成的独立高熵随机密钥。前两项是公开站点必需的，其余五项在启用 Graph 前设置。
+4. 在正确账户下用以下命令逐项交互输入密钥，不把值放进命令行、代码、日志或公开构建变量。FILE_LINK_SECRET 使用密码管理器生成的独立高熵随机密钥。正式上线前七项都要设置。
 
 ```sh
 npx wrangler secret put TURNSTILE_SECRET_KEY
@@ -71,6 +91,6 @@ npx wrangler secret put GRAPH_CLIENT_SECRET
 npx wrangler secret put GRAPH_SENDER
 ```
 
-5. 邮箱开通前保持 console 并人工查看 D1。开通后在 Microsoft Entra 配置[应用凭证](https://learn.microsoft.com/en-us/graph/auth-v2-service)及 [Graph sendMail](https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0) 的 Mail.Send 应用权限，限制发件邮箱范围。把 wrangler.jsonc 中 NOTIFIER 切换为 graph 后重新部署。
-6. 生产构建必须走 `npm run build`，不得直接运行 `astro build`。部署运行 `npm run deploy`，它会拒绝占位 D1 ID，强制关闭预览并重新执行生产构建，成功后发布 Worker 与 dist 静态文件。
+5. 邮箱开通前仅用 console 做本地测试。开通后在 Microsoft Entra 配置[应用凭证](https://learn.microsoft.com/en-us/graph/auth-v2-service)及 [Graph sendMail](https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0) 的 Mail.Send 应用权限，限制发件邮箱范围。把 wrangler.jsonc 中 vars.NOTIFIER 切换为 graph，并将 vars.SITE_URL 设置为与生产构建一致的 HTTPS 源地址（无路径、无结尾斜杠），用于定时重试的文件链接。
+6. 生产构建必须走 `npm run build`，不得直接运行 `astro build`。部署运行 `npm run deploy`，它会拒绝 console、全零或缺少的 D1 ID、错误的 R2 绑定，并用 Wrangler 查询 jinchen-inquiries 生命周期。查询失败、规则停用、前缀不是精确的 inq/、未设置 90 天对象过期或重试网址不一致都会停止。通过后强制关闭预览并重新执行生产构建，成功后才发布 Worker 与 dist。不得直接调用 wrangler deploy 绕过这些检查。
 7. 在 Workers & Pages → jinchen-site → Settings → Domains & Routes 给 **Worker** 添加正式自定义域名。核对 DNS、HTTPS、Turnstile 允许的域名和 SITE_URL 一致。使用无敏感内容的图纸验证提交、D1、R2、通知、下载及过期拒绝，确认后开放真实询盘。

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
-import { cleanup } from '../inquiry';
+import { cleanup, retryPending } from '../scheduled';
 import { fileLink } from '../links';
 import schema from '../schema.sql?raw';
 import type { Env, StoredFile } from '../types';
@@ -80,7 +80,7 @@ afterEach(() => {
 
 function graph() {
   Object.assign(config, {
-    NOTIFIER: 'graph', INQUIRY_TO: 'sales@site.test', GRAPH_TENANT_ID: crypto.randomUUID(),
+    NOTIFIER: 'graph', SITE_URL: origin, INQUIRY_TO: 'sales@site.test', GRAPH_TENANT_ID: crypto.randomUUID(),
     GRAPH_CLIENT_ID: crypto.randomUUID(), GRAPH_CLIENT_SECRET: crypto.randomUUID(), GRAPH_SENDER: 'sender@site.test',
   });
 }
@@ -248,7 +248,7 @@ it('keeps a pending row when mail fails and rolls back partial R2 writes', async
   const put = bucket.put.bind(bucket);
   let calls = 0;
   config.FILES = {
-    put: async (key: string, value: ArrayBuffer) => {
+    put: async (key: string, value: ReadableStream) => {
       if (++calls === 2) throw new Error('offline');
       return put(key, value);
     },
@@ -277,4 +277,86 @@ it('removes old references without deleting newer references or contact records'
   expect((await row())!.files_json).toBe(record.files_json);
   await cleanup(db, created + 91 * day);
   expect((await row())!.files_json).toBe('[]');
+});
+
+it('claims a failed notification once across concurrent cron events', async () => {
+  graph();
+  delete config.GRAPH_CLIENT_ID;
+  expect((await submit(form(1))).status).toBe(200);
+  expect(await row()).toMatchObject({ status: 'pending', attempts: 1, last_error_at: expect.any(String) });
+  graph();
+  const now = Date.now() + 3600000;
+  await Promise.all([retryPending(config, now), retryPending(config, now)]);
+  expect(await row()).toMatchObject({ status: 'notified', attempts: 2 });
+  expect(network.mock.calls.filter(([url]) => String(url).includes('sendMail'))).toHaveLength(1);
+  expect(mail!.message.body.content).toContain(origin + '/api/files/');
+});
+
+it('limits each run to 20, excludes old inquiries and stops after three days', async () => {
+  graph();
+  const now = Date.now();
+  const insert = db.prepare("INSERT INTO inquiries (id,created_at,name,email,message,ip_hash) VALUES(?,?,'A','a@site.test','Quote this','h')");
+  for (let i = 0; i < 23; i++) {
+    const age = i === 22 ? 8 : i === 21 ? 3 : 1;
+    await insert.bind(crypto.randomUUID(), new Date(now - age * day).toISOString()).run();
+  }
+  await retryPending(config, now);
+  const counts = await db.prepare('SELECT status, count(*) AS n FROM inquiries GROUP BY status ORDER BY status').all();
+  expect(counts.results).toEqual([{ status: 'failed', n: 2 }, { status: 'notified', n: 20 }, { status: 'pending', n: 1 }]);
+  delete config.GRAPH_CLIENT_ID;
+  await retryPending(config, now + day);
+  expect(await db.prepare("SELECT attempts,last_error_at FROM inquiries WHERE status='pending'").first())
+    .toEqual({ attempts: 1, last_error_at: new Date(now + day).toISOString() });
+  await retryPending(config, now + 2 * day);
+  expect(await db.prepare("SELECT id FROM inquiries WHERE status='pending'").first()).toBeNull();
+});
+
+it('removes only records older than two calendar years and their slots', async () => {
+  await submit();
+  await db.prepare("UPDATE inquiries SET created_at='2024-02-28T12:00:00.000Z'").run();
+  const now = Date.parse('2026-02-28T12:00:00Z');
+  await db.prepare('UPDATE inquiry_slots SET created_at=?').bind(now).run();
+  await cleanup(db, now);
+  expect(await row()).not.toBeNull();
+  await cleanup(db, now + 1);
+  expect(await row()).toBeNull();
+  expect(await db.prepare('SELECT * FROM inquiry_slots').first()).toBeNull();
+});
+
+it('reissues for an earlier month and checks both age and maximum expiry', async () => {
+  await submit(form(1));
+  const { id } = (await row())!;
+  const created = new Date(Date.now() - 45 * day).toISOString();
+  const key = 'inq/' + created.slice(0, 7).replace('-', '/') + '/' + id + '/1-part.pdf';
+  await bucket.put(key, pdf);
+  await db.prepare('UPDATE inquiries SET created_at=?,files_json=?').bind(created, JSON.stringify([{ key }])).run();
+  const link = await fileLink(config.FILE_LINK_SECRET, origin, id, 1);
+  const response = await worker.fetch(new Request(link), config);
+  expect(response.status).toBe(200);
+  expect(new TextDecoder().decode(await response.arrayBuffer())).toBe(pdf);
+  const future = await fileLink(config.FILE_LINK_SECRET, origin, id, 1, new Date(Date.now() + day).toISOString());
+  expect((await worker.fetch(new Request(future), config)).status).toBe(403);
+  await db.prepare("UPDATE inquiries SET created_at='2001-01-01T00:00:00.000Z'").run();
+  expect((await worker.fetch(new Request(link), config)).status).toBe(404);
+});
+
+it('preserves an uneven final R2 part byte for byte', async () => {
+  const data = form();
+  const content = pdf + 'a'.repeat(5 * 1024 * 1024 + 41);
+  data.append('files', new File([content], 'drawing.pdf'));
+  expect((await submit(data)).status).toBe(200);
+  const file = await bucket.get((await objects())[0]);
+  expect(await file!.text()).toBe(content);
+});
+
+it('aborts staged parts on a late honeypot or failed verification', async () => {
+  const data = form();
+  data.append('files', new File([pdf, new Uint8Array(100000)], 'drawing.pdf'));
+  data.set('website', 'trap');
+  expect((await submit(data)).status).toBe(200);
+  data.delete('website');
+  data.delete('cf-turnstile-response');
+  expect((await submit(data)).status).toBe(400);
+  expect(await objects()).toEqual([]);
+  expect(await row()).toBeNull();
 });
