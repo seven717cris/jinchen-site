@@ -19,6 +19,7 @@ export function setUpFileField(root: HTMLElement) {
   const list = root.querySelector<HTMLUListElement>('.up-list')!;
   const error = root.querySelector<HTMLElement>('#e-files')!;
   const live = root.querySelector<HTMLElement>('.up-live')!;
+  const email = root.dataset.email ?? '';
   let items: Item[] = [];
 
   const announce = (text: string) => (live.textContent = text);
@@ -55,7 +56,7 @@ export function setUpFileField(root: HTMLElement) {
   const count = () => `${items.length} of ${MAX_FILES} files attached.`;
 
   const add = (files: File[]) => {
-    const { accepted, errors } = checkFiles(items.map((i) => i.file), files);
+    const { accepted, errors } = checkFiles(items.map((i) => i.file), files, email);
     const added = accepted.map((file): Item => {
       const item: Item = { file, row: document.createElement('li'), abort: new AbortController() };
       buildRow(item, () => remove(item), announce);
@@ -127,7 +128,7 @@ function buildRow({ file, row, abort }: Item, onRemove: () => void, announce: (t
   button.addEventListener('click', onRemove);
   head.append(name, size, button);
   const host = el('div', 'up-view');
-  host.dataset.kind = extension === 'stp' ? 'step' : extension;
+  host.dataset.kind = extension;
   const bar = el('progress', 'up-progress');
   bar.setAttribute('aria-label', `Preview of ${file.name}`);
   bar.hidden = true;
@@ -162,18 +163,12 @@ function buildRow({ file, row, abort }: Item, onRemove: () => void, announce: (t
 }
 
 async function preview(extension: string, context: PreviewContext): Promise<string> {
-  // The two parsers and three.js are separate files, fetched only here.
+  // The DXF reader is a separate file, fetched only here.
   const load = <T>(module: Promise<T>) =>
     module.catch(() => {
       throw new PreviewNote(NOT_LOADED);
     });
   switch (extension) {
-    case 'step':
-    case 'stp': {
-      context.progress('Loading the 3D viewer…', 0);
-      const { stepPreview } = await load(import('./step'));
-      return stepPreview(context);
-    }
     case 'dxf': {
       context.progress('Reading the drawing…', null);
       const { dxfPreview } = await load(import('./dxf'));

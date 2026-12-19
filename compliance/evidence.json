@@ -217,6 +217,25 @@
       "summary": "Notification emails carry signed links that expire after 7 days, never the files. Drawings downloaded from those links to our computers are deleted 90 days after the inquiry, as the stored files are; the owner deletes them by hand each month (docs/handoff.md). Replaces the 18 Dec 2026 wording."
     },
     {
+      "id": "commitment-upload-limits",
+      "claim": "commitment",
+      "text": "PDF, DXF, DWG, PNG or JPG. Up to 5 files and 5 MB in total. For 3D models or files over 5 MB, please email sales@jinchenindustrial.com.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-19",
+      "document": null,
+      "files": [
+        "src/scripts/upload/rules.ts",
+        "src/data/site.ts",
+        "src/components/FileField.astro",
+        "src/pages/inquiry/failed.astro",
+        "src/pages/privacy.astro",
+        "src/pages/what-we-make.astro",
+        "src/pages/factory.astro"
+      ],
+      "summary": "File types and sizes the inquiry form takes. The site stays on the Cloudflare Workers Free plan (10 ms CPU per request), so the form takes 2D drawings and images only, 5 MB in total; STEP and other 3D models are not accepted and go to the sales address by email. Replaces the earlier PDF/DXF/STEP/STP/DWG/PNG/JPG list with 20 MB per file and 50 MB in total. The Worker must enforce the same limits (reviewer)."
+    },
+    {
       "id": "privacy-processors",
       "claim": "commitment",
       "text": "The website, the inquiry database and the files you attach are stored on Cloudflare's network. Notification emails about your inquiry are sent through Microsoft 365.",

@@ -59,7 +59,8 @@
 - 域名 jinchenindustrial.com **已在 Cloudflare 注册**；sales@jinchenindustrial.com **已能登录**。
 - 上线配置已做（2026-12-19）：R2、D1、Turnstile、Worker secrets 都在 Cloudflare 上，网站邮箱已填；**还没部署，域名还没切换**。
 - 2026-12-19 第二轮：隐私政策保留期改为"提交之日起 24 个月"，询盘页加无脚本提示，新增 `/inquiry/sent/` 和 `/inquiry/failed/`，复核了后端（[复核报告](review/backend-review.md)）。
-- 还缺：共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、Workers 计划和 FILE_LINK_SECRET（业主）、Worker 跳转地址和 `wrangler.jsonc` 待写入项（审查方）、部署和域名切换、律师审阅。
+- 业主决定暂不支持 3D、留在免费计划：询盘页只收 PDF、DXF、DWG、PNG、JPG，合计 5 MB，3D 模型和大文件发邮件。
+- 还缺：共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、FILE_LINK_SECRET（业主）、Worker 上传限制改成 5 MB（审查方）、Worker 跳转地址和 `wrangler.jsonc` 待写入项（审查方）、部署和域名切换、律师审阅。
 
 ### 问题 5：下一步要做什么？
 
@@ -67,8 +68,8 @@
 
 - 开发方处理两份审查报告的上线前问题，复核 `9912b1f` 的询盘后端和部署脚本。业主核对隐私时限和人工值班安排。
 - 审查方写正式的合规检查工具。
-- 业主运行 `exo-scope.ps1`：建共享邮箱 sales@ 并限制发信；决定是否开 Workers 付费计划；用密码管理器重新生成 FILE_LINK_SECRET；请律师看合同第 12.6 条。
-- 审查方按[后端复核](review/backend-review.md)改跳转地址和验证码顺序，写入 `wrangler.jsonc` 待写入项。
+- 业主运行 `exo-scope.ps1`：建共享邮箱 sales@ 并限制发信；用密码管理器重新生成 FILE_LINK_SECRET；请律师看合同第 12.6 条。
+- 审查方按[后端复核](review/backend-review.md)改跳转地址和验证码顺序，把 Worker 上传限制改成 5 MB、不收 STEP，写入 `wrangler.jsonc` 待写入项。
 - 审查方完成审查后，开发方写入待写入项，再按[域名方案](domain-plan.md)部署。
 - 全部走完"上线前检查清单"，**业主同意后才上线**。
 
@@ -107,6 +108,7 @@
 | 询盘页 `<noscript>` 提示和备用邮箱；新增 `/inquiry/sent/`、`/inquiry/failed/`（不进搜索），`/thank-you/` 301 到 `/inquiry/sent/` | 开发方 |
 | `renders/build.py`：每次使用 HDRI 都核对 MD5，不符就删除重下；下载先写 `.part`，核对通过才替换 | 开发方 |
 | 复核审查方 `9912b1f`：[复核报告](review/backend-review.md)，2 项必须修、2 项应该修 | 开发方 |
+| 询盘页暂不支持 3D：去掉 STEP/STP 上传和 3D 预览，删除 three.js、occt-import-js（含 WASM）及其许可文件和 `_headers` 里的 unsafe-eval 例外；上传改为最多 5 个、合计 5 MB，超限提示给出 sales@；询盘页、失败页、FAQ、隐私页、工厂页写明"For 3D models or files over 5 MB, please email sales@jinchenindustrial.com"，登记为 `commitment-upload-limits`（2026-12-19） | 开发方 |
 | 上线配置（2026-12-19，未部署）：网站邮箱 sales@jinchenindustrial.com；Cloudflare API 令牌（最小权限）；R2 bucket `jinchen-inquiries`（`inq/` 90 天删除）；D1 `jinchen-inquiries` 已建表；Turnstile 站点，公开站点密钥写入 `.env`；Entra 应用 `jinchen-site-notify`；Worker `jinchen-site` 的 7 个 secrets 全部存好。详见[密钥清单](secrets-checklist.md)和[域名方案](domain-plan.md) | 开发方、业主 |
 
 ### 进行中
@@ -119,7 +121,7 @@
 
 | 优先级 | 事项 | 负责 |
 | --- | --- | --- |
-| 1 | **决定是否开 Workers 付费计划（$5/月）**：免费计划每次请求只有 10 ms CPU，实测 50 MB 上传约需 55 ms（[复核](review/backend-review.md#1-免费计划下大图纸上传会超出-cpu-上限)）。不开就要把上传上限降到约 5 MB | 业主 |
+| 1 | **Worker 的上传限制改成和前端一致**：最多 5 个、合计 5 MB，不再接受 .step/.stp；同时改 `docs/api-inquiry.md` 和 Worker 测试。前端已改（2026-12-19），见下面"暂不支持 3D" | 审查方 |
 | 1 | 用密码管理器重新生成 FILE_LINK_SECRET 并存进 Worker（现在的值没有人保管，续签链接用不了） | 业主 |
 | 1 | Worker 跳转改为 `/inquiry/sent/` 和 `/inquiry/failed/?error=<code>`；收到 Turnstile 令牌再接收文件（[复核](review/backend-review.md)） | 审查方；Turnstile 挪到附件前由开发方配合 |
 | 1 | 30 天答复的承诺和 48 小时报价的值班人，业主确认 | 业主 |
@@ -135,9 +137,18 @@
 
 ### 每月例行（业主，上线后每月第一周）
 
-1. **清理下载到电脑里的客户图纸**：从通知邮件链接下载的图纸，询盘满 90 天就删除。订单需要的图纸除外，把它们移到订单文件夹。下载文件夹、桌面和微信、邮件附件的保存位置都要看。
+1. **清理下载到电脑里的客户图纸**：从通知邮件链接下载的图纸，以及买家直接发邮件来的图纸和 3D 文件，询盘满 90 天就删除。订单需要的图纸除外，把它们移到订单文件夹。下载文件夹、桌面和微信、邮件附件的保存位置都要看。
 2. **检查未处理的询盘**：sales@ 共享邮箱里每封询盘通知都要有回复，超过 48 小时没回复的马上处理。再请开发方或审查方查一次 D1 里状态为 `failed` 或长期 `pending` 的询盘（通知没发出去的），逐条跟进。
 3. 客户要求删除数据的，运行 `npm run inquiry:delete -- <邮箱>`，再手动删掉邮箱和电脑里的对应邮件和图纸。
+
+### 暂不支持 3D，留在免费计划（业主 2026-12-19 决定）
+
+- **决定**：询盘表单只收 PDF、DXF、DWG、PNG、JPG，最多 5 个、合计 5 MB；3D 模型和超过 5 MB 的文件请买家发邮件到 sales@。不开 Workers 付费计划。
+- **原因**：Cloudflare Workers 免费计划每次请求只有 10 ms CPU。Worker 要逐字节解析上传的表单，实测 1 MB 约 1 ms，50 MB 约 55 ms（[复核](review/backend-review.md#1-免费计划下大图纸上传会超出-cpu-上限)）。5 MB 约 5 ms，留有余量。
+- **以后要恢复 3D 和大文件，有两个方案**：
+  1. **开 Workers 付费计划**（$5/月，每次请求默认 30 秒 CPU）。把 `rules.ts` 和 Worker 的上限改回去，从 git 历史恢复 `src/scripts/upload/step.ts`、`step.worker.ts`、three.js、occt-import-js 和 `_headers` 里给 STEP 读取器的单独策略（删除提交见本轮 commit）。改动最小。
+  2. **改为浏览器直传 R2**：Worker 只做验证码核对，并签发一个有时限的 R2 上传地址（预签名 URL）；文件由浏览器直接传到 R2，不经过 Worker 的 CPU。免费计划也能收大文件，但要重写上传流程、R2 的 CORS 设置，并处理上传了却没提交的文件。
+- 买家用邮件发来的 3D 文件不在网站的 90 天自动删除范围内，要按"每月例行"手动清理（业主确认见第 3 节）。
 
 ## 3. 等待业主确认的事项
 
@@ -146,6 +157,7 @@
 3. 审阅隐私政策全文。保留期已按业主要求改为提交之日起 24 个月，"浏览器类型"已删除；30 天答复仍需确认。指定 48 小时报价的值班人和替补。
 4. 已经合作的客户，图纸要在 90 天内另存一份，因为系统会自动全部删掉。由谁负责另存，请业主指定。
 5. WhatsApp 号码和工厂英文地址要不要放上网站。
+6. 买家用邮件发到 sales@ 的图纸和 3D 文件，是否也按"询盘后 90 天删除，合作的除外"处理。网站上"Files are deleted 90 days after your inquiry"的说法读起来也包括它们。
 
 ## 4. 上线前检查清单
 
@@ -154,7 +166,7 @@
 - [x] 域名 jinchenindustrial.com 在 Cloudflare 注册（2026-12-18 业主告知）
 - [x] 正式网址 SITE_URL：https://www.jinchenindustrial.com，根域名 301 跳到 www（2026-12-19）
 - [ ] Microsoft 365 邮箱开通（2026-12-19 已能登录），sales@ 改成共享邮箱，DNS 记录（MX、SPF、DKIM、DMARC）生效，收发都测过（业主）
-- [ ] Workers 付费计划已开，或上传上限已降到免费计划能处理的大小（业主决定）
+- [ ] 上传上限 5 MB、不收 3D（业主 2026-12-19 决定留在免费计划）：前端已改；Worker 待审查方改（审查方）
 - [ ] Cloudflare 部署：Worker、正式域名、HTTPS（审查方）
 - [x] R2 私有存储、D1 数据库、全部密钥就位（2026-12-19；`wrangler.jsonc` 的 database_id 还待写入）
 - [ ] Turnstile 防机器人验证，在正式域名上测过（审查方）
@@ -176,6 +188,7 @@
 
 | 日期 | 决定 | 理由 |
 | --- | --- | --- |
+| 2026-12-19 | 暂不支持 3D 图纸，不开 Workers 付费计划；上传最多 5 个、合计 5 MB，3D 模型和大文件发邮件到 sales@ | 免费计划每次请求 10 ms CPU，实测 50 MB 约需 55 ms；以后可开付费计划或改为浏览器直传 R2 |
 | 2026-12-19 | sales@ 改为共享邮箱（显示名 JINCHEN Sales），yangcheng@ 有 FullAccess 和 SendAs；应用的发信范围只含 sales@ | sales@ 原是个人邮箱的别名，范围匹配不到；即使匹配到也等于把个人邮箱交给应用 |
 | 2026-12-19 | 询盘记录从提交之日起保留 24 个月；通知邮件只含下载链接、不含附件 | 与后端清理一致；数据库不记录"最后联系" |
 | 2026-12-19 | 正式网址用 www.jinchenindustrial.com，根域名 301 跳 www；Cloudflare 用最小权限 API 令牌而不是 wrangler login；Graph 发信权限不在 Entra 授予，改用 Exchange 应用 RBAC 只限 sales@ | 业主要求；wrangler login 回调失败；Entra 授予的 Mail.Send 对所有邮箱有效 |

@@ -45,9 +45,9 @@ These come from a signed supply agreement with an existing OEM customer and from
 
 ## 3. Stack and hosting
 
-- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D decoration, no video, no stock photos, no scripts from other servers (owner's decision). One exception, asked for by the owner on 15 Dec 2026: the inquiry page previews a buyer's own STEP file in 3D.
-- Drawing uploads on the inquiry page (`src/components/FileField.astro`, `src/scripts/upload/`): previews are made in the visitor's browser and nothing is sent before the form is. STEP uses `occt-import-js` (LGPL-2.1, a separate .wasm file) and `three`, DXF uses `dxf-parser`; each loads only when such a file is picked, so other pages carry none of it. Limits live in `rules.ts` and must match the Worker. Licenses: `public/licenses/`.
-- `occt-import-js` builds functions at run time, so `public/_headers` gives its worker (`/_astro/workers/step.worker/*`) its own policy with 'unsafe-eval'. Never add 'unsafe-eval' to the policy of the pages.
+- Astro 7, static output, TypeScript strict. No UI framework; small vanilla scripts per component (header menu, motion band, statement, process story, inquiry form). No 3D decoration, no video, no stock photos, no scripts from other servers (owner's decision). The 3D preview of STEP files (added 15 Dec 2026) was removed on 19 Dec 2026: the site stays on the Workers Free plan, and 3D models go to the sales address by email.
+- Drawing uploads on the inquiry page (`src/components/FileField.astro`, `src/scripts/upload/`): previews are made in the visitor's browser and nothing is sent before the form is. DXF uses `dxf-parser`, loaded only when a DXF file is picked, so other pages carry none of it; PDF and images use the browser itself; DWG is accepted without a preview. Limits live in `rules.ts` (5 files, 5 MB in total, no 3D models; owner, 19 Dec 2026) and must match the Worker. Licenses: `public/licenses/`.
+- Never add 'unsafe-eval' to the content security policy in `public/_headers`.
 - Fonts: Archivo variable, self-hosted in `public/fonts/` (SIL OFL, license file included). No third-party font or analytics requests.
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Production deployment must build with `npm run build`. Never invoke `astro build` directly. That bypasses the production checks in `scripts/check-env.mjs`.
@@ -156,7 +156,7 @@ The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the 
 
 `POST /api/inquiry`, implemented in `worker/`.
 
-Request: `multipart/form-data`, with and without JavaScript. The full contract is in [docs/api-inquiry.md](docs/api-inquiry.md); where the two differ, that file wins. Up to 5 files as `files`, 20 MB each and 50 MB in total. With JavaScript the form asks for JSON (`Accept: application/json`).
+Request: `multipart/form-data`, with and without JavaScript. The full contract is in [docs/api-inquiry.md](docs/api-inquiry.md); where the two differ, that file wins. Up to 5 files as `files`, 5 MB in total (owner, 19 Dec 2026: Workers Free plan; the Worker still allows 20 MB each and 50 MB in total until the reviewer changes it). With JavaScript the form asks for JSON (`Accept: application/json`).
 
 The site promises that files are deleted 90 days after the inquiry unless the two companies go on to work together, and that they are never shared (`drawingPrivacy` in `src/data/site.ts`). The deletion must work before the form goes live. Notification emails carry links that expire, not files, but any copy someone downloads to a computer falls under the same promise.
 
@@ -170,7 +170,7 @@ The site promises that files are deleted 90 days after the inquiry unless the tw
 | products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field, and as an empty one (`products=`) when nothing is chosen: treat that as no value, not as an error |
 | quantity | string | optional, max 200 |
 | message | string | required, 10 to 5000 chars |
-| files | file[] | optional, max 5: .pdf .dxf .step .stp .dwg .png .jpg .jpeg. Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
+| files | file[] | optional, max 5, 5 MB in total: .pdf .dxf .dwg .png .jpg .jpeg (.step and .stp dropped on 19 Dec 2026; the Worker still accepts them until the reviewer changes it). Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
 | consent | "true" | required by the browser form; if sent to the API it must be "true" |
 | configs | string | optional, up to 8192 bytes; reserved for the configurator |
 | website | string | honeypot; must be empty |

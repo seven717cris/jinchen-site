@@ -1,3 +1,5 @@
+import { FORMATS, MAX_FILES, MAX_TOTAL_MB } from '../scripts/upload/rules';
+
 /**
  * Company facts used across the site. Values set to null are hidden on the
  * page until filled in. Only put facts here that the company can back up.
@@ -274,6 +276,14 @@ export const drawingPrivacy =
  */
 export const fileCopies =
   'Our notification email carries private download links, not the files themselves. Copies we download to our own computers to prepare your quote are deleted on the same schedule, unless we go on to work together.';
+/**
+ * Owner, 19 Dec 2026: the form takes 2D drawings only, 5 MB in total (Workers
+ * Free plan, see rules.ts). Registered in compliance/evidence.json. Pages that
+ * can link the address use `largeFilesLead` followed by a mailto link.
+ */
+export const uploadLimits = `${FORMATS}. Up to ${MAX_FILES} files and ${MAX_TOTAL_MB} MB in total.`;
+export const largeFilesLead = `For 3D models or files over ${MAX_TOTAL_MB} MB, please email`;
+export const largeFiles = `${largeFilesLead} ${site.email ?? 'us'}.`;
 /** Owner, 19 Dec 2026; the Worker deletes inquiry records two years after they are sent. */
 export const recordRetention =
   'We keep inquiry records for 24 months from the day you send them, then delete them.';
@@ -294,6 +304,7 @@ export const faqs: { q: string; a: string }[] = [
   { q: 'How are the parts packed?', a: commitments.packing },
   { q: 'Can we see the goods before they ship?', a: `Yes. ${commitments.photos}` },
   { q: 'Which documents can you supply?', a: 'Material test reports and inspection reports.' },
+  { q: 'Which files can I send?', a: `${uploadLimits} ${largeFiles}` },
   { q: 'What happens after I send a drawing?', a: replyPromise },
   { q: 'Who sees my drawings?', a: drawingPrivacy },
 ];

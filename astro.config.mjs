@@ -29,7 +29,7 @@ export default defineConfig({
   vite: {
     worker: {
       format: 'es',
-      // One folder per worker: public/_headers gives the STEP reader its own policy.
+      // One folder per worker (the DXF reader), so a worker can get its own headers if needed.
       rollupOptions: { output: { entryFileNames: '_astro/workers/[name]/[hash].js' } },
     },
   },

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { drawingPrivacy, fileCopies, recordRetention, site } from '../data/site';
+import { drawingPrivacy, fileCopies, largeFilesLead, recordRetention, site, uploadLimits } from '../data/site';
 
 // TODO(owner): have this policy reviewed before launch, and set the date
 // to the day it takes effect.
@@ -47,6 +47,16 @@ const updated = 'December 19, 2026';
       <li>the products, quantities and requirements you describe</li>
       <li>drawings and other files you attach</li>
     </ul>
+    <p>
+      The form accepts {uploadLimits}
+      {
+        site.email && (
+          <>
+            {' '}{largeFilesLead} <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </>
+        )
+      }
+    </p>
     <p>
       To protect the form from spam we also record a one-way hash of your IP address, and the form
       runs an automated check from Cloudflare Turnstile.

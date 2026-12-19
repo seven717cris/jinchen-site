@@ -11,7 +11,8 @@
 - 位置：`worker/multipart.ts:18–55`、`worker/uploads.ts:51–66`。每个字节都要经过 JavaScript 查找分隔符，再复制进 64 KiB 缓冲区。
 - 复现：在本机 Node 24 里直接运行 `worker/multipart.ts`，用 64 KiB 分块模拟网络送来的请求，按 `UploadBatch.stage` 的方式复制。JIT 预热后测得：1 MB 约 1 ms，5 MB 约 5.5 ms，20 MB 约 19 ms，5 个 10 MB 文件（50 MB）约 53–56 ms。脚本在 `.cache/scratch/bench-multipart.mts`，不在仓库里。
 - 影响：Workers 免费计划每个请求只有 10 ms CPU，账户目前没有开 Workers 付费计划。超过约 10 MB 的上传很可能以错误 1102 失败，访客只能看到失败。表单承诺单个 20 MB、合计 50 MB。Cloudflare 服务器和本机速度不同，但数量级差距足以说明问题。
-- 建议：业主决定是否开通 Workers 付费计划（$5/月，默认每个请求 30 秒 CPU）。不开就要把上传上限降到约 5 MB，同时修改前端 `rules.ts`、Worker 和页面文案。无论哪种，上线前都要在正式环境实测一次 50 MB 上传。
+- 建议：业主决定是否开通 Workers 付费计划（$5/月，默认每个请求 30 秒 CPU）。不开就要把上传上限降到约 5 MB，同时修改前端 `rules.ts`、Worker 和页面文案。
+- **业主决定（2026-12-19）**：留在免费计划，暂不支持 3D，最多 5 个、合计 5 MB。前端已改；Worker 的限制和 STEP 类型待审查方改。上线前在正式环境实测一次 5 MB 上传。
 
 ### 2. 图纸链接签名密钥没有人保管（开发方的配置问题）
 

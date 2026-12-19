@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { replyPromise, site } from '../../data/site';
+import { largeFilesLead, replyPromise, site } from '../../data/site';
+import { MAX_TOTAL_MB } from '../../scripts/upload/rules';
 
 // The Worker sends a plain form post here when it can't accept it (for
 // example the spam check couldn't run without JavaScript). Static page: the
@@ -29,8 +30,15 @@ import { replyPromise, site } from '../../data/site';
     }
     <p class="muted">
       This can happen when the spam check can't finish, for example with JavaScript turned off, or when
-      the files are too large to send.
+      the files come to more than {MAX_TOTAL_MB} MB in total.
     </p>
+    {
+      site.email && (
+        <p>
+          {largeFilesLead} <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      )
+    }
     <div class="actions">
       {
         site.email && (
