@@ -48,20 +48,30 @@
           1700,
           35
         ],
-        "panel_columns": 3
+        "panel_columns": 5
       },
       "view": {
-        "azimuth": -52,
-        "elevation": 17,
-        "lens": 70
+        "hdri": "hausdorf_meadow",
+        "eye": 1600,
+        "lens": 35,
+        "azimuth": 125,
+        "zinc": 0.64,
+        "ground": "grass",
+        "pier": 120
       },
       "lighting": {
-        "name": "Empty Warehouse 01",
-        "author": "Sergej Majboroda",
-        "source": "https://polyhaven.com/a/empty_warehouse_01",
-        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
-        "md5": "bc3fa539601289d2a176b5e8d3be1740",
-        "license": "CC0 1.0 (public domain), Poly Haven"
+        "name": "Hausdorf Meadow",
+        "author": "Grzegorz Wronkowski",
+        "source": "https://polyhaven.com/a/hausdorf_meadow",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/hausdorf_meadow_8k.hdr",
+        "md5": "311621f3cb43bdc9518e0edd8cec6ac5",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [
+          98,
+          152
+        ],
+        "checked": "TODO",
+        "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
@@ -114,17 +124,27 @@
         "pipe_overhang": 420
       },
       "view": {
+        "hdri": "overcast_industrial_courtyard",
+        "eye": 1600,
+        "lens": 45,
         "azimuth": -40,
-        "elevation": 19,
-        "lens": 75
+        "zinc": 0.7,
+        "ground": "paving",
+        "pier": 120
       },
       "lighting": {
-        "name": "Empty Warehouse 01",
-        "author": "Sergej Majboroda",
-        "source": "https://polyhaven.com/a/empty_warehouse_01",
-        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
-        "md5": "bc3fa539601289d2a176b5e8d3be1740",
-        "license": "CC0 1.0 (public domain), Poly Haven"
+        "name": "Overcast Industrial Courtyard",
+        "author": "Grzegorz Wronkowski",
+        "source": "https://polyhaven.com/a/overcast_industrial_courtyard",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/overcast_industrial_courtyard_8k.hdr",
+        "md5": "25847d1eb3f83c5a13697d7aaa71ae26",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [
+          14,
+          58
+        ],
+        "checked": "TODO",
+        "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
@@ -170,17 +190,28 @@
         ]
       },
       "view": {
+        "hdri": "rooftop_day",
+        "eye": 1600,
+        "lens": 45,
         "azimuth": -48,
-        "elevation": 26,
-        "lens": 75
+        "zinc": 0.72,
+        "ground": "concrete",
+        "pier": 120,
+        "drop": 450
       },
       "lighting": {
-        "name": "Empty Warehouse 01",
-        "author": "Sergej Majboroda",
-        "source": "https://polyhaven.com/a/empty_warehouse_01",
-        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
-        "md5": "bc3fa539601289d2a176b5e8d3be1740",
-        "license": "CC0 1.0 (public domain), Poly Haven"
+        "name": "Rooftop Day",
+        "author": "Greg Zaal",
+        "source": "https://polyhaven.com/a/rooftop_day",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/rooftop_day_8k.hdr",
+        "md5": "063b4ffc6731008ba124a6d6f92b5766",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [
+          15,
+          59
+        ],
+        "checked": "Whole panorama looked at: a car with a readable number plate (265-277 degrees), a person and another car (200-206), glass balustrades at the roof edge and painted lettering (315-334) are never in frame; the camera is tilted down so the roof edge stays out of the picture. The part used (15-59 degrees) shows only the concrete roof deck with painted lines and shadows; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+        "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
@@ -212,17 +243,29 @@
         "tie_bar": 12
       },
       "view": {
+        "hdri": "construction_yard",
+        "eye": 1600,
+        "lens": 50,
         "azimuth": -35,
-        "elevation": 20,
-        "lens": 80
+        "zinc": 0.72,
+        "ground": "concrete",
+        "pad": 100,
+        "pad_size": 1000,
+        "drop": 350
       },
       "lighting": {
-        "name": "Empty Warehouse 01",
+        "name": "Construction Yard",
         "author": "Sergej Majboroda",
-        "source": "https://polyhaven.com/a/empty_warehouse_01",
-        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
-        "md5": "bc3fa539601289d2a176b5e8d3be1740",
-        "license": "CC0 1.0 (public domain), Poly Haven"
+        "source": "https://polyhaven.com/a/construction_yard",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/construction_yard_8k.hdr",
+        "md5": "51610a28e9ca3a0ee0eddf27de1a1724",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [
+          140,
+          180
+        ],
+        "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera is tilted down so the building and its entrance railings stay out of the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+        "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
@@ -260,17 +303,28 @@
         "flange_stiffener_offset": 55
       },
       "view": {
+        "hdri": "empty_warehouse_01",
+        "eye": 1600,
+        "lens": 50,
         "azimuth": -38,
-        "elevation": 27,
-        "lens": 80
+        "zinc": 0.9,
+        "ground": "concrete",
+        "pier": 150,
+        "pier_margin": 100
       },
       "lighting": {
         "name": "Empty Warehouse 01",
         "author": "Sergej Majboroda",
         "source": "https://polyhaven.com/a/empty_warehouse_01",
-        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr",
-        "md5": "bc3fa539601289d2a176b5e8d3be1740",
-        "license": "CC0 1.0 (public domain), Poly Haven"
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/empty_warehouse_01_8k.hdr",
+        "md5": "e9b9598e7152834f4682a8f1aaf06af9",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [
+          302,
+          342
+        ],
+        "checked": "TODO",
+        "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
@@ -287,31 +341,85 @@
       "md5": "311621f3cb43bdc9518e0edd8cec6ac5",
       "license": "CC0 1.0 (public domain), Poly Haven",
       "faces": [
-        101,
-        149
+        98,
+        152
       ],
-      "checked": "Overcast grass field. The part in the picture holds grass, bare trees, spruces and sky only. The rest of the panorama (houses, parked cars, a fence, a pylon) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+      "checked": "Whole panorama looked at: houses, parked cars, a fence and a power pylon lie between 180 and 360 degrees and are never in frame. The part used (98-152 degrees) shows only grass, bare trees and overcast sky; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
       "checkedOn": "2026-12-18",
       "usedBy": [
         "solar-ground-mount"
       ]
     },
     {
-      "id": "abandoned_tank_farm_03",
-      "name": "Abandoned Tank Farm 03",
-      "author": "Sergej Majboroda",
-      "source": "https://polyhaven.com/a/abandoned_tank_farm_03",
-      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/abandoned_tank_farm_03_8k.hdr",
-      "md5": "5b10cd2ad8a97ad8e6bd65b969e87a9b",
+      "id": "overcast_industrial_courtyard",
+      "name": "Overcast Industrial Courtyard",
+      "author": "Grzegorz Wronkowski",
+      "source": "https://polyhaven.com/a/overcast_industrial_courtyard",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/overcast_industrial_courtyard_8k.hdr",
+      "md5": "25847d1eb3f83c5a13697d7aaa71ae26",
       "license": "CC0 1.0 (public domain), Poly Haven",
       "faces": [
-        111,
-        159
+        14,
+        58
       ],
-      "checked": "Bare yard of a disused industrial site in sun. The part in the picture holds the yard, heaps of earth, brick sheds with closed doors, a long brick building, a masonry wall and bare trees; a small sign over the shed doors is out of focus and can't be read. The rest of the panorama (an old truck, a fence, graffiti on a hall) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+      "checked": "Whole panorama looked at: a traffic cone near 8 degrees, crowd barriers at 69-80, outside stairs with railings at 80-100, a lattice tower at 135-150 and a mesh fence at 180-270 are never in frame. The part used (14-58 degrees) shows clean concrete paving and the plain wall of an industrial hall with a downpipe; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
       "checkedOn": "2026-12-18",
       "usedBy": [
         "pipe-supports-racks"
+      ]
+    },
+    {
+      "id": "rooftop_day",
+      "name": "Rooftop Day",
+      "author": "Greg Zaal",
+      "source": "https://polyhaven.com/a/rooftop_day",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/rooftop_day_8k.hdr",
+      "md5": "063b4ffc6731008ba124a6d6f92b5766",
+      "license": "CC0 1.0 (public domain), Poly Haven",
+      "faces": [
+        15,
+        59
+      ],
+      "checked": "Whole panorama looked at: a car with a readable number plate (265-277 degrees), a person and another car (200-206), glass balustrades at the roof edge and painted lettering (315-334) are never in frame; the camera is tilted down so the roof edge stays out of the picture. The part used (15-59 degrees) shows only the concrete roof deck with painted lines and shadows; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+      "checkedOn": "2026-12-18",
+      "usedBy": [
+        "rooftop-equipment-supports"
+      ]
+    },
+    {
+      "id": "construction_yard",
+      "name": "Construction Yard",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/construction_yard",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/construction_yard_8k.hdr",
+      "md5": "51610a28e9ca3a0ee0eddf27de1a1724",
+      "license": "CC0 1.0 (public domain), Poly Haven",
+      "faces": [
+        140,
+        180
+      ],
+      "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera is tilted down so the building and its entrance railings stay out of the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+      "checkedOn": "2026-12-18",
+      "usedBy": [
+        "anchor-bolt-cages"
+      ]
+    },
+    {
+      "id": "empty_warehouse_01",
+      "name": "Empty Warehouse 01",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/empty_warehouse_01",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/empty_warehouse_01_8k.hdr",
+      "md5": "e9b9598e7152834f4682a8f1aaf06af9",
+      "license": "CC0 1.0 (public domain), Poly Haven",
+      "faces": [
+        302,
+        342
+      ],
+      "checked": "Whole panorama looked at: a ramp structure at 190-250 degrees is never in frame. The part used (302-342 degrees) shows only the concrete floor of the empty hall; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+      "checkedOn": "2026-12-18",
+      "usedBy": [
+        "base-embedded-plates"
       ]
     }
   ]

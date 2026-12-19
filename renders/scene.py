@@ -5,6 +5,7 @@ Writes OUT/<name>.png and OUT/<name>.ok when done. A product with a "scene" stan
 in a real place (its HDRI is the background); the others get a see-through
 background that build.py fills with gray.
 """
+import json
 import math
 import random
 import sys
@@ -20,6 +21,8 @@ from products import HDRIS, PRODUCTS  # noqa: E402
 
 MM = 0.001
 STEEL = WELD = PANEL = CELL = FRAME = PIPE = None
+FEET = []  # foot plates of the product: centre, size, thickness and holes (mm)
+CONTACTS = []  # points where the product meets its base, for the close-ups (mm)
 RNG = random.Random(7)  # the same picture on every run
 HALL = "empty_warehouse_01_2k.hdr"  # studio light for products without a scene
 
@@ -466,7 +469,271 @@ def foot_plate(x, y, size, tube_w, tube_h, holes=18):
     inset = 32
     spots = [(sx * (w / 2 - inset), sy * (h / 2 - inset), holes) for sx in (-1, 1) for sy in (-1, 1)]
     plate(w, h, t, at(x, y, 0), spots)
+    FEET.append({"x": x, "y": y, "w": w, "h": h, "t": t, "holes": spots})
     weld_box(x, y, t, tube_w, tube_h)
+
+
+# Ground ---------------------------------------------------------------------
+# In a real place each foot plate stands on a concrete pier and is held down by
+# four anchor bolts; the pier shows its age a little and the ground around it
+# takes dust, fine cracks or grass, and a narrow dark line where they meet.
+
+class Graph:
+    """Small helper for building shader node trees."""
+
+    def __init__(self, tree):
+        self.n, self.link = tree.nodes, tree.links
+
+    def put(self, socket, value):
+        if isinstance(value, bpy.types.NodeSocket):
+            self.link.new(value, socket)
+        else:
+            socket.default_value = value
+
+    def new(self, kind, **inputs):
+        node = self.n.new(kind)
+        for key, value in inputs.items():
+            self.put(node.inputs[key], value)
+        return node
+
+    def math(self, op, a, b=0.0):
+        node = self.n.new("ShaderNodeMath")
+        node.operation = op
+        self.put(node.inputs[0], a)
+        self.put(node.inputs[1], b)
+        return node.outputs[0]
+
+    def ramp(self, value, start, stop, low=0.0, high=1.0, smooth=False):
+        node = self.n.new("ShaderNodeMapRange")
+        if smooth:
+            node.interpolation_type = "SMOOTHSTEP"
+        for key, v in (("Value", value), ("From Min", start), ("From Max", stop), ("To Min", low), ("To Max", high)):
+            self.put(node.inputs[key], v)
+        return node.outputs["Result"]
+
+    def noise(self, vector, scale, detail=2.0):
+        return self.new("ShaderNodeTexNoise", Vector=vector, Scale=scale, Detail=detail).outputs["Fac"]
+
+    def mix(self, factor, a, b):
+        node = self.n.new("ShaderNodeMix")
+        node.data_type = "RGBA"
+        self.put(node.inputs[0], factor)
+        self.put(node.inputs[6], a)
+        self.put(node.inputs[7], b)
+        return node.outputs[2]
+
+    def rgb(self, r, g, b):
+        node = self.n.new("ShaderNodeCombineColor")
+        for i, v in enumerate((r, g, b)):
+            self.put(node.inputs[i], v)
+        return node.outputs[0]
+
+    def where(self):
+        """Object coordinates, shifted per object so no two parts look alike."""
+        info = self.n.new("ShaderNodeObjectInfo")
+        shift = self.n.new("ShaderNodeVectorMath")
+        shift.operation = "ADD"
+        self.link.new(self.n.new("ShaderNodeTexCoord").outputs["Object"], shift.inputs[0])
+        self.link.new(self.math("MULTIPLY", info.outputs["Random"], 30), shift.inputs[1])
+        return shift.outputs[0]
+
+
+def concrete(name, tone, dirt):
+    """Cast concrete: patchy gray, worn lighter on the edges, soiled at the foot,
+    darker where something sits close against it."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    g = Graph(mat.node_tree)
+    bsdf = g.n["Principled BSDF"]
+    where = g.where()
+    value = g.math("ADD", tone, g.ramp(g.noise(where, 3.5, 3), 0.3, 0.7, -0.05, 0.05))
+    value = g.math("ADD", value, g.ramp(g.noise(where, 160, 2), 0.3, 0.7, -0.035, 0.035))
+    colour = g.rgb(value, g.math("MULTIPLY", value, 0.985), g.math("MULTIPLY", value, 0.955))
+    # Edges: where the rounded normal turns away from the flat one.
+    bevel = g.new("ShaderNodeBevel", Radius=0.010)
+    bevel.samples = 8
+    flat = g.n.new("ShaderNodeNewGeometry")
+    dot = g.n.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    g.link.new(bevel.outputs[0], dot.inputs[0])
+    g.link.new(flat.outputs["Normal"], dot.inputs[1])
+    edge = g.ramp(dot.outputs["Value"], 0.995, 0.94)
+    wear = g.math("MULTIPLY", edge, g.ramp(g.noise(where, 40, 4), 0.42, 0.6))
+    colour = g.mix(wear, colour, g.rgb(g.math("ADD", value, 0.07), g.math("ADD", value, 0.065), g.math("ADD", value, 0.055)))
+    # Soil splashed up the foot, uneven.
+    height = g.n.new("ShaderNodeSeparateXYZ")
+    g.link.new(flat.outputs["Position"], height.inputs[0])
+    low = g.math("MULTIPLY", g.ramp(height.outputs["Z"], 0.0, 0.075, 1.0, 0.0, True), g.ramp(g.noise(where, 14, 5), 0.3, 0.72, 0.25, 0.95))
+    colour = g.mix(low, colour, dirt)
+    # Contact darkening close to other surfaces.
+    shade = g.new("ShaderNodeAmbientOcclusion", Distance=0.03)
+    shade.samples = 16
+    dark = g.ramp(shade.outputs["AO"], 0.0, 1.0, 0.22, 1.0)
+    scale = g.n.new("ShaderNodeVectorMath")
+    scale.operation = "SCALE"
+    g.link.new(colour, scale.inputs[0])
+    g.link.new(dark, scale.inputs["Scale"])
+    g.link.new(scale.outputs[0], bsdf.inputs["Base Color"])
+    g.put(bsdf.inputs["Roughness"], g.math("ADD", 0.86, g.math("MULTIPLY", low, -0.05)))
+    g.put(bsdf.inputs["Specular IOR Level"], 0.35)
+    pits = g.new("ShaderNodeTexVoronoi", Vector=where, Scale=260)
+    bump = g.new("ShaderNodeBump", Strength=0.35, Distance=0.0012,
+                 Height=g.math("ADD", g.noise(where, 90, 4), g.ramp(pits.outputs["Distance"], 0.0, 0.08, -0.6, 0.0)))
+    g.link.new(bevel.outputs[0], bump.inputs["Normal"])
+    g.link.new(bump.outputs[0], bsdf.inputs["Normal"])
+    return mat
+
+
+def grime(name, half, spread, dust, amount, cracks):
+    """A see-through decal round the foot of a pier: dust fading outwards, a few
+    fine cracks, and a narrow dark line right at the pier."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    g = Graph(mat.node_tree)
+    out = g.n["Material Output"]
+    g.n.remove(g.n["Principled BSDF"])
+    where = g.new("ShaderNodeTexCoord").outputs["Object"]
+    xyz = g.n.new("ShaderNodeSeparateXYZ")
+    g.link.new(where, xyz.inputs[0])
+    away = g.math("MAXIMUM", g.math("SUBTRACT", g.math("ABSOLUTE", xyz.outputs["X"]), half[0]),
+                  g.math("SUBTRACT", g.math("ABSOLUTE", xyz.outputs["Y"]), half[1]))
+    seam = g.math("MULTIPLY", g.ramp(away, 0.0, 0.008, 1.0, 0.0, True), 0.8)
+    dusty = g.math("MULTIPLY", g.ramp(away, 0.0, spread, 1.0, 0.0, True), g.ramp(g.noise(where, 16, 4), 0.3, 0.75))
+    dusty = g.math("MULTIPLY", dusty, amount)
+    bent = g.n.new("ShaderNodeMix")
+    bent.data_type = "VECTOR"
+    g.put(bent.inputs[0], 0.08)
+    g.link.new(where, bent.inputs[4])
+    g.link.new(g.new("ShaderNodeTexNoise", Vector=where, Scale=7).outputs["Color"], bent.inputs[5])
+    cell = g.new("ShaderNodeTexVoronoi", Vector=bent.outputs[1], Scale=6)
+    cell.feature = "DISTANCE_TO_EDGE"
+    line = g.ramp(cell.outputs["Distance"], 0.0, 0.010, 1.0, 0.0)
+    near = g.math("MULTIPLY", g.ramp(away, 0.01, spread * 1.6, 1.0, 0.0), g.ramp(g.noise(where, 5, 2), 0.45, 0.62))
+    crack = g.math("MULTIPLY", g.math("MULTIPLY", line, near), cracks)
+
+    def diffuse(colour):
+        node = g.n.new("ShaderNodeBsdfDiffuse")
+        node.inputs["Color"].default_value = (*colour, 1)
+        return node.outputs[0]
+
+    shader = g.n.new("ShaderNodeBsdfTransparent").outputs[0]
+    for factor, colour in ((dusty, dust), (crack, (0.035, 0.034, 0.032)), (seam, (0.025, 0.024, 0.022))):
+        mix = g.n.new("ShaderNodeMixShader")
+        g.put(mix.inputs[0], factor)
+        g.link.new(shader, mix.inputs[1])
+        g.link.new(diffuse(colour), mix.inputs[2])
+        shader = mix.outputs[0]
+    g.link.new(shader, out.inputs["Surface"])
+    return mat
+
+
+def grass_material():
+    mat = bpy.data.materials.new("grass")
+    mat.use_nodes = True
+    g = Graph(mat.node_tree)
+    bsdf = g.n["Principled BSDF"]
+    spot = g.n.new("ShaderNodeNewGeometry").outputs["Position"]
+    colour = g.mix(g.ramp(g.noise(spot, 9, 3), 0.3, 0.7), (0.075, 0.082, 0.032, 1), (0.165, 0.145, 0.072, 1))
+    g.link.new(colour, bsdf.inputs["Base Color"])
+    g.put(bsdf.inputs["Roughness"], 0.6)
+    g.put(bsdf.inputs["Subsurface Weight"], 0.0)
+    g.put(bsdf.inputs["Transmission Weight"], 0.15)
+    return mat
+
+
+def grass(cx, cy, hx, hy, count, material):
+    """Blades of grass round a rectangle, most of them close to it (all in mm)."""
+    verts, faces = [], []
+    for _ in range(count):
+        side, k = RNG.random() * 4, RNG.uniform(-1, 1)
+        if side < 1:
+            px, py, nx, ny = k * hx, hy, 0, 1
+        elif side < 2:
+            px, py, nx, ny = k * hx, -hy, 0, -1
+        elif side < 3:
+            px, py, nx, ny = hx, k * hy, 1, 0
+        else:
+            px, py, nx, ny = -hx, k * hy, -1, 0
+        gap = RNG.random() ** 2.2 * 120 - 4
+        bx, by = px + nx * gap, py + ny * gap
+        tall = RNG.uniform(30, 115) * (1.0 - min(gap, 100) / 220)
+        wide = RNG.uniform(2.2, 4.2)
+        yaw = RNG.uniform(0, 2 * math.pi)
+        lean = RNG.uniform(0.15, 0.6)
+        tx, ty = math.cos(yaw), math.sin(yaw)
+        sx, sy = -ty * wide / 2, tx * wide / 2
+        o = len(verts)
+        mid = tall * 0.55
+        verts += [(bx - sx, by - sy, -2), (bx + sx, by + sy, -2),
+                  (bx - sx * 0.7 + tx * lean * mid * 0.4, by - sy * 0.7 + ty * lean * mid * 0.4, mid),
+                  (bx + sx * 0.7 + tx * lean * mid * 0.4, by + sy * 0.7 + ty * lean * mid * 0.4, mid),
+                  (bx + tx * lean * tall, by + ty * lean * tall, tall * (1 - lean * 0.25))]
+        faces += [(o, o + 1, o + 3, o + 2), (o + 2, o + 3, o + 4)]
+    mesh = bpy.data.meshes.new("grass")
+    mesh.from_pydata([(x * MM + cx * MM, y * MM + cy * MM, z * MM) for x, y, z in verts], [], faces)
+    obj = add_mesh(mesh, Matrix.Identity(4), material, 180)
+    obj["no_fit"] = True
+    return obj
+
+
+def stud(x, y, z0, z1, d, pitch, threaded):
+    """Anchor bolt from inside the concrete (z0) to its chamfered tip (z1), threaded at the top."""
+    r, root = d / 2, d / 2 - pitch * 0.6
+    c = d * 0.12
+    lathe([(root, 0), (root, z1 - z0 - c), (r - c, z1 - z0)], at(x, y, z0), 48, smooth=25)
+    mesh = thread(threaded, d, pitch)
+    for v in mesh.vertices:
+        reach = (r - c + v.co.z / MM) * MM
+        radial = Vector((v.co.x, v.co.y))
+        if radial.length > reach:
+            radial = radial.normalized() * max(reach, root * MM)
+            v.co.x, v.co.y = radial
+    add_mesh(mesh, at(x, y, z1, rx=180), STEEL, 50)
+
+
+def decal(cx, cy, w, h, spread, material):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(cx * MM, cy * MM, 0.0004))
+    obj = bpy.context.object
+    # Size the mesh itself, so the shader's object coordinates are in metres.
+    obj.data.transform(Matrix.Diagonal(((w + 2 * spread) * MM, (h + 2 * spread) * MM, 1, 1)))
+    obj.data.materials.append(material)
+    obj.visible_shadow = False
+    obj["no_fit"] = True
+    return obj
+
+
+def ground_up(setting):
+    """Stands the product on concrete: a pier under each foot plate, or a pad."""
+    kind = setting.get("ground", "concrete")
+    grassy = kind == "grass"
+    dust = (0.085, 0.07, 0.05) if grassy else (0.30, 0.285, 0.26)
+    pier_concrete = concrete("pier", setting.get("concrete", 0.19), (0.075, 0.062, 0.045, 1) if grassy else (0.17, 0.16, 0.145, 1))
+    lift = setting.get("pier", setting.get("pad", 0))
+    for obj in list(bpy.context.scene.objects):
+        obj.location.z += lift * MM
+    blades = grass_material() if grassy else None
+    spread = 110
+    if "pad" in setting:  # a lean-concrete pad the whole product stands on
+        size = setting["pad_size"]
+        extrude(rect(size, size, 20), lift + 60, at(0, 0, -60), bevel=8, material=pier_concrete)
+        decal(0, 0, size, size, spread * 2, grime("pad grime", (size / 2 * MM, size / 2 * MM), spread * 2 * MM, dust, 0.8, 0.9))
+        return
+    for foot in FEET:
+        x, y, w, h, t = foot["x"], foot["y"], foot["w"], foot["h"], foot["t"]
+        size = max(w, h) + 2 * setting.get("pier_margin", 80)
+        extrude(rect(size, size, 12), lift + 80, at(x, y, -80), bevel=9, material=pier_concrete)
+        decal(x, y, size, size, spread, grime("grime", (size / 2 * MM, size / 2 * MM), spread * MM, dust,
+                                              0.9 if grassy else 0.7, 0.0 if grassy else 1.0))
+        if grassy:
+            grass(x, y, size / 2, size / 2, 900, blades)
+        for dx, dy, hole in foot["holes"]:
+            d = 30 if hole >= 32 else 24 if hole >= 26 else 16
+            pitch = {16: 2.0, 24: 3.0, 30: 3.5}[d]
+            top = lift + t
+            show = t + d * 0.14 + d * 0.82 + 2.5 * pitch + d * 0.12  # 2–3 turns above the nut
+            stud(x + dx, y + dy, lift - 70, top + show - t, d, pitch, show + 6)
+            nut(x + dx, y + dy, top, d)
+        CONTACTS.append((x, y, lift))
 
 
 # Products -------------------------------------------------------------------
@@ -512,13 +779,13 @@ def solar_ground_mount(p):
         for i in range(p["frames"]):
             x = -span / 2 + i * p["frame_spacing"]
             angle_cleat(x, base, normal, pw)
-    # Panels on one side only, so the steel stays in view.
+    # Panels over the whole frame, in columns centred on it.
     w, h, thick = p["panel"]
     slope = Vector((0, cos, math.sin(math.radians(p["tilt_degrees"]))))
     middle = (lowest + highest) / 2
     centre = Vector((0, middle, surface(middle) + half)) + normal * (rafter[0] / 2 + ph + 2)
     for i in range(p["panel_columns"]):
-        x = x0 + 60 + w / 2 + i * (w + 20)
+        x = -(p["panel_columns"] * (w + 20) - 20) / 2 + w / 2 + i * (w + 20)
         for row in (-0.5, 0.5):
             c0 = Vector((x, 0, 0)) + centre + slope * row * (h * 0.92 + 20)
             solar_panel(c0, slope, normal, w, h * 0.92, thick)
@@ -678,6 +945,7 @@ def anchor_cage(p):
                 [circle(0, 0, p["ring_inner"], 140)] + [circle(x, y, d + 3, 40) for x, y in spots], bevel=1)
     for x, y in spots:
         bolt(x, y, 0, length, d, p["thread_length"], p["thread_pitch"])
+        CONTACTS.append((x, y, 0))
         for z in (low, high):
             nut(x, y, z + t, d)
             nut(x, y, z, d, up=False)
@@ -700,7 +968,9 @@ def anchor_cage(p):
 def base_plate(p):
     w, h, t = p["plate"]
     spot, hole = p["holes"]
-    plate(w, h, t, at(0, 0, 0), [(sx * spot, sy * spot, hole) for sx in (-1, 1) for sy in (-1, 1)], r=8)
+    spots = [(sx * spot, sy * spot, hole) for sx in (-1, 1) for sy in (-1, 1)]
+    plate(w, h, t, at(0, 0, 0), spots, r=8)
+    FEET.append({"x": 0, "y": 0, "w": w, "h": h, "t": t, "holes": spots})
     ch, cb, web, flange, root = p["column"]
     # H-section: the flanges face ±y.
     half, inner = ch / 2, ch / 2 - flange
@@ -873,7 +1143,8 @@ def outdoor(setting, width, samples, folder):
     """The product on the ground of a real place, seen from eye height."""
     scene = bpy.context.scene
     bpy.context.view_layer.update()
-    points = [o.matrix_world @ Vector(c) for o in scene.objects if o.type in {"MESH", "CURVE"} for c in o.bound_box]
+    points = [o.matrix_world @ Vector(c) for o in scene.objects
+              if o.type in {"MESH", "CURVE"} and not o.get("no_fit") for c in o.bound_box]
     low = Vector([min(c[i] for c in points) for i in range(3)])
     high = Vector([max(c[i] for c in points) for i in range(3)])
     middle = (low + high) / 2
@@ -898,9 +1169,13 @@ def outdoor(setting, width, samples, folder):
     out = Vector((math.cos(side), math.sin(side), 0))
     from bpy_extras.object_utils import world_to_camera_view
 
+    # `drop` aims a little below the middle, tilting the camera down so the
+    # horizon (and what stands on it) leaves the top of the frame.
+    aim = middle - Vector((0, 0, setting.get("drop", 0) * MM))
+
     def place(distance):
         obj.location = Vector((middle.x, middle.y, 0)) + out * distance + Vector((0, 0, setting["eye"] * MM))
-        obj.rotation_euler = (middle - obj.location).to_track_quat("-Z", "Y").to_euler()
+        obj.rotation_euler = (aim - obj.location).to_track_quat("-Z", "Y").to_euler()
         bpy.context.view_layer.update()
         seen = [world_to_camera_view(scene, obj, q) for q in points]
         return max(max(abs(v.x - 0.5), abs(v.y - 0.5)) for v in seen) * 2 * 1.12
@@ -931,7 +1206,8 @@ def outdoor(setting, width, samples, folder):
     coords = n.new("ShaderNodeTexCoord")
     turn = n.new("ShaderNodeMapping")
     looking = math.degrees(math.atan2(-out.y, -out.x))
-    centre = sum(info["faces"]) / 2
+    first, last = info["faces"]
+    centre = (first + ((last - first) % 360) / 2) % 360  # the span may cross 0°
     # A world direction at azimuth a shows the panorama column 180 - a - turn.
     turn.inputs["Rotation"].default_value = (0, 0, math.radians(180 - centre - looking))
     picture = n.new("ShaderNodeTexEnvironment")
@@ -966,9 +1242,21 @@ def main():
         FRAME = plain("panel frame", (0.42, 0.44, 0.46), 0.4, 0.9)
         PANEL = plain("panel", (0.16, 0.17, 0.18), 0.35)
         CELL = plain("cell", (0.014, 0.019, 0.028), 0.30 if k == 1.0 else 0.08)
+        FEET.clear()
+        CONTACTS.clear()
         BUILD[name](product["parameters"])
         if "scene" in product:
+            ground_up(product["scene"])
+            lift = product["scene"].get("pier", product["scene"].get("pad", 0))
+            if "pad" in product["scene"]:  # the cage was lifted with the pad
+                CONTACTS[:] = [(x, y, z + lift) for x, y, z in CONTACTS]
             outdoor(product["scene"], int(width), int(samples), folder)
+            # Where the product meets its base, in the picture, for the close-ups.
+            from bpy_extras.object_utils import world_to_camera_view
+            scene = bpy.context.scene
+            seen = [world_to_camera_view(scene, scene.camera, Vector(c) * MM) for c in CONTACTS]
+            (Path(out) / f"{name}.contacts.json").write_text(
+                json.dumps([[v.x, 1 - v.y, v.z] for v in seen]), encoding="utf-8")
         else:
             studio(product["view"], int(width), int(samples), str(Path(folder) / Path(HALL).name))
         bpy.context.scene.render.filepath = str(Path(out) / f"{name}.png")
