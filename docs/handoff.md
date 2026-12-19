@@ -56,8 +56,9 @@
 - 网站**还没上线**，是预览版。页面都做好了：首页、产品类别页、工厂页、询盘页、隐私政策。
 - 询盘页能上传图纸并在线预览；接收询盘的后端**代码写好了，但还没部署**，所以现在收不到真实询盘。
 - 实景渲染图已获业主确认，`2ca7c10` 已在 /what-we-make/ 换上 5 张图，其他定制焊接件保留线稿。
-- 域名 jinchenindustrial.com **已在 Cloudflare 注册**；Microsoft 365 企业邮箱**在等微软审核**。
-- 还缺：邮箱开通、后端部署和密钥、律师审阅。
+- 域名 jinchenindustrial.com **已在 Cloudflare 注册**；sales@jinchenindustrial.com **已能登录**。
+- 上线配置已做（2026-12-19）：R2、D1、Turnstile、Worker secrets 都在 Cloudflare 上，网站邮箱已填；**还没部署，域名还没切换**。
+- 还缺：限制只能以 sales@ 发信（等微软生效）、写入 `wrangler.jsonc` 待写入项、部署和域名切换、律师审阅。
 
 ### 问题 5：下一步要做什么？
 
@@ -65,7 +66,8 @@
 
 - 开发方处理两份审查报告的上线前问题，复核 `9912b1f` 的询盘后端和部署脚本。业主核对隐私时限和人工值班安排。
 - 审查方写正式的合规检查工具。
-- 业主等邮箱审核通过，准备 Cloudflare 上的密钥，并请律师看合同第 12.6 条。
+- 业主过一段时间再运行 `exo-scope.ps1` 完成发信限制，并请律师看合同第 12.6 条。
+- 审查方完成审查后，开发方写入待写入项，再按[域名方案](domain-plan.md)部署。
 - 全部走完"上线前检查清单"，**业主同意后才上线**。
 
 （第 4、5 题的标准答案每轮都要跟着进度改。）
@@ -99,12 +101,13 @@
 | /what-we-make/ 五类改用实景 3D 渲染图（业主 2026-12-18 确认）：光伏、管架、屋顶设备支架、地脚螺栓笼、柱脚板；"Custom welded fabrications" 保留线稿。图注 "3D rendering — example design"，光伏加 "Solar panels shown for context only"。按业主意见小改：屋顶的墩压暗做旧、去掉墩底光晕，所有墩边裂纹减少、变细、变浅，地脚螺栓笼垫层改小、相机拉近 | 开发方 |
 | 隐私政策更正：通知邮件由 Microsoft 365 发送，数据存在 Cloudflare；下载到电脑的图纸同样按期删除 | 开发方 |
 | 域名 jinchenindustrial.com 在 Cloudflare 注册 | 业主 |
+| 上线配置（2026-12-19，未部署）：网站邮箱 sales@jinchenindustrial.com；Cloudflare API 令牌（最小权限）；R2 bucket `jinchen-inquiries`（`inq/` 90 天删除）；D1 `jinchen-inquiries` 已建表；Turnstile 站点，公开站点密钥写入 `.env`；Entra 应用 `jinchen-site-notify`；Worker `jinchen-site` 的 7 个 secrets 全部存好。详见[密钥清单](secrets-checklist.md)和[域名方案](domain-plan.md) | 开发方、业主 |
 
 ### 进行中
 
 | 事项 | 负责 |
 | --- | --- |
-| Microsoft 365 企业邮箱，等微软审核 | 业主 |
+| 限制通知应用只能以 sales@ 发信：Exchange 组织自定义已提交，等微软生效后再运行 `exo-scope.ps1`（[清单](secrets-checklist.md#限制只能以-sales-发信exchange-online)） | 业主、开发方 |
 
 ### 待办，按优先级
 
@@ -113,7 +116,8 @@
 | 1 | 修无脚本错误反馈与文件提示，核对隐私时限、浏览器信息、人工报价和副本清理，补 HDRI 缓存校验 | 开发方、业主 |
 | 1 | 复核 `17b6018` 和本轮后端修复，重点核对上传、迁移、重试、防重、续签与删除 | 开发方 |
 | 1 | 正式的合规检查、断链检查和自动构建（[任务](tasks/compliance-lint.md)） | 审查方 |
-| 1 | 邮箱审核通过后配好 DNS；Cloudflare 上的密钥（[清单](secrets-checklist.md)） | 业主 |
+| 1 | 审查方推送后写入 `wrangler.jsonc` 的待写入项：database_id、vars.SITE_URL；发信限制完成后 NOTIFIER 改 graph（[清单](secrets-checklist.md)） | 开发方 |
+| 1 | 部署并切换域名：www 绑定 Worker，根域名 301 跳到 www（[域名方案](domain-plan.md)）；等审查完成、业主同意 | 审查方、业主 |
 | 1 | **定期手动清理下载到本地的客户图纸**：从通知邮件链接下载到电脑里的图纸，询盘满 90 天就删除，已经合作的除外。建议每月检查一次下载文件夹 | 业主 |
 | 2 | 第一批产品页，每类一页（[模板](tasks/new-product-page.md)）；尺寸要先由工厂确认 | 开发方，业主确认 |
 | 2 | 补拍特写：冲孔、滚丝、镀锌表面、量尺寸、图纸审核 | 业主 |
@@ -134,13 +138,13 @@
 步骤见 [tasks/pre-launch-check.md](tasks/pre-launch-check.md)。做完一项就打勾，写上日期。
 
 - [x] 域名 jinchenindustrial.com 在 Cloudflare 注册（2026-12-18 业主告知）
-- [ ] 正式网址 SITE_URL 定下来（https://，用哪个子域名）（业主、开发方）
+- [x] 正式网址 SITE_URL：https://www.jinchenindustrial.com，根域名 301 跳到 www（2026-12-19）
 - [ ] Microsoft 365 邮箱审核通过并开通，DNS 记录（MX、SPF、DKIM、DMARC）生效，收发都测过（业主）
 - [ ] Cloudflare 部署：Worker、正式域名、HTTPS（审查方）
-- [ ] R2 私有存储、D1 数据库、全部密钥就位（审查方给命令，业主输入密钥）
+- [x] R2 私有存储、D1 数据库、全部密钥就位（2026-12-19；`wrangler.jsonc` 的 database_id 还待写入）
 - [ ] Turnstile 防机器人验证，在正式域名上测过（审查方）
 - [ ] D1 已备份并迁移，Graph 实际收信、重试和失败跟进已验证，已明确人工报价值班人（审查方、业主）
-- [ ] **图纸 90 天自动删除已生效**：删除规则要单独创建，部署时不会自动创建（审查方）
+- [x] **图纸 90 天自动删除已生效**：R2 规则 `expire-inquiry-files`，`inq/` 下 90 天删除（2026-12-19，审查方部署检查已认可）
 - [ ] 律师审阅供货协议第 12.6 条和 6 类产品的范围（业主）
 - [ ] 隐私政策审阅完，日期更新（业主、开发方）
 - [ ] `npm run build` 正常通过，没有绕过检查（审查方）
@@ -157,6 +161,7 @@
 
 | 日期 | 决定 | 理由 |
 | --- | --- | --- |
+| 2026-12-19 | 正式网址用 www.jinchenindustrial.com，根域名 301 跳 www；Cloudflare 用最小权限 API 令牌而不是 wrangler login；Graph 发信权限不在 Entra 授予，改用 Exchange 应用 RBAC 只限 sales@ | 业主要求；wrangler login 回调失败；Entra 授予的 Mail.Send 对所有邮箱有效 |
 | 2026-12-15（本轮补记） | 按业主确认，图纸 90 天删除，询盘按创建时间满 2 年后删除，可按客户要求提前删除 | 服务器到期清理，人工核对邮箱和电脑副本 |
 | 2026-12-18 | 隐私政策：通知邮件由 Microsoft 365 发送，数据存在 Cloudflare；下载到我们电脑的图纸同样 90 天删除，合作的除外 | 写成实际情况；承诺覆盖到所有副本 |
 | 2026-12-18 | 渲染图改为实景背景（Poly Haven CC0 HDRI），先出光伏和管架两张样图，业主确认后再做其余三张 | 业主要求；画面更像实拍。背景只取逐张检查过的那一段全景，避开人、车牌、品牌和排除品类 |

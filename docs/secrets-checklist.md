@@ -1,11 +1,12 @@
 # 密钥和账号清单
 
-只列**需要什么、放在哪里、谁保管**。这里不写任何真实的值，也不写密码。以后新增密钥，只在这里加一行名称。
+只列**需要什么、放在哪里、谁保管**。这里不写任何密钥或密码的值。公开的编号（D1 数据库编号、网址、邮箱地址）为了写进配置可以写在这里。以后新增密钥，只在这里加一行名称。
 
 规则：
 
 - 真实的值只由业主保管（建议用密码管理器）。任何代理都不得把值写进代码、文档、提交记录、日志或聊天。
 - 业主自己输入密钥；代理只提供命令。命令会单独询问值，不要把值写在命令里。
+- 代理可以把一个值从 Cloudflare 直接送进 Worker secrets（例如 Turnstile 密钥、随机生成的签名密钥），前提是值不显示、不保存。
 - 怀疑泄露了：立刻换新的，再告诉开发方和审查方。
 
 ## 账号
@@ -14,39 +15,83 @@
 | --- | --- | --- | --- |
 | GitHub | 存放代码（私有仓库） | 业主 | 已有 |
 | 域名注册商 | 网站地址和邮箱域名 | 业主 | 已在 Cloudflare 注册 |
-| Cloudflare | 网站托管、询盘数据库（D1）、图纸存储（R2）、防机器人验证（Turnstile） | 业主 | 域名已注册，托管及绑定待配置 |
-| 域名邮箱（Microsoft 365） | 收询盘；系统也用它发通知 | 业主 | 等微软审核 |
+| Cloudflare | 网站托管、询盘数据库（D1）、图纸存储（R2）、防机器人验证（Turnstile） | 业主 | R2（免费额度，$0/月）、D1、Turnstile 已开通（2026-12-19）；Worker 已建但未部署 |
+| 域名邮箱（Microsoft 365） | 收询盘；系统也用它发通知 | 业主 | sales@jinchenindustrial.com 已能登录（2026-12-19） |
+| Microsoft Entra 应用 `jinchen-site-notify` | Worker 用它以 sales@ 发通知邮件 | 业主 | 已注册（单租户、无 Entra API 权限）；发信权限见下文"限制只能以 sales@ 发信" |
 
 ## 电脑上的文件（git 已忽略，不会上传）
 
-| 名称 | 放在哪里 | 用途 | 保管 |
+| 名称 | 放在哪里 | 用途 | 保管 | 状态 |
+| --- | --- | --- | --- | --- |
+| COMPLIANCE_PRIVATE_TERMS | 项目根目录的 `.env`；以后还要放进 GitHub 的仓库密钥 | 合规自检用的客户名称，防止误写到网站上 | 业主 | 已有 |
+| SITE_URL | `.env` | 正式网址 `https://www.jinchenindustrial.com`，不是秘密 | 业主确定 | 已写入 |
+| PUBLIC_TURNSTILE_SITE_KEY | `.env` | Turnstile 的公开站点密钥，不是秘密 | 业主 | 已写入（2026-12-19） |
+| PUBLIC_PREVIEW | `.env` 或构建环境 | 预览版开关，正式上线时必须是 false（`.env` 里不写就是 false） | 开发方 | 不写 |
+| CLOUDFLARE_API_TOKEN | `.env` | wrangler 和部署脚本用它操作 Cloudflare，**是密钥** | 业主 | 已写入；令牌名 `jinchen-site-deploy`，2027-03-18 过期 |
+| CLOUDFLARE_ACCOUNT_ID | `.env` | Cloudflare 账户编号，不是秘密 | 业主 | 已写入 |
+| FILE_LINK_SECRET（测试值） | `.dev.vars` | 只在本机测试用，不能和正式值相同 | 审查方 | — |
+
+`CLOUDFLARE_API_TOKEN` 的权限只有这些（2026-12-19 业主在 Cloudflare 后台建）：
+
+- 本账户：Workers Scripts 编辑、Workers R2 Storage 编辑、D1 编辑、Turnstile 编辑、Account Settings 读取；
+- 只限 jinchenindustrial.com：Zone 读取、DNS 编辑、Workers Routes 编辑、Single Redirect 编辑。
+
+wrangler 会自动读项目根目录的 `.env`，所以 `npm run deploy`、`npm run db:migrate:remote` 不需要另外登录。上线后换一个新令牌，旧的删掉。
+
+## Cloudflare 上的密钥（Worker `jinchen-site` 的 secrets）
+
+2026-12-19 已全部存好。查看名称（不显示值）：`npx wrangler secret list --name jinchen-site`。
+
+| 名称 | 用途 | 状态 | 保管 |
 | --- | --- | --- | --- |
-| COMPLIANCE_PRIVATE_TERMS | 项目根目录的 `.env`；以后还要放进 GitHub 的仓库密钥 | 合规自检用的客户名称，防止误写到网站上 | 业主 |
-| SITE_URL | `.env` 或构建环境 | 正式网址，不是秘密 | 业主确定 |
-| PUBLIC_TURNSTILE_SITE_KEY | `.env` 或构建环境 | Turnstile 的公开编号，不是秘密 | 业主 |
-| PUBLIC_PREVIEW | `.env` 或构建环境 | 预览版开关，正式上线时必须是 false | 开发方 |
-| FILE_LINK_SECRET（测试值） | `.dev.vars` | 只在本机测试用，不能和正式值相同 | 审查方 |
+| TURNSTILE_SECRET_KEY | 核对提交的人不是机器人 | 已存（从 Turnstile 直接送入） | Cloudflare 后台可随时查看 |
+| FILE_LINK_SECRET | 给图纸下载链接签名，防止别人猜到 | 已存（随机生成后直接送入，没有人见过） | 不需要保管；要换就重新生成 |
+| INQUIRY_TO | 收询盘通知的邮箱地址 | 已存：sales@jinchenindustrial.com | 业主 |
+| GRAPH_TENANT_ID | Microsoft 365 发邮件用 | 已存 | 业主 |
+| GRAPH_CLIENT_ID | 同上 | 已存 | 业主 |
+| GRAPH_CLIENT_SECRET | 同上，**12 个月后过期**（约 2027-12-19，以 Entra 后台显示为准），到期前要换 | 已存（业主在自己的终端里输入） | 业主 |
+| GRAPH_SENDER | 发通知用的邮箱地址 | 已存：sales@jinchenindustrial.com | 业主 |
 
-## Cloudflare 上的密钥（业主用 `npx wrangler secret put 名称` 输入）
+Worker `jinchen-site` 是存密钥时自动建的空 Worker，没有网站内容，workers.dev 和预览网址都关着，也没有绑定域名。第一次 `npm run deploy` 会把网站部署到它上面。
 
-| 名称 | 用途 | 什么时候需要 | 保管 |
-| --- | --- | --- | --- |
-| TURNSTILE_SECRET_KEY | 核对提交的人不是机器人 | 上线前 | 业主 |
-| FILE_LINK_SECRET | 给图纸下载链接签名，防止别人猜到 | 上线前 | 业主 |
-| INQUIRY_TO | 收询盘通知的邮箱地址 | 开通邮件通知前 | 业主 |
-| GRAPH_TENANT_ID | Microsoft 365 发邮件用 | 开通邮件通知前 | 业主 |
-| GRAPH_CLIENT_ID | 同上 | 开通邮件通知前 | 业主 |
-| GRAPH_CLIENT_SECRET | 同上，会过期，要记下到期日 | 开通邮件通知前 | 业主 |
-| GRAPH_SENDER | 发通知用的邮箱地址 | 开通邮件通知前 | 业主 |
+更换 Graph 客户端密钥：在 Entra 后台新建一个密钥，然后在终端运行 `npx wrangler secret put GRAPH_CLIENT_SECRET --name jinchen-site` 并粘贴新值，最后删掉旧密钥。
 
-## 不是密钥，但上线前要填
+## 限制只能以 sales@ 发信（Exchange Online）
 
-| 名称 | 放在哪里 | 负责 |
+不在 Entra 里给 Mail.Send：Entra 授予的 Mail.Send 对公司所有邮箱都有效。改用 Exchange Online 的"应用 RBAC"：只给 `Application Mail.Send` 角色，范围是只包含 sales@ 的 `jinchen-sales-only`。
+
+| 步骤 | 状态 |
+| --- | --- |
+| Exchange 里登记应用（New-ServicePrincipal） | 已完成（2026-12-19） |
+| 开启组织自定义（Enable-OrganizationCustomization，一次性，关不掉） | 已提交（2026-12-19），等微软生效 |
+| 建范围 `jinchen-sales-only`（只含 sales@） | **待办**：组织自定义生效后再运行脚本 |
+| 给应用 `Application Mail.Send`，范围 `jinchen-sales-only` | **待办**，同上 |
+| 用 Test-ServicePrincipalAuthorization 核对 sales@ 为 InScope True | **待办**，同上 |
+
+脚本在开发方电脑的 `.cache/tools/exo-scope.ps1`，不在仓库里。它会跳过已经完成的步骤，可以重复运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "E:\Build website\jinchen-site\.cache\tools\exo-scope.ps1"
+```
+
+## 待写入（等审查方推送后，开发方 pull 再写入；本轮不改 `worker/` 和 `wrangler.jsonc`）
+
+| 名称 | 写到哪里 | 值 |
 | --- | --- | --- |
-| Worker 的 vars.SITE_URL | `wrangler.jsonc`，与正式网址的 HTTPS 源地址一致，重试邮件用 | 审查方 |
-| Worker 的 vars.NOTIFIER | `wrangler.jsonc`，正式发布必须为 graph，先配好上表七项密钥 | 审查方 |
-| D1 数据库编号 | `wrangler.jsonc` 的 `database_id`，现在是占位的一串 0 | 审查方 |
-| 网站上显示的邮箱 | `src/data/site.ts` 的 `email` | 业主提供，开发方填写 |
+| D1 数据库编号 | `wrangler.jsonc` 的 `d1_databases[DB].database_id` | `73679398-7520-48e0-9dec-a80801b52d0c`（数据库 `jinchen-inquiries`，北美西部，2026-12-19 建） |
+| vars.NOTIFIER | `wrangler.jsonc` | `graph`；等上面"限制只能以 sales@ 发信"全部完成再改 |
+| vars.SITE_URL | `wrangler.jsonc` | `https://www.jinchenindustrial.com`（必须与 `.env` 的 SITE_URL 相同） |
+| 正式域名 | `wrangler.jsonc` 的 `routes` | `[{ "pattern": "www.jinchenindustrial.com", "custom_domain": true }]`，见 [域名方案](domain-plan.md)；**切换那天再加** |
+
+已经在线上、不需要写进仓库的：
+
+- R2 bucket `jinchen-inquiries`：私有；规则 `expire-inquiry-files` 让 `inq/` 下的对象 90 天后删除，审查方的部署检查已认可。另有 Cloudflare 默认规则：没传完的上传 7 天后清掉。
+- D1：已执行 2026-12-19 的 `worker/schema.sql`（含 attempts、last_error_at、retry_after 三列和全部索引）。schema 以后再改，就运行 `npm run db:migrate:remote`。
+- Turnstile 站点 `jinchen-site`：托管模式，域名 jinchenindustrial.com 和 www.jinchenindustrial.com。
+
+## 网站上显示的邮箱
+
+`src/data/site.ts` 的 `email` 已填 `sales@jinchenindustrial.com`（2026-12-19）。
 
 ## 仓库以外，由业主单独保管
 

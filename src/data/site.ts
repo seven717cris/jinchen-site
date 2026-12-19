@@ -12,8 +12,8 @@ export const site = {
   factoryLocation: 'Nanjing, China',
   /** One-line description used on the home page, factory page and in structured data. */
   about: 'JINCHEN is our trading company in Nanjing, and our factory is in the same city.',
-  /** Sales mailbox on the new domain, e.g. sales@<domain>. TODO(owner) */
-  email: null as string | null,
+  /** Sales mailbox on the company domain (owner, 18 Dec 2026). */
+  email: 'sales@jinchenindustrial.com' as string | null,
   /** International format, e.g. +86 180 0000 0000. TODO(owner) */
   whatsapp: null as string | null,
   /** Factory address in English. TODO(owner) */
