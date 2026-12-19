@@ -1,6 +1,6 @@
 # 交接文档
 
-最后更新：2026-12-19，审查方。**每轮结束都要更新，再提交。** 规则在 [AGENTS.md](../AGENTS.md)，这里只写"现在到哪了"。
+最后更新：2026-12-19，开发方。**每轮结束都要更新，再提交。** 规则在 [AGENTS.md](../AGENTS.md)，这里只写"现在到哪了"。
 
 > 客户名称和客户集团产品线的原文清单**不在这个仓库里**，由业主单独保管。任何代理都不得把它们写进仓库，包括文档、代码、注释、文件名和提交记录。
 
@@ -113,6 +113,7 @@
 | 上线配置（2026-12-19，未部署）：网站邮箱 sales@jinchenindustrial.com；Cloudflare API 令牌（最小权限）；R2 bucket `jinchen-inquiries`（`inq/` 90 天删除）；D1 `jinchen-inquiries` 已建表；Turnstile 站点，公开站点密钥写入 `.env`；Entra 应用 `jinchen-site-notify`；Worker `jinchen-site` 的 7 个 secrets 全部存好。详见[密钥清单](secrets-checklist.md)和[域名方案](domain-plan.md) | 开发方、业主 |
 | 2026-12-19 审查方按[后端复核](review/backend-review.md)完成 5 MB 和文件类型限制、先验证令牌再限流、跳转、每日汇总、查询命令及续签网址读取。D1 编号和 SITE_URL 已写入，未部署。`AGENTS.md` 第 6 节中 Worker 尚未跟进的旧备注已过时，跳转和限制以[接口和实测](api-inquiry.md)为准 | 审查方 |
 | 业主单独授权的唯一 `src/` 改动在 `src/components/InquiryForm.astro` 提交处理器（约 269 行）。只把 FormData 中的附件按原顺序追加到令牌和其他字段之后，不改布局和文案。Chrome 本地生产构建提交 5 MiB 合成 DWG，模拟 Siteverify，实际执行 Worker，200 后进入成功页，本地 D1 有记录，R2 逐字节一致。关闭 JS 无令牌，303 到失败页 | 审查方 |
+| 公司 logo 上线（2026-12-19）：设计师源文件 `.ai` 和 SVG 放进 `brand/source/`，不重新描图，拆出完整版、单色版和双 J 图形版；页头（桌面 44 px 高、手机 34 px）、页脚（单色版和大水印）、favicon（`.ico` 16/32/48 和 `.svg`，白底圆角块）、apple-touch-icon、分享图 `og:image`（1200×630）和 JSON-LD 的 `logo` 都换成正式 logo。主色改为 logo 蓝 #0B1784（按钮、链接、焦点框），深色区块用浅蓝 #afb6f4；红色 #B20909 只在 logo 里。对比度全部达到 WCAG AA。登记 `compliance/brand.json`，品牌规范见 AGENTS.md 5f 和 [brand/README.md](../brand/README.md) | 开发方 |
 | 本轮本地验收。Worker 34 项、运维脚本 12 项、照片 51 项通过，照片检查 20 个输出。Worker 类型、Astro、生产和预览构建、Wrangler 试打包通过。临时合规自查 0 命中，生产 HTML 本地引用抽查 349 处无断链，正式检查工具仍待完成 | 审查方 |
 
 ### 进行中
@@ -195,6 +196,7 @@ Graph 模式下北京时间 08:30 向收件人汇总 pending 和 failed 数量�
 
 | 日期 | 决定 | 理由 |
 | --- | --- | --- |
+| 2026-12-19 | 用公司正式 logo（设计师源文件，公司自有）替换文字 logo；主色（按钮、链接、焦点框）改为 logo 蓝 #0B1784，锌灰底色不变；红色 #B20909 只在 logo 里出现；深色底上只用单色 logo。替换 2026-12-14 配色条目里的"一个低饱和强调色" | 业主要求；品牌统一。深色底上蓝和红都看不清 |
 | 2026-12-19 | 上线前在线上用满额附件实测，出现 1102 或 CPU 超过 8 ms 就降到 3 MB，并通知开发方同步前端提示和文案 | 本地最慢一批平均 9.84 ms，接近免费计划上限 |
 | 2026-12-19 | 90 天删除只承诺给通过表单上传的文件（"Files uploaded through this form / the inquiry form are deleted 90 days after your inquiry"）；邮件发来的文件作为业务往来记录保存，客户要求时删除；本地下载的图纸仍每月清理 | 邮件里的附件无法自动删除，旧说法读起来也包括它们 |
 | 2026-12-19 | 暂不支持 3D 图纸，不开 Workers 付费计划；上传最多 5 个、合计 5 MB，3D 模型和大文件发邮件到 sales@ | 免费计划每次请求 10 ms CPU，实测 50 MB 约需 55 ms；以后可开付费计划或改为浏览器直传 R2 |
@@ -221,6 +223,7 @@ Graph 模式下北京时间 08:30 向收件人汇总 pending 和 failed 数量�
 ## 6. 给下一个代理的提醒
 
 - 电脑是 Windows，C 盘很满。临时文件都放 `.cache/`。
+- logo 只用 `brand/` 里的文件，通过 `src/components/Logo.astro` 放进页面；不要描图、改色或用文字代替。`brand/source/` 里的两个源文件不要改。favicon、apple-touch-icon 和分享图由 `node brand/build/icons.mjs` 生成，不要手改。红色 #B20909 不要用在 logo 以外的地方，表单错误用 `--danger`。
 - 开发方的临时合规自检在本机的 `.cache/scratch/selfcheck.mjs`，用法：`node .cache/scratch/selfcheck.mjs . <构建输出文件夹>`。它不在仓库里，等正式工具写好就不用了。
 - `npm run build`（正式版）在本机能通过，因为 `.env` 里已有 SITE_URL 和 Turnstile 公开站点密钥。别的电脑或 CI 没有这些就会故意失败，**不要填假的值让它通过**。预览版用 `PUBLIC_PREVIEW=true`。
 - 图纸预览只用自己生成的测试文件试过，还没用真实客户的图纸试过，也没在 Safari、Firefox 和真手机上试过。

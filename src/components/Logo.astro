@@ -1,0 +1,25 @@
+---
+/**
+ * The company logo, inlined from brand/ so the site always uses the files in
+ * that folder (AGENTS.md "Brand"). `color` is the original two-color logo for
+ * light grounds; `mono` draws every shape in the current text color, for dark
+ * grounds only. The link or text around it names the company, so the drawing
+ * itself is hidden from screen readers.
+ */
+import color from '../../brand/jinchen-logo.svg?raw';
+import mono from '../../brand/jinchen-logo-white.svg?raw';
+
+interface Props {
+  variant?: 'color' | 'mono';
+  class?: string;
+}
+
+const { variant = 'color', class: className } = Astro.props;
+const source = variant === 'mono' ? mono.replace('fill="#fff"', 'fill="currentColor"') : color;
+const svg = source
+  .trim()
+  .replace(/ role="img" aria-label="[^"]*"/, '')
+  .replace('<svg ', `<svg class="logo${className ? ' ' + className : ''}" aria-hidden="true" focusable="false" `);
+---
+
+<Fragment set:html={svg} />

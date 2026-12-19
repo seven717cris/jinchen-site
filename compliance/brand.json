@@ -1,0 +1,30 @@
+{
+  "$comment": "Company-owned brand assets. The logo belongs to Nanjing JINCHEN Import & Export Co., Ltd.; the owner supplied the designer's source file and confirmed ownership. Every file that shows the logo is listed here, source and generated. How to use the logo: AGENTS.md 5f and brand/README.md.",
+  "entries": [
+    {
+      "id": "jinchen-logo",
+      "what": "JINCHEN logo: two interlocking J shapes (one red, one blue) and the word JINCHEN in blue",
+      "owner": "Nanjing JINCHEN Import & Export Co., Ltd. (company-owned)",
+      "source": "Designer's Illustrator file and an SVG converted from it, supplied by the owner on 2026-12-19",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-19",
+      "colors": { "blue": "#0B1784", "red": "#B20909" },
+      "sourceFiles": [
+        "brand/source/jinchen-logo-source.ai",
+        "brand/source/jinchen-logo-source.svg"
+      ],
+      "derivedFiles": [
+        "brand/jinchen-logo.svg",
+        "brand/jinchen-logo-white.svg",
+        "brand/jinchen-mark.svg",
+        "public/favicon.svg",
+        "public/favicon.ico",
+        "public/apple-touch-icon.png",
+        "public/images/og/jinchen.png",
+        "public/images/jinchen-logo.png"
+      ],
+      "howMade": "brand/build/split.py splits the source SVG into the full logo, the white logo and the two-J mark without re-drawing (largest deviation from the source outlines 0.0084 units of 270); brand/build/icons.mjs renders the icons and sharing images from those files.",
+      "checked": "The .ai file's metadata holds only the Illustrator version, the creation date and untitled document names: no people, paths or customer names. The logo shows no other company's mark."
+    }
+  ]
+}

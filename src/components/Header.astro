@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { partTypes, site } from '../data/site';
 
 const path = Astro.url.pathname;
@@ -7,7 +8,7 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}>{site.brand}</a>
+    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}><Logo /></a>
 
     <nav class="nav" aria-label="Main">
       <ul class="nav-list">
@@ -263,14 +264,15 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
     gap: 0 28px;
     min-height: var(--header-h);
   }
+  /* Logo: 44 px high (about 147 px wide); 34 px on phones. See AGENTS.md "Brand". */
   .wordmark {
-    color: var(--fg);
-    font-size: 1.32rem;
-    font-stretch: 125%;
-    font-weight: 820;
-    letter-spacing: 0.05em;
-    line-height: 1;
-    text-decoration: none;
+    display: block;
+    padding-block: 6px;
+    line-height: 0;
+  }
+  .wordmark :global(.logo) {
+    width: auto;
+    height: 44px;
   }
 
   .nav-list {
@@ -434,6 +436,9 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
   @media (max-width: 519px) {
     .cta {
       display: none;
+    }
+    .wordmark :global(.logo) {
+      height: 34px;
     }
   }
 </style>

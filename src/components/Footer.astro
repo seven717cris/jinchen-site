@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { partTypes, site } from '../data/site';
 
 const year = new Date().getFullYear();
@@ -7,6 +8,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer on-deep">
   <div class="wrap top">
     <div class="intro">
+      <a class="brand" href="/" aria-label={`${site.brand} home page`}><Logo variant="mono" /></a>
       <p class="line">Construction steel parts, made to your drawing in Nanjing.</p>
     </div>
     <nav class="col" aria-label="What we make">
@@ -42,9 +44,7 @@ const year = new Date().getFullYear();
   </div>
 
   <div class="wrap mark" aria-hidden="true">
-    <svg viewBox="0 0 1000 186" preserveAspectRatio="xMidYMid meet" focusable="false">
-      <text x="0" y="170" textLength="1000" lengthAdjust="spacingAndGlyphs">{site.brand}</text>
-    </svg>
+    <Logo variant="mono" />
   </div>
 
   <div class="wrap">
@@ -100,17 +100,22 @@ const year = new Date().getFullYear();
   .mark {
     margin-top: clamp(56px, 8vw, 120px);
   }
-  .mark svg {
+  /* The one-color logo, very faint, as a large mark (dark grounds only). */
+  .mark {
+    color: color-mix(in srgb, var(--on-deep) 11%, var(--deep));
+  }
+  .mark :global(.logo) {
     width: 100%;
     height: auto;
-    overflow: visible;
   }
-  .mark text {
-    fill: color-mix(in srgb, var(--on-deep) 11%, var(--deep));
-    font-family: var(--font);
-    font-size: 200px;
-    font-stretch: 125%;
-    font-weight: 800;
+  .brand {
+    display: block;
+    color: var(--on-deep);
+    line-height: 0;
+  }
+  .brand :global(.logo) {
+    width: auto;
+    height: 40px;
   }
   .legal {
     display: flex;

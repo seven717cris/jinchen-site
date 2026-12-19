@@ -24,7 +24,12 @@
 /*
  * Colors: the zinc palette, chosen by the owner on 14 Dec 2026. Low
  * saturation on purpose: light blue-gray ground, one deep tone for dark
- * sections, one muted accent and the band color.
+ * sections and the band color.
+ *
+ * Brand (owner, 19 Dec 2026): buttons, links and focus rings use the logo blue
+ * #0B1784. On dark sections links and focus rings use its light tint, because
+ * the logo blue is invisible there. The logo red #B20909 appears only in the
+ * logo. Contrast (WCAG AA) is listed in AGENTS.md "Brand".
  */
 :root {
   --bg: #e9ecee;
@@ -38,8 +43,10 @@
   --deep-line: #3a4a58;
   --on-deep: #e8edf0;
   --on-deep-2: #a6b3be;
-  --accent: #3e6a8a;
-  --accent-on-deep: #a9c4da;
+  --brand: #0b1784;
+  --brand-hover: #08105e;
+  --accent: var(--brand);
+  --accent-on-deep: #afb6f4;
   --band: #2f4b61;
   --on-band: #e8eef2;
   --tint: #3e6a8a;
@@ -59,9 +66,9 @@
   --fg-2: var(--ink-2);
   --rule: var(--line);
   --link: var(--accent);
-  --btn-bg: var(--deep);
-  --btn-fg: var(--on-deep);
-  --btn-bg-hover: var(--deep-2);
+  --btn-bg: var(--brand);
+  --btn-fg: #ffffff;
+  --btn-bg-hover: var(--brand-hover);
   --field: var(--surface);
   color-scheme: light;
 }
