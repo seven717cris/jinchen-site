@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { links, removeCustomer } from '../inquiry.mjs';
+import { links, pending, removeCustomer } from '../inquiry.mjs';
 import { folder } from '../../worker/links.ts';
 
 function fixture(t) {
@@ -55,4 +55,21 @@ test('failed R2 deletion is resumable and mismatched keys fail closed', async (t
   f.query("UPDATE inquiries SET files_json='[{\"key\":\"unrelated\"}]'");
   await assert.rejects(removeCustomer(f.email, f), /mismatch/);
   assert.equal(f.removed.length, 0);
+});
+
+test('pending lists only pending and failed metadata across pages, without private fields', (t) => {
+  const f = fixture(t);
+  f.query("UPDATE inquiries SET status='notified'");
+  pending(f);
+  assert.deepEqual(f.output, ['No outstanding notifications.']);
+  f.output.length = 0;
+  f.query("UPDATE inquiries SET status='failed' WHERE name='B'");
+  f.query("WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<101) " +
+    "INSERT INTO inquiries(id,created_at,name,email,message,ip_hash) " +
+    "SELECT printf('%08d',n),'2026-12-19','Test','buyer@site.test','private','hash' FROM seq");
+  pending(f);
+  assert.equal(f.output.length, 102);
+  assert.equal(new Set(f.output).size, 102);
+  assert.equal(f.output.filter((line) => line.includes('failed')).length, 1);
+  assert.doesNotMatch(f.output.join(' '), /@|private|notified/);
 });

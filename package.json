@@ -14,6 +14,7 @@
     "test:scripts": "node --test scripts/test",
     "db:migrate:local": "node scripts/migrate.mjs --local",
     "db:migrate:remote": "node scripts/migrate.mjs --remote",
+    "inquiry:pending": "node scripts/inquiry.mjs pending",
     "inquiry:links": "node scripts/inquiry.mjs links",
     "inquiry:delete": "node scripts/inquiry.mjs delete",
     "r2:lifecycle": "wrangler r2 bucket lifecycle add jinchen-inquiries expire-inquiry-files inq/ --expire-days 90",

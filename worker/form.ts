@@ -1,10 +1,10 @@
 import { collect, LimitExceeded, multipart } from './multipart';
-import { StorageError, type UploadBatch } from './uploads';
+import type { UploadBatch } from './uploads';
 import type { FieldError, Inquiry } from './types';
 
 const MB = 1024 * 1024;
-const MAX_TOTAL = 50 * MB;
-const MAX_FILE = 20 * MB;
+const MAX_TOTAL = 5 * MB; // Also the single-file ceiling.
+const MAX_BODY = MAX_TOTAL + 128 * 1024; // Allow form fields and multipart framing.
 const decoder = new TextDecoder();
 
 export class Rejection extends Error {
@@ -14,7 +14,7 @@ export class Rejection extends Error {
 }
 
 function tooLarge(): never {
-  throw new Rejection(413, 'too_large', [{ field: 'files', message: 'Keep each file under 20 MB and the total within 50 MB.' }]);
+  throw new Rejection(413, 'too_large', [{ field: 'files', message: 'Attach up to 5 MB in total.' }]);
 }
 
 function matchesHeader(ext: string, bytes: Uint8Array) {
@@ -25,8 +25,6 @@ function matchesHeader(ext: string, bytes: Uint8Array) {
     case 'jpeg': return starts(255, 216, 255);
     case 'pdf': return starts(37, 80, 68, 70);
     case 'dwg': return starts(65, 67, 49, 48);
-    case 'stp':
-    case 'step': return decoder.decode(bytes).trimStart().startsWith('ISO-10303-21');
     case 'dxf': return /\bSECTION\b/i.test(decoder.decode(bytes));
     default: return false;
   }
@@ -42,69 +40,70 @@ function safeName(filename: string, header: Uint8Array) {
   return (Array.from(stem).slice(0, 80).join('') || 'drawing') + '.' + ext;
 }
 
-type Submission = {
-  inquiry: Omit<Inquiry, 'id' | 'createdAt'>;
-  token: string;
-};
+type Submission = Omit<Inquiry, 'id' | 'createdAt'>;
 
-export async function readSubmission(request: Request, uploads: UploadBatch): Promise<Submission | null> {
+export async function readSubmission(request: Request, uploads: UploadBatch,
+  authorize: (token: string) => Promise<void>): Promise<Submission | null> {
   if (!/^multipart\/form-data\s*;/i.test(request.headers.get('content-type') ?? '')) {
     throw new Rejection(415, 'media_type', [{ field: 'form', message: 'Use multipart/form-data.' }]);
   }
-  if (Number(request.headers.get('content-length')) > MAX_TOTAL + MB) tooLarge();
+  if (Number(request.headers.get('content-length')) > MAX_BODY) tooLarge();
 
   const fields = new Map<string, string>();
   const products: string[] = [];
   const errors: FieldError[] = [];
   const invalid = (field: string, message: string) => errors.push({ field, message });
   let total = 0;
-  let count = 0;
+  let authorized = false;
+  async function checkAccess() {
+    if (authorized) return;
+    try {
+      await authorize(fields.get('cf-turnstile-response') ?? '');
+      authorized = true;
+    } catch (err) {
+      if (err instanceof Rejection) throw err;
+      throw new Rejection(500, 'server', [{ field: 'form', message: 'Verification unavailable. Try again.' }]);
+    }
+  }
+  function rejectFile(message: string): never {
+    throw new Rejection(400, 'validation', [{ field: 'files', message }]);
+  }
   try {
-    for await (const { field, filename, body } of multipart(request, MAX_TOTAL + MB)) {
+    for await (const { field, filename, body } of multipart(request, MAX_BODY)) {
       if (field === 'files') {
-        let size = 0;
-        async function* checked() {
-          for await (const chunk of body) {
-            size += chunk.length;
-            total += chunk.length;
-            if (size > MAX_FILE || total > MAX_TOTAL) tooLarge();
-            yield chunk;
-          }
-        }
-        const stream = checked();
+        // Never advance the file iterator before Siteverify and the D1 quota.
+        await checkAccess();
+        if (uploads.files.length >= 5) rejectFile('Attach up to five files.');
+        const chunks: Uint8Array[] = [];
         const header = new Uint8Array(4096);
         let offset = 0;
-        let rest: Uint8Array | undefined;
-        while (offset < header.length) {
-          const next = await stream.next();
-          if (next.done) break;
-          const slice = next.value.subarray(0, header.length - offset);
-          header.set(slice, offset);
-          offset += slice.length;
-          rest = next.value.subarray(slice.length);
+        let size = 0;
+        const invalidFile = 'Choose a PDF, DXF, DWG, PNG or JPEG with matching contents.';
+        let name: string | null = null;
+        for await (const chunk of body) {
+          total += chunk.length;
+          if (total > MAX_TOTAL) tooLarge();
+          size += chunk.length;
+          if (offset < header.length) {
+            const slice = chunk.subarray(0, header.length - offset);
+            header.set(slice, offset);
+            offset += slice.length;
+            if (offset === header.length) {
+              name = safeName(filename ?? '', header);
+              if (!name) rejectFile(invalidFile);
+            }
+          }
+          chunks.push(chunk);
         }
         if (!filename && !size) continue;
-        const name = safeName(filename ?? '', header.subarray(0, offset));
-        if (++count > 5 || !name) {
-          if (count === 6) invalid('files', 'Attach up to five files.');
-          if (!name) invalid('files', 'Choose a PDF, DXF, STEP, STP, DWG, PNG or JPEG with matching contents.');
-          for await (const _ of stream) { /* consume to the next boundary */ }
-        } else {
-          async function* chunks() {
-            yield header.subarray(0, offset);
-            if (rest?.length) yield rest;
-            yield* stream;
-          }
-          await uploads.stage(name, chunks());
-        }
+        name ??= safeName(filename ?? '', header.subarray(0, offset));
+        if (!name) rejectFile(invalidFile);
+        uploads.stage(name, size, chunks);
         continue;
       }
+      if (!field || filename !== undefined) rejectFile('Use the files field for drawings.');
       const bytes = await collect(body, 32768);
       if (field === 'website' && bytes.length) return null;
-      if (!field || filename !== undefined) {
-        invalid('files', 'Use the files field for drawings.');
-        continue;
-      }
       const text = decoder.decode(bytes);
       if (field === 'products') {
         if (text.trim()) products.push(text.trim());
@@ -115,7 +114,7 @@ export async function readSubmission(request: Request, uploads: UploadBatch): Pr
       fields.set(field, field === 'configs' ? text : text.trim());
     }
   } catch (err) {
-    if (err instanceof Rejection || err instanceof StorageError) throw err;
+    if (err instanceof Rejection) throw err;
     if (err instanceof LimitExceeded) tooLarge();
     throw new Rejection(400, 'validation', [{ field: 'form', message: 'Send a complete multipart form.' }]);
   }
@@ -138,11 +137,9 @@ export async function readSubmission(request: Request, uploads: UploadBatch): Pr
   // Preserve optional fields from the existing browser form without new D1 columns.
   if (get('phone')) message += '\nPhone: ' + get('phone');
   if (get('quantity')) message += '\nQuantity: ' + get('quantity');
+  await checkAccess();
   return {
-    inquiry: {
-      name, email, message, company: get('company') || null, country: get('country') || null,
-      products: [...new Set(products)], configs: get('configs') || null,
-    },
-    token: get('cf-turnstile-response'),
+    name, email, message, company: get('company') || null, country: get('country') || null,
+    products: [...new Set(products)], configs: get('configs') || null,
   };
 }

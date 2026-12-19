@@ -9,17 +9,13 @@ const HOUR = 3600_000;
 const cache = { 'Cache-Control': 'no-store' };
 
 async function verify(env: Env, url: URL, token: string) {
-  // Local Wrangler may run without a widget. Public requests always fail closed.
-  if (!env.TURNSTILE_SECRET_KEY) {
-    if (env.NOTIFIER === 'console' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) return;
-    throw new Error('Turnstile is not configured');
-  }
+  if (!env.TURNSTILE_SECRET_KEY) throw new Error('Turnstile is not configured');
   const denied = new Rejection(400, 'turnstile', [
     { field: 'cf-turnstile-response', message: 'Complete the spam check and try again.' },
   ]);
   if (!token || token.length > 2048) throw denied;
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token }),
   });
   if (!response.ok) throw new Error('Turnstile unavailable');
@@ -50,7 +46,6 @@ async function store(db: D1Database, row: Inquiry, files: StoredFile[], hash: st
 
 async function accept(env: Env, origin: string, row: Inquiry, uploads: UploadBatch, hash: string) {
   const files = uploads.files;
-  await reserve(env.DB, row.id, hash, Date.parse(row.createdAt));
   let stored = false;
   let delivered = false;
   try {
@@ -81,11 +76,8 @@ async function accept(env: Env, origin: string, row: Inquiry, uploads: UploadBat
     }
   } finally {
     if (!stored && !delivered) {
-      const results = await Promise.allSettled([
-        env.DB.prepare('DELETE FROM inquiry_slots WHERE id = ?').bind(row.id).run(),
-        ...(files.length ? [env.FILES.delete(files.map((file) => file.key))] : []),
-      ]);
-      if (results.some((r) => r.status === 'rejected')) console.error('Cleanup incomplete', row.id);
+      if (files.length) await env.FILES.delete(files.map((file) => file.key))
+        .catch(() => console.error('Cleanup incomplete', row.id));
     }
   }
 }
@@ -94,27 +86,33 @@ export async function inquiry(request: Request, env: Env) {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const url = new URL(request.url);
   const acceptHeader = request.headers.get('Accept') ?? '';
-  const html = /text\/html/i.test(acceptHeader) && !/application\/json/i.test(acceptHeader);
+  const html = !/application\/json/i.test(acceptHeader) &&
+    (/text\/html/i.test(acceptHeader) || request.headers.get('Sec-Fetch-Mode') === 'navigate');
   const redirect = (path: string) => new Response(null, { status: 303, headers: { ...cache, Location: path } });
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
   const uploads = new UploadBatch(env.FILES, id, createdAt);
+  let reserved = false;
+  let hash = '';
   try {
-    const form = await readSubmission(request, uploads);
-    if (form) {
+    const form = await readSubmission(request, uploads, async (token) => {
       if (!env.FILE_LINK_SECRET) throw new Error('Missing signing key');
-      await verify(env, url, form.token);
-      const hash = await ipHash(env.FILE_LINK_SECRET, request.headers.get('CF-Connecting-IP') || 'unknown');
-      const row = { id, createdAt, ...form.inquiry };
-      await accept(env, url.origin, row, uploads, hash);
+      await verify(env, url, token);
+      hash = await ipHash(env.FILE_LINK_SECRET, request.headers.get('CF-Connecting-IP') || 'unknown');
+      await reserve(env.DB, id, hash, Date.now());
+      reserved = true;
+    });
+    if (form) {
+      await accept(env, url.origin, { id, createdAt, ...form }, uploads, hash);
+      reserved = false; // An accepted submission counts toward the hourly quota.
     }
-    return html ? redirect('/thank-you/') : Response.json({ ok: true, id }, { headers: cache });
+    return html ? redirect('/inquiry/sent/') : Response.json({ ok: true, id }, { headers: cache });
   } catch (err) {
     if (!(err instanceof Rejection)) console.error('Inquiry unavailable', id);
     const failure = err instanceof Rejection ? err : new Rejection(500, 'server', [
       { field: 'form', message: 'Your inquiry could not be sent. Try again.' },
     ]);
-    if (html) return redirect('/contact/?error=' + failure.code);
+    if (html) return redirect('/inquiry/failed/');
     // Keep the current form's field highlighting and challenge reset working.
     const aliases = failure.status === 400 ? {
       error: failure.code,
@@ -122,6 +120,7 @@ export async function inquiry(request: Request, env: Env) {
     } : {};
     return Response.json({ ok: false, errors: failure.errors, ...aliases }, { status: failure.status, headers: cache });
   } finally {
-    await uploads.abort();
+    if (reserved) await env.DB.prepare('DELETE FROM inquiry_slots WHERE id = ?').bind(id).run()
+      .catch(() => console.error('Slot cleanup failed', id));
   }
 }

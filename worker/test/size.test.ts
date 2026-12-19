@@ -1,19 +1,20 @@
 import { env } from 'cloudflare:workers';
 import { UploadBatch } from '../uploads';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { readSubmission } from '../form';
 import worker from '../index';
+import schema from '../schema.sql?raw';
 import type { Env } from '../types';
 
 const MB = 1024 * 1024;
 
-// Produce real byte counts without allocating a second 50 MB FormData or a
+// Produce real byte counts without allocating a second 5 MB FormData or a
 // Content-Length hint. These cases exercise the streaming parser's limits.
 function request(sizes: number[], html = false) {
   const encoder = new TextEncoder();
   function* chunks() {
     for (const [field, value] of Object.entries({
-      name: 'Buyer', email: 'buyer@site.test', message: 'Please quote this part', consent: 'true',
+      name: 'Buyer', email: 'buyer@site.test', message: 'Please quote this part', consent: 'true', 'cf-turnstile-response': 'test',
     })) {
       yield encoder.encode('--test\r\nContent-Disposition: form-data; name="' + field + '"\r\n\r\n' + value + '\r\n');
     }
@@ -40,28 +41,33 @@ function request(sizes: number[], html = false) {
   });
 }
 
-it('accepts exactly 20 MB per file and 50 MB total', async () => {
-  const sizes = [20 * MB, 20 * MB, 10 * MB];
-  const batch = new UploadBatch((env as unknown as Env).FILES, crypto.randomUUID(), new Date().toISOString());
+it.each([[5 * MB], [MB, MB, MB, MB, MB]])('accepts exactly 5 MB total (%i bytes first)', async (...sizes) => {
+  const bucket = (env as unknown as Env).FILES;
+  const batch = new UploadBatch(bucket, crypto.randomUUID(), new Date().toISOString());
+  const verify = vi.fn(async () => {});
+  expect(await readSubmission(request(sizes), batch, verify)).toBeTruthy();
+  expect(verify).toHaveBeenCalledExactlyOnceWith('test');
+  expect(batch.files.map((file) => file.size)).toEqual(sizes);
+  await batch.commit();
+  for (const file of batch.files) expect((await bucket.head(file.key))?.size).toBe(file.size);
+});
+
+it('refuses one byte over, single or combined, without a length hint and releases slots', async () => {
+  const { DB } = env as unknown as Env;
+  for (const sql of schema.split(';').filter((s) => s.trim())) await DB.prepare(sql).run();
+  const put = vi.fn();
+  const config = { DB, FILES: { put }, TURNSTILE_SECRET_KEY: 'test', FILE_LINK_SECRET: 'test' } as unknown as Env;
+  vi.stubGlobal('fetch', async () => Response.json({ success: true, hostname: 'site.test' }));
   try {
-    expect(await readSubmission(request(sizes), batch)).toBeTruthy();
-    expect(batch.files.map((file) => file.size)).toEqual(sizes);
-    await batch.commit();
-    for (const file of batch.files) expect((await (env as unknown as Env).FILES.head(file.key))?.size).toBe(file.size);
-  } finally { await batch.abort(); }
-});
-
-it('refuses a single file one byte over and redirects HTML clients', async () => {
-  const sizes = [20 * MB + 1];
-  expect((await worker.fetch(request(sizes), env as unknown as Env)).status).toBe(413);
-  const html = await worker.fetch(request(sizes, true), env as unknown as Env);
-  expect(html.status).toBe(303);
-  expect(html.headers.get('Location')).toBe('/contact/?error=too_large');
-});
-
-it('refuses files totaling one byte too many without a Content-Length', async () => {
-  const response = await worker.fetch(request([20 * MB, 20 * MB, 10 * MB + 1]), env as unknown as Env);
-  expect(response.status).toBe(413);
+    for (const sizes of [[5 * MB + 1], [MB, MB, MB, MB, MB + 1]]) {
+      expect((await worker.fetch(request(sizes), config)).status).toBe(413);
+      const html = await worker.fetch(request(sizes, true), config);
+      expect(html.status).toBe(303);
+      expect(html.headers.get('Location')).toBe('/inquiry/failed/');
+    }
+    expect(put).not.toHaveBeenCalled();
+    expect(await DB.prepare('SELECT * FROM inquiry_slots').first()).toBeNull();
+  } finally { vi.unstubAllGlobals(); }
 });
 
 it('handles split markers and preserves boundary-like data, rejects a truncated form', async () => {
@@ -77,45 +83,48 @@ it('handles split markers and preserves boundary-like data, rejects a truncated 
       },
     }),
   });
-  const { multipart, collect } = await import('../multipart');
+  const { multipart, collect, LimitExceeded } = await import('../multipart');
   const read = async (text: string) => {
     const result = [];
     for await (const p of multipart(make(text), 4096)) {
-      result.push(new TextDecoder().decode(await collect(p.body, 1024)));
+      result.push(new TextDecoder().decode(await collect(p.body, 4096)));
     }
     return result;
   };
   expect(await read(body)).toEqual([content]);
   await expect(read(body.slice(0, -5))).rejects.toThrow();
+  const repeated = body.replace(content, '%PDF' + '\r\n--testX!'.repeat(257));
+  await expect(read(repeated)).rejects.toBeInstanceOf(LimitExceeded);
 });
 
-it('streams bounded blocks into R2 before the client finishes sending', async () => {
-  let reachedEnd = false;
-  const blocks: number[] = [];
+it('streams bounded chunks to R2 only after authorization and validation', async () => {
+  const events: string[] = [];
+  let size = 0;
   const bucket = {
-    async createMultipartUpload() {
-      return {
-        async uploadPart(partNumber: number, stream: ReadableStream<Uint8Array>) {
-          if (partNumber === 1) expect(reachedEnd).toBe(false);
-          expect(stream).toBeInstanceOf(ReadableStream);
-          let size = 0;
-          for await (const chunk of stream) {
-            expect(chunk.length).toBeLessThanOrEqual(65536);
-            size += chunk.length;
-          }
-          blocks.push(size);
-          return { partNumber, etag: 'test' };
-        },
-        async abort() {},
-      };
+    async put(_key: string, stream: ReadableStream<Uint8Array>) {
+      events.push('put');
+      expect(stream).toBeInstanceOf(ReadableStream);
+      for await (const chunk of stream) {
+        expect(chunk.length).toBeLessThanOrEqual(65536);
+        size += chunk.length;
+      }
+      return {};
     },
   } as unknown as R2Bucket;
   const batch = new UploadBatch(bucket, crypto.randomUUID(), new Date().toISOString());
-  async function* body() {
-    for (let i = 0; i < 81; i++) yield new Uint8Array(65536);
-    reachedEnd = true;
-  }
-  await batch.stage('a.pdf', body());
-  expect(blocks).toEqual([5 * MB, 65536]);
-  await batch.abort();
+  await readSubmission(request([MB + 1]), batch, async () => { events.push('verified'); });
+  events.push('validated');
+  await batch.commit();
+  expect(size).toBe(MB + 1);
+  expect(events).toEqual(['verified', 'validated', 'put']);
+});
+
+it('rejects oversized framing before opening the body', async () => {
+  const req = request([1]);
+  req.headers.set('Content-Length', String(6 * MB));
+  const gate = vi.fn();
+  const batch = new UploadBatch((env as unknown as Env).FILES, crypto.randomUUID(), new Date().toISOString());
+  await expect(readSubmission(req, batch, gate)).rejects.toMatchObject({ status: 413 });
+  expect(req.bodyUsed).toBe(false);
+  expect(gate).not.toHaveBeenCalled();
 });

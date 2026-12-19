@@ -1,4 +1,5 @@
 import { createInterface } from 'node:readline/promises';
+import { productionEnv } from './production-env.mjs';
 import { bucket, sql, wrangler } from './cloudflare.mjs';
 import { fileLink, retention, validKey } from '../worker/links.ts';
 
@@ -19,7 +20,7 @@ function attachments(row) {
 export async function links(id, { query, exists, print, origin, secret }) {
   if (!uuid.test(id)) throw new Error('Supply one valid inquiry UUID.');
   if (!secret || !URL.canParse(origin) || new URL(origin).protocol !== 'https:') {
-    throw new Error('Set FILE_LINK_SECRET and the HTTPS SITE_URL in this process.');
+    throw new Error('Set FILE_LINK_SECRET in this process and the HTTPS SITE_URL in this process or .env.');
   }
   const [row] = query("SELECT id,created_at,files_json FROM inquiries WHERE status <> 'deleting' AND id=" + literal(id));
   if (!row || row.id !== id || !(Date.parse(row.created_at) > Date.now() - retention
@@ -65,8 +66,30 @@ export async function removeCustomer(email, { query, remove, confirm, print }) {
   }
 }
 
+export function pending({ query, print }) {
+  let last = '';
+  for (;;) {
+    const after = last ? ' AND id > ' + literal(last) : '';
+    const rows = query("SELECT id, created_at, status, attempts, last_error_at FROM inquiries " +
+      "WHERE status IN ('pending','failed')" + after + ' ORDER BY id LIMIT 100');
+    if (!last && !rows.length) print('No outstanding notifications.');
+    for (const row of rows) {
+      print([row.id, row.created_at, row.status, 'attempts=' + row.attempts,
+        'last_error_at=' + (row.last_error_at ?? '-')].join('  '));
+    }
+    if (rows.length < 100) return;
+    last = rows.at(-1).id;
+  }
+}
+
 async function main() {
   const [op, value, flag, ...extra] = process.argv.slice(2);
+  if (op === 'pending') {
+    if ((value && value !== '--local') || flag || extra.length || process.env.npm_config_local) {
+      throw new Error('Use npm run inquiry:pending or npm run inquiry:pending -- --local.');
+    }
+    return pending({ query: (command) => sql(command, value || '--remote'), print: console.log });
+  }
   if (!value || (flag && flag !== '--local') || extra.length) throw new Error('Expected one ID or email and optional --local.');
   if (!flag && process.env.npm_config_local) throw new Error("Pass '--' before the ID/email and --local after it.");
   const target = flag || '--remote';
@@ -74,7 +97,7 @@ async function main() {
   const print = console.log;
   if (op === 'links') {
     await links(value, {
-      query, print, origin: process.env.SITE_URL, secret: process.env.FILE_LINK_SECRET,
+      query, print, origin: productionEnv().SITE_URL, secret: process.env.FILE_LINK_SECRET,
       // Wrangler has no object HEAD. Discard stdout at the OS level. No temporary drawing copy.
       exists: (key) => wrangler(['r2', 'object', 'get', bucket + '/' + key, target, '--pipe'], true),
     });
@@ -88,7 +111,7 @@ async function main() {
         finally { rl.close(); }
       },
     });
-  } else throw new Error('Use links or delete.');
+  } else throw new Error('Use pending, links or delete.');
 }
 
 if (import.meta.main) main().catch((err) => {

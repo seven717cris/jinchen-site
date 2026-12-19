@@ -266,7 +266,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       // An empty choice and an empty file input would be sent as blank entries.
       if (!data.get('products')) data.delete('products');
       const files = data.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
-      if (!files.length) data.delete('files');
+      // Send Turnstile and all text fields before the first drawing.
+      data.delete('files');
+      for (const file of files) data.append('files', file);
 
       button.disabled = true;
       status.textContent = 'Sending…';

@@ -42,6 +42,21 @@ export async function recordDelivery(db: D1Database, id: string, attempt: number
   }
 }
 
+export async function dailySummary(env: Env) {
+  if (env.NOTIFIER !== 'graph') return;
+  try {
+    const counts = await env.DB.prepare(
+      "SELECT COUNT(CASE WHEN status='pending' THEN 1 END) AS pending, " +
+      "COUNT(CASE WHEN status='failed' THEN 1 END) AS failed FROM inquiries WHERE status IN ('pending','failed')"
+    ).first<{ pending: number; failed: number }>();
+    if (counts && (counts.pending || counts.failed)) {
+      await new GraphNotifier(env, env.SITE_URL ?? '').summary(counts.pending, counts.failed);
+    }
+  } catch {
+    console.error('Daily inquiry summary failed');
+  }
+}
+
 export async function retryPending(env: Env, now: number) {
   if (env.NOTIFIER !== 'graph') return;
   const origin = new URL(env.SITE_URL ?? '');

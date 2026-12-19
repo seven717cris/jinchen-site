@@ -13,6 +13,9 @@ export async function* multipart(request: Request, maxBytes: number) {
   const reader = request.body.getReader();
   let pending = Buffer.alloc(0);
   let received = 0;
+  // Bound JS work for deliberately fragmented streams and repetitive near-markers.
+  let reads = 0;
+  let falseDelimiters = 0;
 
   let remainder: Uint8Array = new Uint8Array(0);
   async function more(allowEnd = false) {
@@ -21,24 +24,26 @@ export async function* multipart(request: Request, maxBytes: number) {
       if (done && allowEnd) return false;
       if (done) throw new Error('Truncated form');
       received += value.length;
-      if (received > maxBytes) throw new LimitExceeded();
+      if (++reads > 4096 || received > maxBytes) throw new LimitExceeded();
       remainder = value;
     }
-    pending = Buffer.concat([pending, remainder.subarray(0, 65536)]);
+    const next = Buffer.from(remainder.buffer, remainder.byteOffset, Math.min(remainder.length, 65536));
+    pending = pending.length ? Buffer.concat([pending, next]) : next;
     remainder = remainder.subarray(65536);
     return true;
   }
 
   async function* until(marker: Buffer, delimiter = false) {
+    let scan = 0;
     for (;;) {
-      const index = pending.indexOf(marker);
+      const index = pending.indexOf(marker, scan);
       if (index >= 0 && delimiter) {
         while (pending.length < index + marker.length + 2) await more();
         const suffix = pending.toString('latin1', index + marker.length, index + marker.length + 2);
         if (suffix !== '--' && suffix !== '\r\n') {
           // A boundary-like sequence in binary data is file content.
-          yield pending.subarray(0, index + 1);
-          pending = pending.subarray(index + 1);
+          if (++falseDelimiters > 256) throw new LimitExceeded();
+          scan = index + 1;
           continue;
         }
       }
@@ -47,7 +52,12 @@ export async function* multipart(request: Request, maxBytes: number) {
         pending = pending.subarray(index + marker.length);
         return;
       }
-      const end = pending.length - marker.length + 1;
+      // Keep only a possible split delimiter. Usually the entire network
+      // chunk can pass through without being copied into the next one.
+      const tail = Math.max(scan, pending.length - marker.length + 1);
+      const cr = pending.indexOf(13, tail);
+      const end = cr < 0 ? pending.length : cr;
+      scan = 0;
       if (end > 0) {
         yield pending.subarray(0, end);
         pending = pending.subarray(end);

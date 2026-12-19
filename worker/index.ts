@@ -1,5 +1,5 @@
 import { inquiry } from './inquiry';
-import { cleanup, retryPending } from './scheduled';
+import { cleanup, dailySummary, retryPending } from './scheduled';
 import { download } from './links';
 import type { Env } from './types';
 
@@ -19,6 +19,8 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(event: ScheduledController, env: Env) {
+    // Separate invocation and CPU budget from hourly cleanup and retries.
+    if (event.cron === '30 0 * * *') return dailySummary(env);
     await cleanup(env.DB, event.scheduledTime);
     await retryPending(env, event.scheduledTime);
   },

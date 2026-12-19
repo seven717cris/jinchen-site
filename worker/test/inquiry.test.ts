@@ -14,6 +14,7 @@ const pdf = '%PDF-1.7\nTest';
 const day = 86400000;
 let config: Env;
 let network: ReturnType<typeof vi.fn>;
+let loggedError: (...args: unknown[]) => void;
 let logged: (...args: unknown[]) => void;
 let mail: { message: { subject: string; body: { content: string } } } | undefined;
 
@@ -23,6 +24,7 @@ function form(count = 0) {
   data.set('email', 'buyer@site.test');
   data.set('message', 'Please quote our drawing');
   data.set('products', '');
+  data.set('website', '');
   data.set('cf-turnstile-response', crypto.randomUUID());
   for (let i = 0; i < count; i++) data.append('files', new File([pdf], 'part.pdf'));
   return data;
@@ -56,7 +58,9 @@ beforeEach(async () => {
   } as Env;
   mail = undefined;
   network = vi.fn(async (input: string, init: RequestInit) => {
-    const url = new URL(input);
+    // Exercise workerd's Request validation even when outbound calls are mocked.
+    const url = new URL(new Request(input, init).url);
+    if (init.redirect !== 'manual') throw new Error('Never follow external redirects');
     if (url.hostname === 'challenges.cloudflare.com') {
       return Response.json({ success: true, hostname: 'site.test' });
     }
@@ -70,7 +74,8 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', network);
   logged = vi.fn();
   vi.spyOn(console, 'info').mockImplementation(logged);
-  vi.spyOn(console, 'error').mockImplementation(() => {});
+  loggedError = vi.fn();
+  vi.spyOn(console, 'error').mockImplementation(loggedError);
 });
 
 afterEach(() => {
@@ -143,20 +148,25 @@ describe('multipart inquiry', () => {
       expect((await submit(data)).status).toBe(400);
     }
     expect(await objects()).toEqual([]);
-    expect(network).not.toHaveBeenCalled();
+    expect(network.mock.calls.every(([url]) => new URL(url).hostname === 'challenges.cloudflare.com')).toBe(true);
+    expect(await db.prepare('SELECT * FROM inquiry_slots').first()).toBeNull();
+    for (const ext of ['step', 'STP']) {
+      const data = form();
+      data.append('files', new File(['ISO-10303-21;'], 'part.' + ext));
+      expect((await submit(data)).status).toBe(400);
+    }
   });
 
   it('checks the header for every allowed extension and cleans storage names', async () => {
     const data = form();
-    data.append('files', new File(['ISO-10303-21;'], '../a b.STEP'));
+    data.append('files', new File([pdf], '../a b.PDF'));
     data.append('files', new File(['0\r\nSECTION\r\n'], 'part.dxf'));
     data.append('files', new File(['AC1027'], 'part.dwg'));
     data.append('files', new File([new Uint8Array([137,80,78,71,13,10,26,10])], 'part.png'));
     data.append('files', new File([new Uint8Array([255,216,255])], 'part.jpg'));
     expect((await submit(data)).status).toBe(200);
-    expect((await objects())[0]).toMatch(/\/1-a_b\.step$/);
+    expect((await objects())[0]).toMatch(/\/1-a_b\.pdf$/);
     const more = form();
-    more.append('files', new File(['ISO-10303-21;'], 'part.stp'));
     more.append('files', new File([new Uint8Array([255,216,255])], 'part.jpeg'));
     expect((await submit(more)).status).toBe(200);
   });
@@ -166,7 +176,7 @@ describe('multipart inquiry', () => {
     data.set('website', 'bot');
     data.set('name', '');
     expect((await submit(data)).status).toBe(200);
-    expect((await submit(data, true)).headers.get('Location')).toBe('/thank-you/');
+    expect((await submit(data, true)).headers.get('Location')).toBe('/inquiry/sent/');
     expect(network).not.toHaveBeenCalled();
     expect(await row()).toBeNull();
     expect(await objects()).toEqual([]);
@@ -192,12 +202,27 @@ describe('multipart inquiry', () => {
   it('sends HTML clients to the appropriate page', async () => {
     const ok = await submit(form(1), true);
     expect(ok.status).toBe(303);
-    expect(ok.headers.get('Location')).toBe('/thank-you/');
+    expect(ok.headers.get('Location')).toBe('/inquiry/sent/');
     const bad = await submit(new FormData(), true);
     expect(bad.status).toBe(303);
-    expect(bad.headers.get('Location')).toBe('/contact/?error=validation');
+    expect(bad.headers.get('Location')).toBe('/inquiry/failed/');
     network.mockResolvedValueOnce(Response.json({ success: false }));
-    expect((await submit(form(), true)).headers.get('Location')).toBe('/contact/?error=turnstile');
+    expect((await submit(form(), true)).headers.get('Location')).toBe('/inquiry/failed/');
+  });
+
+  it('redirects browser navigations while an explicit JSON request keeps the API response', async () => {
+    for (const accept of ['*/*', 'text/html, application/json']) {
+      const response = await worker.fetch(new Request(origin + '/api/inquiry', {
+        method: 'POST', body: form(), headers: { Accept: accept, 'Sec-Fetch-Mode': 'navigate' },
+      }), config);
+      if (accept === '*/*') {
+        expect(response.status).toBe(303);
+        expect(response.headers.get('Location')).toBe('/inquiry/sent/');
+      } else {
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ ok: true });
+      }
+    }
   });
 
   it('accepts only POST multipart requests', async () => {
@@ -211,7 +236,7 @@ describe('multipart inquiry', () => {
   it('admits only five simultaneous requests and frees expired slots', async () => {
     const responses = await Promise.all(Array.from({ length: 6 }, () => submit()));
     expect(responses.map((r) => r.status).sort()).toEqual([200, 200, 200, 200, 200, 429]);
-    expect((await submit(form(), true)).headers.get('Location')).toBe('/contact/?error=rate_limited');
+    expect((await submit(form(), true)).headers.get('Location')).toBe('/inquiry/failed/');
     await db.prepare('UPDATE inquiry_slots SET created_at = created_at - 3600001').run();
     expect((await submit()).status).toBe(200);
   });
@@ -224,6 +249,8 @@ it('sends links via Graph, streams private downloads and rejects tampering and e
   expect((await submit(data)).status).toBe(200);
   const record = (await row())!;
   expect(record.status).toBe('notified');
+  expect(mail!.message).not.toHaveProperty('attachments');
+  expect(JSON.stringify(mail)).not.toContain('contentBytes');
   expect(mail!.message.subject).not.toMatch(/[\r\n]/);
   const links = mail!.message.body.content.match(/https:\/\/site\.test\/api\/files\/\S+/g)!;
   expect(links).toHaveLength(2);
@@ -340,23 +367,107 @@ it('reissues for an earlier month and checks both age and maximum expiry', async
   expect((await worker.fetch(new Request(link), config)).status).toBe(404);
 });
 
-it('preserves an uneven final R2 part byte for byte', async () => {
+it('preserves an file with an uneven final chunk byte for byte', async () => {
   const data = form();
-  const content = pdf + 'a'.repeat(5 * 1024 * 1024 + 41);
+  const content = pdf + 'a'.repeat(4 * 1024 * 1024 + 41);
   data.append('files', new File([content], 'drawing.pdf'));
   expect((await submit(data)).status).toBe(200);
   const file = await bucket.get((await objects())[0]);
   expect(await file!.text()).toBe(content);
 });
 
-it('aborts staged parts on a late honeypot or failed verification', async () => {
+it('avoids R2 writes on a late honeypot or failed verification', async () => {
   const data = form();
   data.append('files', new File([pdf, new Uint8Array(100000)], 'drawing.pdf'));
-  data.set('website', 'trap');
+  data.delete('website');
+  data.append('website', 'trap');
   expect((await submit(data)).status).toBe(200);
   data.delete('website');
   data.delete('cf-turnstile-response');
   expect((await submit(data)).status).toBe(400);
+  expect(await db.prepare('SELECT * FROM inquiry_slots').first()).toBeNull();
   expect(await objects()).toEqual([]);
   expect(await row()).toBeNull();
+});
+
+it('rejects a file before the token, invalid tokens and full quotas without pulling file bytes', async () => {
+  const put = vi.fn();
+  const createMultipartUpload = vi.fn();
+  config.FILES = { put, createMultipartUpload } as unknown as R2Bucket;
+  for (const [mode, expected] of [['late', 400], ['bad', 400], ['quota', 429]] as const) {
+    if (mode === 'bad') network.mockResolvedValueOnce(Response.json({ success: false }));
+    if (mode === 'quota') {
+      for (let i = 0; i < 5; i++) expect((await submit()).status).toBe(200);
+    }
+    const token = '--x\r\nContent-Disposition: form-data; name="cf-turnstile-response"\r\n\r\ntest\r\n';
+    const file = '--x\r\nContent-Disposition: form-data; name="files"; filename="a.pdf"\r\n\r\n';
+    let pulls = 0;
+    const request = new Request(origin + '/api/inquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'multipart/form-data; boundary=x', 'CF-Connecting-IP': '192.0.2.4' },
+      body: new ReadableStream({
+        pull(controller) {
+          pulls++;
+          if (pulls === 1) controller.enqueue(new TextEncoder().encode((mode === 'late' ? '' : token) + file));
+          else controller.error(new Error('Unexpected read before authorization'));
+        },
+      }, { highWaterMark: 0 }),
+    });
+    const response = await worker.fetch(request, config);
+    expect(response.status).toBe(expected);
+    if (mode !== 'quota') expect(await response.json()).toMatchObject({ error: 'turnstile' });
+    expect(pulls).toBe(1);
+    if (mode === 'late') expect(network).not.toHaveBeenCalled();
+  }
+  expect(put).not.toHaveBeenCalled();
+  expect(createMultipartUpload).not.toHaveBeenCalled();
+});
+
+it('fails closed on a challenge redirect, duplicate token or localhost without keys', async () => {
+  network.mockResolvedValueOnce(Response.redirect(origin + '/other', 302));
+  expect((await submit(form(1))).status).toBe(500);
+  const duplicate = form(1);
+  duplicate.append('cf-turnstile-response', 'another');
+  expect((await submit(duplicate)).status).toBe(400);
+  delete config.TURNSTILE_SECRET_KEY;
+  const req = new Request('http://localhost/api/inquiry', { method: 'POST', body: form(1) });
+  expect((await worker.fetch(req, config)).status).toBe(500);
+  expect(await objects()).toEqual([]);
+  expect(await db.prepare('SELECT * FROM inquiry_slots').first()).toBeNull();
+});
+
+const tick = (cron = '30 0 * * *') => worker.scheduled({ cron, scheduledTime: Date.now() } as ScheduledController, config);
+
+it('sends the daily counts only for outstanding deliveries, with no personal data or attachment', async () => {
+  await submit();
+  graph();
+  await submit();
+  network.mockClear();
+  await tick();
+  expect(network).not.toHaveBeenCalled();
+  await db.prepare("UPDATE inquiries SET status='pending' WHERE status='console'").run();
+  await db.prepare("UPDATE inquiries SET status='failed' WHERE status='notified'").run();
+  await tick();
+  expect(network).toHaveBeenCalledTimes(2);
+  expect(mail!.message.body.content).toContain('Pending: 1');
+  expect(mail!.message.body.content).toContain('Failed: 1');
+  expect(mail!.message).not.toHaveProperty('replyTo');
+  expect(mail!.message).not.toHaveProperty('attachments');
+  expect(JSON.stringify(mail)).not.toContain('buyer@site.test');
+  config.NOTIFIER = 'console';
+  await tick();
+  expect(network).toHaveBeenCalledTimes(2);
+});
+
+it('logs a failed digest without changing delivery state or blocking hourly work', async () => {
+  graph();
+  delete config.GRAPH_CLIENT_ID;
+  await submit();
+  await expect(tick()).resolves.toBeUndefined();
+  expect(loggedError).toHaveBeenCalledWith('Daily inquiry summary failed');
+  expect(await row()).toMatchObject({ status: 'pending', attempts: 1 });
+  graph();
+  await tick('12 * * * *');
+  expect(await row()).toMatchObject({ status: 'notified', attempts: 2 });
+  expect(network.mock.calls.filter(([url]) => String(url).includes('sendMail'))).toHaveLength(1);
 });

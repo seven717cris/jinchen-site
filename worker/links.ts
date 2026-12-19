@@ -32,7 +32,7 @@ export const retention = 90 * 86400000;
 
 export function validKey(id: string, date: string, n: number, key: string) {
   const prefix = folder(id, date) + n + '-';
-  return key.startsWith(prefix) && /^[\p{L}\p{N}_-]{1,80}\.(pdf|dxf|step|stp|dwg|png|jpe?g)$/u.test(key.slice(prefix.length));
+  return key.startsWith(prefix) && /^[\p{L}\p{N}_-]{1,80}\.(pdf|dxf|dwg|png|jpe?g)$/u.test(key.slice(prefix.length));
 }
 
 async function locate(env: Env, id: string, n: number, now: number) {

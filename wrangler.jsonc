@@ -16,11 +16,10 @@
     {
       "binding": "DB",
       "database_name": "jinchen-inquiries",
-      // Replace with the database UUID before the first remote migration.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "73679398-7520-48e0-9dec-a80801b52d0c"
     }
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "jinchen-inquiries" }],
-  "vars": { "NOTIFIER": "console" },
-  "triggers": { "crons": ["12 * * * *"] }
+  "vars": { "NOTIFIER": "console", "SITE_URL": "https://www.jinchenindustrial.com" },
+  "triggers": { "crons": ["12 * * * *", "30 0 * * *"] }
 }
