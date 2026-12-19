@@ -43,7 +43,8 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's logo and model number visible (allowed). Control panel display is dark. No phone number, factory name or customer labels."
+      "crop": "Box [305, 885, 1421, 1722] (changed 2026-12-19 from [240, 640, 1420, 1525], same size and ratio): starts right of a rack of punched parts and below a punched perforated strip on the wall, both now out of frame. Painting the strip out left a visible smear, so the edge was moved instead.",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's logo and model number visible (allowed). Control panel display is dark. No phone number, factory name or customer labels. Re-checked 2026-12-19 at full size: the rack of punched parts and the perforated strip no longer show."
     },
     {
       "files": [
@@ -65,7 +66,8 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0031.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's nameplate visible (allowed); its small print is not readable at the published size. Control panel display shows no readable content. No factory name or customer labels."
+      "crop": "Box [100, 400, 2500, 1750] (unchanged). Floor writing painted out; on 2026-12-19 the short piece of a punched perforated strip showing between the stock bars was painted out too.",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's nameplate visible (allowed); its small print is not readable at the published size. Control panel display shows no readable content. No factory name or customer labels. Re-checked 2026-12-19 at full size: no mesh panel at the left edge; the perforated strip no longer shows."
     },
     {
       "files": [

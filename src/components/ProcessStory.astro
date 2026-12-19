@@ -2,8 +2,9 @@
 /**
  * The route an order takes, step by step. On wide screens the picture
  * stays in place while the steps scroll past; on phones each step shows
- * its own picture. Steps without a photo keep the previous picture; steps
- * before the first photo show an empty frame, never a later step's picture.
+ * its own picture. A step without a photo shows no picture on any screen:
+ * on wide screens the frame fades out while that step is current (owner,
+ * 19 Dec 2026), and comes back by itself once the step has a photo.
  */
 import Photo from './Photo.astro';
 import { site, steps, type Media } from '../data/site';
@@ -22,9 +23,9 @@ const {
 const stage = steps
   .map((s, i) => ({ step: i, s }))
   .filter(({ s }) => s.media || site.preview);
-/** Index of the picture for a step: its own or the last one before it; '' when there is none yet. */
+/** Index of the step's own picture in the fixed frame; '' when the step has none. */
 const stageFor = (i: number): number | '' => {
-  const k = stage.findLastIndex((item) => item.step <= i);
+  const k = stage.findIndex((item) => item.step === i);
   return k === -1 ? '' : k;
 };
 /** Photos wider than the 4:3 frame are cropped at the sides, so they need a larger file. */
@@ -49,7 +50,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class:list={['story', { 'has-stage': stage.length > 0 }]} data-story>
       {
         stage.length > 0 && (
-          <div class="stage" aria-hidden="true">
+          <div class="stage" aria-hidden="true" data-stage-box data-empty={stageFor(0) === '' ? '' : undefined}>
             <div class="stage-frame">
               {stage.map(({ s }, k) => (
                 <div class="stage-item" data-stage-item={k} data-active={k === stageFor(0) ? '' : undefined}>
@@ -111,6 +112,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   document.querySelectorAll<HTMLElement>('[data-story]').forEach((story) => {
     const items = story.querySelectorAll<HTMLElement>('[data-stage-item]');
     const count = story.querySelector<HTMLElement>('[data-count]');
+    const box = story.querySelector<HTMLElement>('[data-stage-box]');
     const steps = story.querySelectorAll<HTMLElement>('[data-step]');
     if (!items.length || !steps.length) return;
     let io: IntersectionObserver | null = null;
@@ -118,6 +120,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
       steps.forEach((s) => s.toggleAttribute('data-current', s === step));
       const k = step.dataset.stage;
       items.forEach((item) => item.toggleAttribute('data-active', item.dataset.stageItem === k));
+      // No photo for this step: hide the whole frame rather than show an empty one.
+      box?.toggleAttribute('data-empty', !k);
       if (count) count.textContent = String(Number(step.dataset.step) + 1).padStart(2, '0');
     };
     const start = () => {
@@ -160,10 +164,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   .stage {
     display: none;
+    transition:
+      opacity 0.45s var(--ease),
+      visibility 0s linear 0s;
+  }
+  .stage[data-empty] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.45s var(--ease),
+      visibility 0s linear 0.45s;
   }
   .stage-frame {
     display: grid;
-    /* Shows while no step so far has a picture. */
+    /* Shows while a photo is still loading. */
     background: var(--deep-2);
   }
   .stage-item {
