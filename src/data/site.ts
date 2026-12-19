@@ -267,8 +267,17 @@ export const commitments = {
  */
 export const replyPromise =
   'An engineer reviews your drawing and replies with a quote within 48 hours.';
-export const drawingPrivacy =
-  'Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.';
+/**
+ * Owner, 19 Dec 2026: the 90-day deletion covers files uploaded through the
+ * form only. `drawingPrivacyForm` sits under the file field ("this form");
+ * pages without the form say "the inquiry form". Both are registered.
+ */
+const drawingUse = 'Your drawings are used only to prepare your quote and are never shared.';
+export const drawingPrivacyForm = `${drawingUse} Files uploaded through this form are deleted 90 days after your inquiry unless we go on to work together.`;
+export const drawingPrivacy = `${drawingUse} Files uploaded through the inquiry form are deleted 90 days after your inquiry unless we go on to work together.`;
+/** Owner, 19 Dec 2026: no 90-day promise for files sent by email. Privacy policy. */
+export const emailedFiles =
+  'Files you send us by email are kept as part of our business correspondence and deleted when you ask us to.';
 /**
  * Owner, 19 Dec 2026: the notification email carries links, not files, and
  * copies downloaded to prepare a quote follow the same 90-day schedule.

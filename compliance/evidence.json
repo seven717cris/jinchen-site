@@ -188,18 +188,31 @@
     {
       "id": "commitment-drawing-privacy",
       "claim": "commitment",
-      "text": "Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.",
+      "text": "Your drawings are used only to prepare your quote and are never shared. Files uploaded through the inquiry form are deleted 90 days after your inquiry unless we go on to work together.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
-      "confirmedOn": "2026-12-15",
+      "confirmedOn": "2026-12-19",
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/components/FileField.astro",
         "src/pages/privacy.astro",
         "src/pages/what-we-make.astro"
       ],
-      "summary": "How uploaded files are used and when they are deleted. The R2 rule expire-inquiry-files deletes stored files under inq/ after 90 days (set up 19 Dec 2026) and the Worker drops their records at the same age; copies downloaded from notification emails are covered by commitment-downloaded-copies."
+      "summary": "How uploaded files are used and when they are deleted, on pages without the form (privacy policy, FAQ). The 90-day deletion covers files uploaded through the inquiry form only (owner, 19 Dec 2026; replaces 'Files are deleted 90 days after your inquiry', which read as covering emailed files too). The R2 rule expire-inquiry-files deletes stored files under inq/ after 90 days (set up 19 Dec 2026) and the Worker drops their records at the same age. Downloaded copies: commitment-downloaded-copies; emailed files: privacy-emailed-files."
+    },
+    {
+      "id": "commitment-drawing-privacy-form",
+      "claim": "commitment",
+      "text": "Your drawings are used only to prepare your quote and are never shared. Files uploaded through this form are deleted 90 days after your inquiry unless we go on to work together.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-19",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/components/FileField.astro"
+      ],
+      "summary": "The same promise as commitment-drawing-privacy, in the owner's exact wording, shown under the file field on the inquiry page, where 'this form' is the form beside it."
     },
     {
       "id": "commitment-downloaded-copies",
@@ -214,7 +227,21 @@
         "src/components/FileField.astro",
         "src/pages/privacy.astro"
       ],
-      "summary": "Notification emails carry signed links that expire after 7 days, never the files. Drawings downloaded from those links to our computers are deleted 90 days after the inquiry, as the stored files are; the owner deletes them by hand each month (docs/handoff.md). Replaces the 18 Dec 2026 wording."
+      "summary": "Notification emails carry signed links that expire after 7 days, never the files. Drawings downloaded from those links to our computers are deleted 90 days after the inquiry, as the stored files are (files sent by email are not: privacy-emailed-files); the owner deletes them by hand each month (docs/handoff.md). Replaces the 18 Dec 2026 wording."
+    },
+    {
+      "id": "privacy-emailed-files",
+      "claim": "commitment",
+      "text": "Files you send us by email are kept as part of our business correspondence and deleted when you ask us to.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-19",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/privacy.astro"
+      ],
+      "summary": "Drawings and 3D models buyers email to sales@ (the form takes 2D files up to 5 MB) are not covered by the 90-day deletion. They are deleted on request with npm run inquiry:delete plus a manual search of the mailbox (docs/handoff.md)."
     },
     {
       "id": "commitment-upload-limits",

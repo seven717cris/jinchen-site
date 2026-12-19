@@ -158,7 +158,7 @@ The part types on /what-we-make/ live in `partTypes` in `src/data/site.ts`; the 
 
 Request: `multipart/form-data`, with and without JavaScript. The full contract is in [docs/api-inquiry.md](docs/api-inquiry.md); where the two differ, that file wins. Up to 5 files as `files`, 5 MB in total (owner, 19 Dec 2026: Workers Free plan; the Worker still allows 20 MB each and 50 MB in total until the reviewer changes it). With JavaScript the form asks for JSON (`Accept: application/json`).
 
-The site promises that files are deleted 90 days after the inquiry unless the two companies go on to work together, and that they are never shared (`drawingPrivacy` in `src/data/site.ts`). The deletion must work before the form goes live. Notification emails carry links that expire, not files, but any copy someone downloads to a computer falls under the same promise.
+The site promises that files uploaded through the inquiry form are deleted 90 days after the inquiry unless the two companies go on to work together, and that drawings are never shared (`drawingPrivacy` and `drawingPrivacyForm` in `src/data/site.ts`). Files sent by email carry no 90-day promise: they are kept as business correspondence and deleted on request (`emailedFiles`, owner, 19 Dec 2026). The deletion must work before the form goes live. Notification emails carry links that expire, not files, but any copy someone downloads to a computer falls under the same promise.
 
 | Field | Type | Rule |
 |---|---|---|

@@ -1,5 +1,5 @@
 ---
-import { drawingPrivacy, fileCopies, largeFilesLead, site, uploadLimits } from '../data/site';
+import { drawingPrivacyForm, fileCopies, largeFilesLead, site, uploadLimits } from '../data/site';
 import { ACCEPT } from '../scripts/upload/rules';
 
 /**
@@ -38,7 +38,7 @@ import { ACCEPT } from '../scripts/upload/rules';
   <p class="error" id="e-files" aria-live="assertive" data-live></p>
   <ul class="up-list" aria-label="Attached files" hidden></ul>
   <p class="sr-only up-live" aria-live="polite"></p>
-  <p class="hint">{drawingPrivacy} {fileCopies}</p>
+  <p class="hint">{drawingPrivacyForm} {fileCopies}</p>
 </div>
 
 <script>

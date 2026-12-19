@@ -1,7 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { drawingPrivacy, fileCopies, largeFilesLead, recordRetention, site, uploadLimits } from '../data/site';
+import {
+  drawingPrivacy,
+  emailedFiles,
+  fileCopies,
+  largeFilesLead,
+  recordRetention,
+  site,
+  uploadLimits,
+} from '../data/site';
 
 // TODO(owner): have this policy reviewed before launch, and set the date
 // to the day it takes effect.
@@ -72,6 +80,7 @@ const updated = 'December 19, 2026';
       don't sell your details and don't use them for advertising.
     </p>
     <p>{drawingPrivacy} {fileCopies}</p>
+    <p>{emailedFiles}</p>
 
     <h2>Where it's stored</h2>
     <p>
@@ -82,7 +91,7 @@ const updated = 'December 19, 2026';
 
     <h2>How long we keep it</h2>
     <p>
-      {recordRetention} The files you attach are deleted sooner, after 90 days, as described above. If
+      {recordRetention} Files uploaded through the inquiry form are deleted sooner, after 90 days, as described above. If
       we do business together, we keep the records that accounting and export rules require.
     </p>
 
