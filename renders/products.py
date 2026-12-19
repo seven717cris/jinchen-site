@@ -56,7 +56,7 @@ HDRIS = {
         "md5": "51610a28e9ca3a0ee0eddf27de1a1724",
         "license": "CC0 1.0 (public domain), Poly Haven",
         "faces": [140, 180],
-        "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera is tilted down so the building and its entrance railings stay out of the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+        "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera stands close, so the building and its entrance railings stay above the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
         "checkedOn": "2026-12-18",
     },
     "empty_warehouse_01": {
@@ -120,7 +120,8 @@ PRODUCTS = {
         "alt": "3D rendering of an open rectangular base frame of square tube on six short legs with drilled base plates",
         "size": 2.4,
         "view": {"azimuth": -48, "elevation": 26, "lens": 75},
-        "scene": {"hdri": "rooftop_day", "eye": 1600, "lens": 45, "azimuth": -48, "zinc": 0.72, "ground": "concrete", "pier": 120, "drop": 450},
+        "scene": {"hdri": "rooftop_day", "eye": 1600, "lens": 45, "azimuth": -48, "zinc": 0.72, "ground": "concrete", "pier": 120, "drop": 450,
+                  "concrete": 0.085, "dirt": [0.055, 0.052, 0.046], "dust": [0.085, 0.08, 0.072], "dusty": 0.45},
         "parameters": {
             "length": 2400,
             "width": 1200,
@@ -137,7 +138,7 @@ PRODUCTS = {
         "alt": "3D rendering of an anchor bolt cage: eight bolts between a lower ring plate and an upper template, with two tie rings",
         "size": 0.9,
         "view": {"azimuth": -35, "elevation": 20, "lens": 80},
-        "scene": {"hdri": "construction_yard", "eye": 1600, "lens": 50, "azimuth": -35, "zinc": 0.72, "ground": "concrete", "pad": 100, "pad_size": 1000, "drop": 350},
+        "scene": {"hdri": "construction_yard", "eye": 1600, "lens": 50, "azimuth": -35, "zinc": 0.72, "ground": "concrete", "pad": 100, "pad_size": 800, "margin": 1.06},
         "parameters": {
             "bolts": 8,
             "bolt_diameter": 30,

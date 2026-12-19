@@ -49,7 +49,10 @@ const breadcrumbLd = {
         {
           partTypes.map((t) => (
             <li class="type" id={t.id}>
-              <ProductImage image={t.drawing} />
+              <ProductImage
+                image={{ ...t.image, sizes: '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw' }}
+                caption={t.caption}
+              />
               <h2>
                 {t.name.split(' ').map((word) => [
                   word.includes('-') ? <span class="whole">{word}</span> : word,

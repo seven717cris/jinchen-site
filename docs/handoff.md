@@ -95,6 +95,7 @@
 | 询盘后端代码：图纸存储、数据库、限流、通知（`17b6018`），未部署 | 审查方 |
 | 堆垛架文案、美式拼写、写作规范、拼写提示 | 开发方 |
 | 交接文档、任务模板、密钥清单，规则统一到 AGENTS.md | 开发方 |
+| /what-we-make/ 五类改用实景 3D 渲染图（业主 2026-12-18 确认）：光伏、管架、屋顶设备支架、地脚螺栓笼、柱脚板；"Custom welded fabrications" 保留线稿。图注 "3D rendering — example design"，光伏加 "Solar panels shown for context only"。按业主意见小改：屋顶的墩压暗做旧、去掉墩底光晕，所有墩边裂纹减少、变细、变浅，地脚螺栓笼垫层改小、相机拉近 | 开发方 |
 | 隐私政策更正：通知邮件由 Microsoft 365 发送，数据存在 Cloudflare；下载到电脑的图纸同样按期删除 | 开发方 |
 | 域名 jinchenindustrial.com 在 Cloudflare 注册 | 业主 |
 
@@ -102,9 +103,9 @@
 
 | 事项 | 负责 |
 | --- | --- |
-| 渲染图改实景背景，五张已出齐并导出到 `public/images/renders/`（网站仍用线稿）：光伏（阴天草地，侧后方 3/4，板子铺满）、管架（Overcast Industrial Courtyard，干净厂区混凝土铺地，替换了废弃厂区）、屋顶设备支架（Rooftop Day，平屋顶）、地脚螺栓笼（Construction Yard，素混凝土垫层上）、柱脚板（Empty Warehouse 01，车间地面混凝土墩上）。每个底板下有混凝土墩（露出 120 mm，柱脚板 150 mm），4 颗地脚螺栓+垫片+螺母，螺纹露出 2–3 扣；墩有色差、边角磨损、底部污渍，四周有接缝暗边，草地有草叶，水泥地有灰尘和细裂纹。对比图和接地放大图已发业主，**等确认**；确认后替换 /what-we-make/ 的五张线稿（"Custom welded fabrications" 保留线稿；图注 "3D rendering — example design"，光伏加 "Solar panels shown for context only"）。背景来源、校验值、所用方位和检查结论登记在 `compliance/renders.json` 的 `backgrounds` | 开发方 → 业主确认 |
 | 审查方的 7 项后端修复 | 审查方 |
 | 审查 `894c757`、`c1264a9`、`a9c968c`、`edb850b`（[模板](tasks/review-change.md)） | 审查方 |
+| 审查实景渲染两次提交：`a8edabb`（实景背景、混凝土墩和地脚螺栓、AGENTS.md 5d）和本轮替换 /what-we-make/ 线稿的提交（`ProductImage` 图注、`partTypes` 改 `image`）（[模板](tasks/review-change.md)） | 审查方 |
 | Microsoft 365 企业邮箱，等微软审核 | 业主 |
 
 ### 待办，按优先级
@@ -124,12 +125,11 @@
 
 ## 3. 等待业主确认的事项
 
-1. 五张实景渲染图能不能用；确认后开发方替换 /what-we-make/ 的线稿。
-2. 6 类产品的一句话介绍是否准确（`src/data/site.ts` 的 `partTypes`），请工厂核对。
-3. 设备英文名是否正确："Laser tube cutter" 和 "Hydraulic tube bender"。
-4. 隐私政策全文（2026-12-18 已按业主要求更正邮件和数据存放的说法），上线前还要整体审阅。
-5. 已经合作的客户，图纸要在 90 天内另存一份，因为系统会自动全部删掉。由谁负责另存，请业主指定。
-6. WhatsApp 号码和工厂英文地址要不要放上网站。
+1. 6 类产品的一句话介绍是否准确（`src/data/site.ts` 的 `partTypes`），请工厂核对。
+2. 设备英文名是否正确："Laser tube cutter" 和 "Hydraulic tube bender"。
+3. 隐私政策全文（2026-12-18 已按业主要求更正邮件和数据存放的说法），上线前还要整体审阅。
+4. 已经合作的客户，图纸要在 90 天内另存一份，因为系统会自动全部删掉。由谁负责另存，请业主指定。
+5. WhatsApp 号码和工厂英文地址要不要放上网站。
 
 ## 4. 上线前检查清单
 

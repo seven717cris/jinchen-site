@@ -71,20 +71,32 @@ export const photos = {
  * the header menu, on the home page and as choices in the inquiry form (`id`
  * is the value the form sends). First batch of docs/background.md section 3.
  * No sizes, specifications or certifications, and nothing that people could
- * stand or walk on (AGENTS.md red line 2). Illustrations come from
- * docs/illustrations/part_types.py.
+ * stand or walk on (AGENTS.md red line 2). Pictures: 3D renderings from
+ * renders/build.py (AGENTS.md section 5d, owner approved 18 Dec 2026), and an
+ * illustration from tools/drawings.py where there is no rendering.
  */
+export type PartImage = {
+  src: string;
+  alt: string;
+  kind: 'render' | 'drawing';
+  width: number;
+  height: number;
+  srcset?: string;
+};
+
 export type PartType = {
   id: string;
   name: string;
   text: string;
-  drawing: { src: string; alt: string; kind: 'drawing'; width: number; height: number };
+  image: PartImage;
+  /** Added to the picture's required caption. */
+  caption?: string;
 };
 
 /** Shown with every kind of part (owner's wording). */
 export const exampleNote = 'Shown as an example — we fabricate similar parts to your drawing';
 
-const drawing = (id: string, alt: string): PartType['drawing'] => ({
+const drawing = (id: string, alt: string): PartImage => ({
   src: `/drawings/types/${id}.svg`,
   alt,
   kind: 'drawing',
@@ -92,42 +104,53 @@ const drawing = (id: string, alt: string): PartType['drawing'] => ({
   height: 500,
 });
 
+/** A rendering listed in compliance/renders.json, in the two widths it is exported at. */
+const rendering = (id: string, alt: string): PartImage => ({
+  src: `/images/renders/${id}-800.webp`,
+  srcset: `/images/renders/${id}-800.webp 800w, /images/renders/${id}-1600.webp 1600w`,
+  alt,
+  kind: 'render',
+  width: 1600,
+  height: 1000,
+});
+
 export const partTypes: PartType[] = [
   {
     id: 'solar-ground-mount',
     name: 'Solar ground-mount structures',
     text: 'Posts, rafters, braces and purlins for solar arrays on open ground.',
-    drawing: drawing('solar-ground-mount', 'Illustration of posts, sloping rafters, braces and purlins carrying a row of solar panels'),
+    image: rendering('solar-ground-mount', 'Galvanized steel posts, sloping rafters, braces and purlins carrying solar panels, standing on concrete piers in a grass field'),
+    caption: 'Solar panels shown for context only',
   },
   {
     id: 'pipe-supports-racks',
     name: 'Pipe supports & pipe racks',
     text: 'Portal and H-shaped frames that carry pipe runs.',
-    drawing: drawing('pipe-supports-racks', 'Illustration of two portal frames with cross beams carrying three pipes'),
+    image: rendering('pipe-supports-racks', 'Two galvanized steel portal frames carrying two pipes on clamps, bolted to concrete piers in a paved industrial yard'),
   },
   {
     id: 'rooftop-equipment-supports',
     name: 'Rooftop equipment supports',
     text: 'Welded base frames that carry equipment units on a roof.',
-    drawing: drawing('rooftop-equipment-supports', 'Illustration of a low base frame on four legs, filled by an equipment unit'),
+    image: rendering('rooftop-equipment-supports', 'Low galvanized steel base frame on six legs, bolted to concrete piers on a flat concrete roof'),
   },
   {
     id: 'anchor-bolt-cages',
     name: 'Anchor bolt cages & foundation templates',
     text: 'Anchor bolts held in position by plates, with templates drilled to the bolt pattern on your drawing.',
-    drawing: drawing('anchor-bolt-cages', 'Illustration of four anchor bolts held upright between a lower plate and an upper template'),
+    image: rendering('anchor-bolt-cages', 'Anchor bolt cage: a ring of threaded bolts held upright by a template ring and a base ring, standing on a concrete pad on a building site'),
   },
   {
     id: 'base-embedded-plates',
     name: 'Column base plates & embedded plates',
     text: 'Steel plates drilled and welded in our factory, with the stiffeners, studs or anchors on your drawing.',
-    drawing: drawing('base-embedded-plates', 'Illustration of a drilled base plate with stiffeners and an embedded plate with headed studs'),
+    image: rendering('base-embedded-plates', 'Galvanized column base plate with stiffeners around a short H-section, held by four anchor bolts on a concrete pedestal'),
   },
   {
     id: 'custom-fabrications',
     name: 'Custom welded fabrications to your drawing',
     text: 'Other welded assemblies of tube, section and plate.',
-    drawing: drawing('custom-fabrications', 'Illustration of a welded saddle with a base plate, two side plates, a cross tube and gussets'),
+    image: drawing('custom-fabrications', 'Illustration of a welded saddle with a base plate, two side plates, a cross tube and gussets'),
   },
 ];
 

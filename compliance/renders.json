@@ -70,7 +70,7 @@
           98,
           152
         ],
-        "checked": "TODO",
+        "checked": "Whole panorama looked at: houses, parked cars, a fence and a power pylon lie between 180 and 360 degrees and are never in frame. The part used (98-152 degrees) shows only grass, bare trees and overcast sky; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
         "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
@@ -143,7 +143,7 @@
           14,
           58
         ],
-        "checked": "TODO",
+        "checked": "Whole panorama looked at: a traffic cone near 8 degrees, crowd barriers at 69-80, outside stairs with railings at 80-100, a lattice tower at 135-150 and a mesh fence at 180-270 are never in frame. The part used (14-58 degrees) shows clean concrete paving and the plain wall of an industrial hall with a downpipe; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
         "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
@@ -197,7 +197,19 @@
         "zinc": 0.72,
         "ground": "concrete",
         "pier": 120,
-        "drop": 450
+        "drop": 450,
+        "concrete": 0.085,
+        "dirt": [
+          0.055,
+          0.052,
+          0.046
+        ],
+        "dust": [
+          0.085,
+          0.08,
+          0.072
+        ],
+        "dusty": 0.45
       },
       "lighting": {
         "name": "Rooftop Day",
@@ -250,8 +262,8 @@
         "zinc": 0.72,
         "ground": "concrete",
         "pad": 100,
-        "pad_size": 1000,
-        "drop": 350
+        "pad_size": 800,
+        "margin": 1.06
       },
       "lighting": {
         "name": "Construction Yard",
@@ -264,7 +276,7 @@
           140,
           180
         ],
-        "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera is tilted down so the building and its entrance railings stay out of the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+        "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera stands close, so the building and its entrance railings stay above the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
         "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
@@ -323,7 +335,7 @@
           302,
           342
         ],
-        "checked": "TODO",
+        "checked": "Whole panorama looked at: a ramp structure at 190-250 degrees is never in frame. The part used (302-342 degrees) shows only the concrete floor of the empty hall; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
         "checkedOn": "2026-12-18"
       },
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
@@ -398,7 +410,7 @@
         140,
         180
       ],
-      "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera is tilted down so the building and its entrance railings stay out of the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
+      "checked": "Whole panorama looked at: people by a door (115-125 degrees), a church and crosses (0-15 and 300-360), a shop sign (about 50), cars (190-205), a gate with an icon (about 240) and a fence are never in frame; the camera stands close, so the building and its entrance railings stay above the picture. The part used (140-180 degrees) shows a swept concrete slab, a low concrete edge and a pallet of blocks; rendered picture checked at full size: no ladders, scaffold, guardrails, platforms, stairs or temporary fences, no people, number plates or brands.",
       "checkedOn": "2026-12-18",
       "usedBy": [
         "anchor-bolt-cages"

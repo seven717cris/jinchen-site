@@ -20,10 +20,11 @@ interface Props {
 
 const { image, eager = false, caption } = Astro.props;
 
-// The kind label is required wording (see compliance/rules.json):
-// renders must never be mistaken for photos of finished stock.
+// The kind label is required wording (see compliance/rules.json and
+// compliance/renders.json): renders must never be mistaken for photos of
+// finished stock.
 const kindLabel = {
-  render: '3D rendering',
+  render: '3D rendering — example design',
   drawing: 'Illustration, not to scale',
   photo: 'Photo',
 }[image.kind];

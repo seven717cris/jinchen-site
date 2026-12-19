@@ -21,7 +21,7 @@ Read this file before changing anything in the repository. It is the only place 
 - Company: Nanjing JINCHEN Import & Export Co., Ltd. (brand shown as JINCHEN) is the trading company. Our factory is in the same city, Nanjing. Say it this way on the site; the wording lives in `src/data/site.ts` (`about`).
 - Audience: overseas buyers of construction hardware: distributors, contractors' purchasing teams, solar and fencing installers.
 - Job of the site: show that we can make the product to the buyer's drawing, and turn visits into quote requests.
-- Product lines (owner, 15 Dec 2026): medium and large welded steel structures made to the buyer's drawing. /what-we-make/ shows six kinds as examples (solar ground-mount structures; pipe supports and pipe racks; rooftop equipment supports; anchor bolt cages and foundation templates; column base plates and embedded plates; custom welded fabrications), with illustrations and no sizes; 3D renderings of five of them are ready and wait for the owner's approval. Later batches and the exclusions: [docs/background.md](docs/background.md) section 3. The 8 old example products (formwork accessories, ground screws) were never made by us and are offline: they stay in `src/content/products/` as `draft: true`, and their old URLs redirect to /what-we-make/.
+- Product lines (owner, 15 Dec 2026): medium and large welded steel structures made to the buyer's drawing. /what-we-make/ shows six kinds as examples (solar ground-mount structures; pipe supports and pipe racks; rooftop equipment supports; anchor bolt cages and foundation templates; column base plates and embedded plates; custom welded fabrications), with pictures and no sizes; five of them are shown with 3D renderings, custom welded fabrications with an illustration. Later batches and the exclusions: [docs/background.md](docs/background.md) section 3. The 8 old example products (formwork accessories, ground screws) were never made by us and are offline: they stay in `src/content/products/` as `draft: true`, and their old URLs redirect to /what-we-make/.
 - Status: v2 preview, not online yet. Where work stands, what is next and the launch checklist: [docs/handoff.md](docs/handoff.md).
 - Background (the friend's site we took structure from, the owner's requirements, candidate product lines, machines): [docs/background.md](docs/background.md).
 
@@ -52,7 +52,7 @@ These come from a signed supply agreement with an existing OEM customer and from
 - Hosting: Cloudflare Workers with static assets. `dist/` is served as assets; a Worker handles `/api/*`.
 - Production deployment must build with `npm run build`. Never invoke `astro build` directly. That bypasses the production checks in `scripts/check-env.mjs`.
 - Security and cache headers: `public/_headers`.
-- Illustrations: `tools/drawings.py` generates `public/drawings/types/*.svg` (the six kinds on /what-we-make/). Factory photos: `tools/photos.py` (section 5c). 3D renderings: `renders/build.py` (section 5d).
+- Pictures on /what-we-make/: 3D renderings for five kinds (approved by the owner 18 Dec 2026), the illustration from `tools/drawings.py` for custom welded fabrications. `tools/drawings.py` still generates all six `public/drawings/types/*.svg`. Factory photos: `tools/photos.py` (section 5c). 3D renderings: `renders/build.py` (section 5d).
 
 ## 4. Directory map
 

@@ -547,7 +547,7 @@ def concrete(name, tone, dirt):
     bsdf = g.n["Principled BSDF"]
     where = g.where()
     value = g.math("ADD", tone, g.ramp(g.noise(where, 3.5, 3), 0.3, 0.7, -0.05, 0.05))
-    value = g.math("ADD", value, g.ramp(g.noise(where, 160, 2), 0.3, 0.7, -0.035, 0.035))
+    value = g.math("ADD", value, g.ramp(g.noise(where, 160, 2), 0.3, 0.7, -0.02, 0.02))
     colour = g.rgb(value, g.math("MULTIPLY", value, 0.985), g.math("MULTIPLY", value, 0.955))
     # Edges: where the rounded normal turns away from the flat one.
     bevel = g.new("ShaderNodeBevel", Radius=0.010)
@@ -605,11 +605,11 @@ def grime(name, half, spread, dust, amount, cracks):
     g.put(bent.inputs[0], 0.08)
     g.link.new(where, bent.inputs[4])
     g.link.new(g.new("ShaderNodeTexNoise", Vector=where, Scale=7).outputs["Color"], bent.inputs[5])
-    cell = g.new("ShaderNodeTexVoronoi", Vector=bent.outputs[1], Scale=6)
+    cell = g.new("ShaderNodeTexVoronoi", Vector=bent.outputs[1], Scale=3.2)
     cell.feature = "DISTANCE_TO_EDGE"
-    line = g.ramp(cell.outputs["Distance"], 0.0, 0.010, 1.0, 0.0)
-    near = g.math("MULTIPLY", g.ramp(away, 0.01, spread * 1.6, 1.0, 0.0), g.ramp(g.noise(where, 5, 2), 0.45, 0.62))
-    crack = g.math("MULTIPLY", g.math("MULTIPLY", line, near), cracks)
+    line = g.ramp(cell.outputs["Distance"], 0.0, 0.0035, 1.0, 0.0)
+    near = g.math("MULTIPLY", g.ramp(away, 0.03, spread * 1.4, 1.0, 0.0), g.ramp(g.noise(where, 4, 2), 0.58, 0.66))
+    crack = g.math("MULTIPLY", g.math("MULTIPLY", line, near), cracks * 0.45)
 
     def diffuse(colour):
         node = g.n.new("ShaderNodeBsdfDiffuse")
@@ -617,7 +617,7 @@ def grime(name, half, spread, dust, amount, cracks):
         return node.outputs[0]
 
     shader = g.n.new("ShaderNodeBsdfTransparent").outputs[0]
-    for factor, colour in ((dusty, dust), (crack, (0.035, 0.034, 0.032)), (seam, (0.025, 0.024, 0.022))):
+    for factor, colour in ((dusty, dust), (crack, (0.10, 0.095, 0.088)), (seam, (0.025, 0.024, 0.022))):
         mix = g.n.new("ShaderNodeMixShader")
         g.put(mix.inputs[0], factor)
         g.link.new(shader, mix.inputs[1])
@@ -706,8 +706,9 @@ def ground_up(setting):
     """Stands the product on concrete: a pier under each foot plate, or a pad."""
     kind = setting.get("ground", "concrete")
     grassy = kind == "grass"
-    dust = (0.085, 0.07, 0.05) if grassy else (0.30, 0.285, 0.26)
-    pier_concrete = concrete("pier", setting.get("concrete", 0.19), (0.075, 0.062, 0.045, 1) if grassy else (0.17, 0.16, 0.145, 1))
+    dust = tuple(setting.get("dust", (0.085, 0.07, 0.05) if grassy else (0.30, 0.285, 0.26)))
+    dirt = tuple(setting.get("dirt", (0.075, 0.062, 0.045) if grassy else (0.17, 0.16, 0.145)))
+    pier_concrete = concrete("pier", setting.get("concrete", 0.19), (*dirt, 1))
     lift = setting.get("pier", setting.get("pad", 0))
     for obj in list(bpy.context.scene.objects):
         obj.location.z += lift * MM
@@ -723,7 +724,7 @@ def ground_up(setting):
         size = max(w, h) + 2 * setting.get("pier_margin", 80)
         extrude(rect(size, size, 12), lift + 80, at(x, y, -80), bevel=9, material=pier_concrete)
         decal(x, y, size, size, spread, grime("grime", (size / 2 * MM, size / 2 * MM), spread * MM, dust,
-                                              0.9 if grassy else 0.7, 0.0 if grassy else 1.0))
+                                              setting.get("dusty", 0.9 if grassy else 0.7), 0.0 if grassy else 1.0))
         if grassy:
             grass(x, y, size / 2, size / 2, 900, blades)
         for dx, dy, hole in foot["holes"]:
@@ -1178,7 +1179,7 @@ def outdoor(setting, width, samples, folder):
         obj.rotation_euler = (aim - obj.location).to_track_quat("-Z", "Y").to_euler()
         bpy.context.view_layer.update()
         seen = [world_to_camera_view(scene, obj, q) for q in points]
-        return max(max(abs(v.x - 0.5), abs(v.y - 0.5)) for v in seen) * 2 * 1.12
+        return max(max(abs(v.x - 0.5), abs(v.y - 0.5)) for v in seen) * 2 * setting.get("margin", 1.12)
 
     near, far = reach, reach * 40
     for _ in range(40):
