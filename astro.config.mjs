@@ -15,6 +15,8 @@ const redirects = {
   '/products': '/what-we-make/',
   '/products/formwork-accessories': '/what-we-make/',
   '/products/ground-screws': '/what-we-make/',
+  // The Worker answered form posts with /thank-you/ until the reviewer moves it to /inquiry/sent/.
+  '/thank-you': '/inquiry/sent/',
 };
 
 export default defineConfig({
@@ -33,7 +35,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/thank-you/'),
+      filter: (page) => !page.includes('/thank-you/') && !page.includes('/inquiry/'),
     }),
   ],
 });

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { replyPromise, site } from '../../data/site';
+
+// The Worker sends a plain form post here when it can't accept it (for
+// example the spam check couldn't run without JavaScript). Static page: the
+// ?error= code in the address isn't read.
+---
+
+<Base
+  title="Inquiry not sent"
+  description="Your inquiry didn't reach JINCHEN. Email your drawing to us directly."
+  noindex
+>
+  <section class="wrap done">
+    <h1>Your inquiry wasn't sent</h1>
+    {
+      site.email ? (
+        <>
+          <p class="lede">
+            Something went wrong and your inquiry didn't reach us. Please email us directly instead:{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+          <p>Attach your drawing and tell us the quantity you need. {replyPromise}</p>
+        </>
+      ) : (
+        <p class="lede">Something went wrong and your inquiry didn't reach us. Go back to the form and send it again.</p>
+      )
+    }
+    <p class="muted">
+      This can happen when the spam check can't finish, for example with JavaScript turned off, or when
+      the files are too large to send.
+    </p>
+    <div class="actions">
+      {
+        site.email && (
+          <a class="btn btn-primary" href={`mailto:${site.email}`}>
+            Email {site.email}
+          </a>
+        )
+      }
+      <a class="btn btn-secondary" href="/contact/">Back to the inquiry form</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .done {
+    display: grid;
+    gap: 20px;
+    padding-block: clamp(64px, 10vw, 140px);
+  }
+  .lede a {
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

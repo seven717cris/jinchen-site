@@ -58,7 +58,8 @@
 - 实景渲染图已获业主确认，`2ca7c10` 已在 /what-we-make/ 换上 5 张图，其他定制焊接件保留线稿。
 - 域名 jinchenindustrial.com **已在 Cloudflare 注册**；sales@jinchenindustrial.com **已能登录**。
 - 上线配置已做（2026-12-19）：R2、D1、Turnstile、Worker secrets 都在 Cloudflare 上，网站邮箱已填；**还没部署，域名还没切换**。
-- 还缺：限制只能以 sales@ 发信（等微软生效）、写入 `wrangler.jsonc` 待写入项、部署和域名切换、律师审阅。
+- 2026-12-19 第二轮：隐私政策保留期改为"提交之日起 24 个月"，询盘页加无脚本提示，新增 `/inquiry/sent/` 和 `/inquiry/failed/`，复核了后端（[复核报告](review/backend-review.md)）。
+- 还缺：共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、Workers 计划和 FILE_LINK_SECRET（业主）、Worker 跳转地址和 `wrangler.jsonc` 待写入项（审查方）、部署和域名切换、律师审阅。
 
 ### 问题 5：下一步要做什么？
 
@@ -66,7 +67,8 @@
 
 - 开发方处理两份审查报告的上线前问题，复核 `9912b1f` 的询盘后端和部署脚本。业主核对隐私时限和人工值班安排。
 - 审查方写正式的合规检查工具。
-- 业主过一段时间再运行 `exo-scope.ps1` 完成发信限制，并请律师看合同第 12.6 条。
+- 业主运行 `exo-scope.ps1`：建共享邮箱 sales@ 并限制发信；决定是否开 Workers 付费计划；用密码管理器重新生成 FILE_LINK_SECRET；请律师看合同第 12.6 条。
+- 审查方按[后端复核](review/backend-review.md)改跳转地址和验证码顺序，写入 `wrangler.jsonc` 待写入项。
 - 审查方完成审查后，开发方写入待写入项，再按[域名方案](domain-plan.md)部署。
 - 全部走完"上线前检查清单"，**业主同意后才上线**。
 
@@ -101,35 +103,47 @@
 | /what-we-make/ 五类改用实景 3D 渲染图（业主 2026-12-18 确认）：光伏、管架、屋顶设备支架、地脚螺栓笼、柱脚板；"Custom welded fabrications" 保留线稿。图注 "3D rendering — example design"，光伏加 "Solar panels shown for context only"。按业主意见小改：屋顶的墩压暗做旧、去掉墩底光晕，所有墩边裂纹减少、变细、变浅，地脚螺栓笼垫层改小、相机拉近 | 开发方 |
 | 隐私政策更正：通知邮件由 Microsoft 365 发送，数据存在 Cloudflare；下载到电脑的图纸同样按期删除 | 开发方 |
 | 域名 jinchenindustrial.com 在 Cloudflare 注册 | 业主 |
+| 隐私政策：询盘记录"提交之日起 24 个月"后删除（与后端一致）；删掉不符合事实的"记录浏览器类型"；隐私页和询盘页写明通知邮件只含下载链接、不含附件，为报价下载到电脑的图纸按同样期限删除。均已登记到 compliance/evidence.json（2026-12-19） | 开发方 |
+| 询盘页 `<noscript>` 提示和备用邮箱；新增 `/inquiry/sent/`、`/inquiry/failed/`（不进搜索），`/thank-you/` 301 到 `/inquiry/sent/` | 开发方 |
+| `renders/build.py`：每次使用 HDRI 都核对 MD5，不符就删除重下；下载先写 `.part`，核对通过才替换 | 开发方 |
+| 复核审查方 `9912b1f`：[复核报告](review/backend-review.md)，2 项必须修、2 项应该修 | 开发方 |
 | 上线配置（2026-12-19，未部署）：网站邮箱 sales@jinchenindustrial.com；Cloudflare API 令牌（最小权限）；R2 bucket `jinchen-inquiries`（`inq/` 90 天删除）；D1 `jinchen-inquiries` 已建表；Turnstile 站点，公开站点密钥写入 `.env`；Entra 应用 `jinchen-site-notify`；Worker `jinchen-site` 的 7 个 secrets 全部存好。详见[密钥清单](secrets-checklist.md)和[域名方案](domain-plan.md) | 开发方、业主 |
 
 ### 进行中
 
 | 事项 | 负责 |
 | --- | --- |
-| 限制通知应用只能以 sales@ 发信：Exchange 组织自定义已提交，等微软生效后再运行 `exo-scope.ps1`（[清单](secrets-checklist.md#限制只能以-sales-发信exchange-online)） | 业主、开发方 |
+| 邮箱改结构并限制发信：sales@ 从个人邮箱的别名改成共享邮箱，应用只能以 sales@ 发信。业主运行 `exo-scope.ps1`（[清单](secrets-checklist.md#邮箱结构)） | 业主、开发方 |
 
 ### 待办，按优先级
 
 | 优先级 | 事项 | 负责 |
 | --- | --- | --- |
-| 1 | 修无脚本错误反馈与文件提示，核对隐私时限、浏览器信息、人工报价和副本清理，补 HDRI 缓存校验 | 开发方、业主 |
-| 1 | 复核 `17b6018` 和本轮后端修复，重点核对上传、迁移、重试、防重、续签与删除 | 开发方 |
+| 1 | **决定是否开 Workers 付费计划（$5/月）**：免费计划每次请求只有 10 ms CPU，实测 50 MB 上传约需 55 ms（[复核](review/backend-review.md#1-免费计划下大图纸上传会超出-cpu-上限)）。不开就要把上传上限降到约 5 MB | 业主 |
+| 1 | 用密码管理器重新生成 FILE_LINK_SECRET 并存进 Worker（现在的值没有人保管，续签链接用不了） | 业主 |
+| 1 | Worker 跳转改为 `/inquiry/sent/` 和 `/inquiry/failed/?error=<code>`；收到 Turnstile 令牌再接收文件（[复核](review/backend-review.md)） | 审查方；Turnstile 挪到附件前由开发方配合 |
+| 1 | 30 天答复的承诺和 48 小时报价的值班人，业主确认 | 业主 |
 | 1 | 正式的合规检查、断链检查和自动构建（[任务](tasks/compliance-lint.md)） | 审查方 |
 | 1 | 审查方推送后写入 `wrangler.jsonc` 的待写入项：database_id、vars.SITE_URL；发信限制完成后 NOTIFIER 改 graph（[清单](secrets-checklist.md)） | 开发方 |
 | 1 | 部署并切换域名：www 绑定 Worker，根域名 301 跳到 www（[域名方案](domain-plan.md)）；等审查完成、业主同意 | 审查方、业主 |
-| 1 | **定期手动清理下载到本地的客户图纸**：从通知邮件链接下载到电脑里的图纸，询盘满 90 天就删除，已经合作的除外。建议每月检查一次下载文件夹 | 业主 |
+| 1 | 每月例行事项，见下面"每月例行" | 业主 |
 | 2 | 第一批产品页，每类一页（[模板](tasks/new-product-page.md)）；尺寸要先由工厂确认 | 开发方，业主确认 |
 | 2 | 补拍特写：冲孔、滚丝、镀锌表面、量尺寸、图纸审核 | 业主 |
 | 3 | 字体加载时的轻微跳动（v2 审查第 5 组剩下的一项） | 开发方 |
 | 3 | 多语言版本：先规划网址和内容结构，再动手 | 开发方 |
 | 3 | 按重量估价、参数配置器：只有规划，见 background.md | 以后再定 |
 
+### 每月例行（业主，上线后每月第一周）
+
+1. **清理下载到电脑里的客户图纸**：从通知邮件链接下载的图纸，询盘满 90 天就删除。订单需要的图纸除外，把它们移到订单文件夹。下载文件夹、桌面和微信、邮件附件的保存位置都要看。
+2. **检查未处理的询盘**：sales@ 共享邮箱里每封询盘通知都要有回复，超过 48 小时没回复的马上处理。再请开发方或审查方查一次 D1 里状态为 `failed` 或长期 `pending` 的询盘（通知没发出去的），逐条跟进。
+3. 客户要求删除数据的，运行 `npm run inquiry:delete -- <邮箱>`，再手动删掉邮箱和电脑里的对应邮件和图纸。
+
 ## 3. 等待业主确认的事项
 
 1. 6 类产品的一句话介绍是否准确（`src/data/site.ts` 的 `partTypes`），请工厂核对。
 2. 设备英文名是否正确："Laser tube cutter" 和 "Hydraulic tube bender"。
-3. 审阅隐私政策全文。按创建时间清理与页面“最后联系”不同，30 天答复和浏览器类型需核实。明确 48 小时报价的值班、邮箱及下载副本清理安排。
+3. 审阅隐私政策全文。保留期已按业主要求改为提交之日起 24 个月，"浏览器类型"已删除；30 天答复仍需确认。指定 48 小时报价的值班人和替补。
 4. 已经合作的客户，图纸要在 90 天内另存一份，因为系统会自动全部删掉。由谁负责另存，请业主指定。
 5. WhatsApp 号码和工厂英文地址要不要放上网站。
 
@@ -139,7 +153,8 @@
 
 - [x] 域名 jinchenindustrial.com 在 Cloudflare 注册（2026-12-18 业主告知）
 - [x] 正式网址 SITE_URL：https://www.jinchenindustrial.com，根域名 301 跳到 www（2026-12-19）
-- [ ] Microsoft 365 邮箱审核通过并开通，DNS 记录（MX、SPF、DKIM、DMARC）生效，收发都测过（业主）
+- [ ] Microsoft 365 邮箱开通（2026-12-19 已能登录），sales@ 改成共享邮箱，DNS 记录（MX、SPF、DKIM、DMARC）生效，收发都测过（业主）
+- [ ] Workers 付费计划已开，或上传上限已降到免费计划能处理的大小（业主决定）
 - [ ] Cloudflare 部署：Worker、正式域名、HTTPS（审查方）
 - [x] R2 私有存储、D1 数据库、全部密钥就位（2026-12-19；`wrangler.jsonc` 的 database_id 还待写入）
 - [ ] Turnstile 防机器人验证，在正式域名上测过（审查方）
@@ -161,6 +176,8 @@
 
 | 日期 | 决定 | 理由 |
 | --- | --- | --- |
+| 2026-12-19 | sales@ 改为共享邮箱（显示名 JINCHEN Sales），yangcheng@ 有 FullAccess 和 SendAs；应用的发信范围只含 sales@ | sales@ 原是个人邮箱的别名，范围匹配不到；即使匹配到也等于把个人邮箱交给应用 |
+| 2026-12-19 | 询盘记录从提交之日起保留 24 个月；通知邮件只含下载链接、不含附件 | 与后端清理一致；数据库不记录"最后联系" |
 | 2026-12-19 | 正式网址用 www.jinchenindustrial.com，根域名 301 跳 www；Cloudflare 用最小权限 API 令牌而不是 wrangler login；Graph 发信权限不在 Entra 授予，改用 Exchange 应用 RBAC 只限 sales@ | 业主要求；wrangler login 回调失败；Entra 授予的 Mail.Send 对所有邮箱有效 |
 | 2026-12-15（本轮补记） | 按业主确认，图纸 90 天删除，询盘按创建时间满 2 年后删除，可按客户要求提前删除 | 服务器到期清理，人工核对邮箱和电脑副本 |
 | 2026-12-18 | 隐私政策：通知邮件由 Microsoft 365 发送，数据存在 Cloudflare；下载到我们电脑的图纸同样 90 天删除，合作的除外 | 写成实际情况；承诺覆盖到所有副本 |
@@ -183,6 +200,6 @@
 
 - 电脑是 Windows，C 盘很满。临时文件都放 `.cache/`。
 - 开发方的临时合规自检在本机的 `.cache/scratch/selfcheck.mjs`，用法：`node .cache/scratch/selfcheck.mjs . <构建输出文件夹>`。它不在仓库里，等正式工具写好就不用了。
-- `npm run build`（正式版）现在会故意失败，因为邮箱和 Turnstile 还没配置。**不要填假的值让它通过。**预览版用 `PUBLIC_PREVIEW=true`。
+- `npm run build`（正式版）在本机能通过，因为 `.env` 里已有 SITE_URL 和 Turnstile 公开站点密钥。别的电脑或 CI 没有这些就会故意失败，**不要填假的值让它通过**。预览版用 `PUBLIC_PREVIEW=true`。
 - 图纸预览只用自己生成的测试文件试过，还没用真实客户的图纸试过，也没在 Safari、Firefox 和真手机上试过。
 - Blender 用的是微软商店版 5.3.1，`renders/build.py` 会自动找到它。第一次运行会把用到的 HDRI 下载到 `.cache/hdri/` 并核对校验值（影棚光约 6 MB，实景背景每张约 100 MB 的 8K 文件）。只出样图、不导出到网站：`python renders/build.py --draft --samples 1024 --width 1920 名称`。正式出图约 15–20 分钟，草图加 `--draft`。

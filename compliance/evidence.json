@@ -179,8 +179,9 @@
         "src/data/site.ts",
         "src/pages/index.astro",
         "src/pages/contact.astro",
-        "src/pages/thank-you.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/what-we-make.astro",
+        "src/pages/inquiry/sent.astro",
+        "src/pages/inquiry/failed.astro"
       ],
       "summary": "Reply time for inquiries with a drawing. No automatic prices on the site."
     },
@@ -198,21 +199,22 @@
         "src/pages/privacy.astro",
         "src/pages/what-we-make.astro"
       ],
-      "summary": "How uploaded files are used and when they are deleted. The Worker deletes stored files after 90 days (R2 lifecycle rule, to be set up before launch); copies downloaded from notification emails are covered by commitment-downloaded-copies."
+      "summary": "How uploaded files are used and when they are deleted. The R2 rule expire-inquiry-files deletes stored files under inq/ after 90 days (set up 19 Dec 2026) and the Worker drops their records at the same age; copies downloaded from notification emails are covered by commitment-downloaded-copies."
     },
     {
       "id": "commitment-downloaded-copies",
       "claim": "commitment",
-      "text": "Copies we download to our own computers from a notification email are deleted on the same schedule, unless we go on to work together.",
+      "text": "Our notification email carries private download links, not the files themselves. Copies we download to our own computers to prepare your quote are deleted on the same schedule, unless we go on to work together.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
-      "confirmedOn": "2026-12-18",
+      "confirmedOn": "2026-12-19",
       "document": null,
       "files": [
         "src/data/site.ts",
+        "src/components/FileField.astro",
         "src/pages/privacy.astro"
       ],
-      "summary": "Drawings downloaded from the notification email's links to our computers are deleted 90 days after the inquiry, as the stored files are. The owner deletes them by hand; see docs/handoff.md."
+      "summary": "Notification emails carry signed links that expire after 7 days, never the files. Drawings downloaded from those links to our computers are deleted 90 days after the inquiry, as the stored files are; the owner deletes them by hand each month (docs/handoff.md). Replaces the 18 Dec 2026 wording."
     },
     {
       "id": "privacy-processors",
@@ -226,6 +228,20 @@
         "src/pages/privacy.astro"
       ],
       "summary": "Where inquiry data is stored and how notifications are sent (Worker: R2 and D1 on Cloudflare, Microsoft Graph for email). Replaces the earlier wording that put the email on Cloudflare."
+    },
+    {
+      "id": "privacy-retention",
+      "claim": "commitment",
+      "text": "We keep inquiry records for 24 months from the day you send them, then delete them.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-19",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/privacy.astro"
+      ],
+      "summary": "Inquiry records are kept 24 months from the day they are sent, matching the Worker's daily cleanup (worker/scheduled.ts deletes rows two years after created_at). Replaces '24 months after our last contact', which the database could not track. Business records kept under accounting and export rules are a separate exception on the privacy page."
     }
   ]
 }

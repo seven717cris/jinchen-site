@@ -4,10 +4,10 @@ import { otherPartType, partTypes, site } from '../data/site';
 
 /**
  * Posts multipart/form-data to /api/inquiry (Worker, see AGENTS.md "Inquiry
- * API"), with drawings as `files`. Works without JavaScript as a normal form
- * post with the browser's own field checks (the Worker answers with a 303
- * redirect to /thank-you/). With JavaScript it shows upload progress and field
- * errors in place.
+ * API"), with drawings as `files`. With JavaScript it shows upload progress and
+ * field errors in place, then opens /inquiry/sent/. The spam check needs
+ * JavaScript, so a plain form post fails it: the <noscript> note says so and
+ * gives the sales address, and the Worker sends such posts to /inquiry/failed/.
  *
  * Preview builds render a demo: no action and a disabled send button, so
  * nothing can be sent with or without JavaScript.
@@ -30,6 +30,17 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       </p>
     )
   }
+  <noscript>
+    <p class="noscript-note">
+      This form needs JavaScript to send. Turn it on and reload the page{
+        site.email ? (
+          <>
+            , or email your drawing and details to <a href={`mailto:${site.email}`}>{site.email}</a>
+          </>
+        ) : null
+      }.
+    </p>
+  </noscript>
   <div class="row two">
     <div class="field">
       <label for="f-name">Your name</label>
@@ -267,7 +278,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         });
         const json = res.json;
         if (res.ok && json.ok) {
-          location.assign('/thank-you/');
+          location.assign('/inquiry/sent/');
           return;
         }
         if (res.status === 400 && json.error === 'validation' && json.fields) {
@@ -392,6 +403,13 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   }
   .status {
     color: var(--fg-2);
+  }
+  .noscript-note {
+    padding: 14px 18px;
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--accent);
+    background: var(--surface);
+    font-weight: 600;
   }
   @media (max-width: 640px) {
     .row.two {

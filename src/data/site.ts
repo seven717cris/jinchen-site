@@ -267,9 +267,16 @@ export const replyPromise =
   'An engineer reviews your drawing and replies with a quote within 48 hours.';
 export const drawingPrivacy =
   'Your drawings are used only to prepare your quote and are never shared. Files are deleted 90 days after your inquiry unless we go on to work together.';
-/** Owner's wording, 18 Dec 2026: copies downloaded from notification emails. */
-export const downloadedCopies =
-  'Copies we download to our own computers from a notification email are deleted on the same schedule, unless we go on to work together.';
+/**
+ * Owner, 19 Dec 2026: the notification email carries links, not files, and
+ * copies downloaded to prepare a quote follow the same 90-day schedule.
+ * Shown on the inquiry page and in the privacy policy.
+ */
+export const fileCopies =
+  'Our notification email carries private download links, not the files themselves. Copies we download to our own computers to prepare your quote are deleted on the same schedule, unless we go on to work together.';
+/** Owner, 19 Dec 2026; the Worker deletes inquiry records two years after they are sent. */
+export const recordRetention =
+  'We keep inquiry records for 24 months from the day you send them, then delete them.';
 
 /** Questions buyers ask, shown on /what-we-make/. */
 export const faqs: { q: string; a: string }[] = [

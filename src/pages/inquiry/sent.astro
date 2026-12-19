@@ -1,17 +1,25 @@
 ---
-import Base from '../layouts/Base.astro';
-import { replyPromise } from '../data/site';
+import Base from '../../layouts/Base.astro';
+import { replyPromise, site } from '../../data/site';
 ---
 
 <Base
   title="Inquiry sent"
   description="Your inquiry was sent to JINCHEN. We'll reply by email."
+  noindex
 >
   <section class="wrap done">
     <h1>Inquiry sent</h1>
     <p class="lede">
       We've received your inquiry. {replyPromise}
     </p>
+    {
+      site.email && (
+        <p>
+          Something to add? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      )
+    }
     <div class="actions">
       <a class="btn btn-secondary" href="/what-we-make/">Back to what we make</a>
     </div>

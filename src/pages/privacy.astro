@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { downloadedCopies, drawingPrivacy, site } from '../data/site';
+import { drawingPrivacy, fileCopies, recordRetention, site } from '../data/site';
 
 // TODO(owner): have this policy reviewed before launch, and set the date
 // to the day it takes effect.
-const updated = 'December 18, 2026';
+const updated = 'December 19, 2026';
 ---
 
 <Base
@@ -48,8 +48,8 @@ const updated = 'December 18, 2026';
       <li>drawings and other files you attach</li>
     </ul>
     <p>
-      To protect the form from spam we also record a one-way hash of your IP address and the type of
-      browser you used, and the form runs an automated check from Cloudflare Turnstile.
+      To protect the form from spam we also record a one-way hash of your IP address, and the form
+      runs an automated check from Cloudflare Turnstile.
     </p>
     <p>
       The preview of a file you pick is made in your own browser. A file reaches us only when you
@@ -61,7 +61,7 @@ const updated = 'December 18, 2026';
       We use your details to reply to your inquiry, prepare quotes and follow up on that inquiry. We
       don't sell your details and don't use them for advertising.
     </p>
-    <p>{drawingPrivacy} {downloadedCopies}</p>
+    <p>{drawingPrivacy} {fileCopies}</p>
 
     <h2>Where it's stored</h2>
     <p>
@@ -72,8 +72,8 @@ const updated = 'December 18, 2026';
 
     <h2>How long we keep it</h2>
     <p>
-      We keep inquiry records, without the files, for up to 24 months after our last contact with you. If we do business
-      together, we keep the records that accounting and export rules require.
+      {recordRetention} The files you attach are deleted sooner, after 90 days, as described above. If
+      we do business together, we keep the records that accounting and export rules require.
     </p>
 
     <h2>Your choices</h2>

@@ -178,9 +178,9 @@ The site promises that files are deleted 90 days after the inquiry unless the tw
 
 Responses:
 
-- 200 `{ "ok": true, "id": "<uuid>" }` for JSON. For a form post whose `Accept` includes `text/html`: 303 to `/thank-you/`.
+- 200 `{ "ok": true, "id": "<uuid>" }` for JSON. For a form post whose `Accept` includes `text/html`: 303 to `/inquiry/sent/` (`/thank-you/` still works: it 301s there).
 - Honeypot filled: answer exactly like success, but store and send nothing.
-- Errors include `{ "ok": false, "errors": [{ "field": "...", "message": "..." }] }`. HTTP 400 also supplies `error` (validation or turnstile) and `fields` for the current form. HTML POST errors redirect with 303 to `/contact/?error=<code>`.
+- Errors include `{ "ok": false, "errors": [{ "field": "...", "message": "..." }] }`. HTTP 400 also supplies `error` (validation or turnstile) and `fields` for the current form. HTML POST errors redirect with 303 to `/inquiry/failed/?error=<code>`, a static page that gives the sales address (the Worker still uses `/contact/?error=<code>` until the reviewer changes it).
 - 405 for other methods (with `Allow: POST`), 413 over the size limits, 415 other content types.
 - 429 after 5 accepted inquiries from the same IP hash in 60 minutes.
 - 500 when validation services or storage are unavailable and submission cannot be completed.

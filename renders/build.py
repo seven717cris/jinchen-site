@@ -79,16 +79,41 @@ def lighting(name):
     return dict(HDRIS[scene["hdri"]]) if scene else HDRI
 
 
+def md5_of(path):
+    digest = hashlib.md5()
+    with open(path, "rb") as file:
+        for chunk in iter(lambda: file.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def fetch(info):
-    """Download an HDRI once into .cache/hdri/ and check it against its checksum."""
+    """Return the HDRI in .cache/hdri/, checked against its checksum every time.
+
+    A cached copy that doesn't match (cut short, damaged or replaced) is deleted
+    and downloaded again. A download goes to a .part file first and takes the
+    cached file's place only once it matches, so no unchecked file is ever used.
+    """
     path = CACHE / "hdri" / Path(info["file"]).name
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(info["file"], headers={"User-Agent": "render-script"})
-        data = urllib.request.urlopen(request, timeout=600).read()
-        if hashlib.md5(data).hexdigest() != info["md5"]:
+    if path.exists():
+        if md5_of(path) == info["md5"]:
+            return path
+        print(f"The cached {info['name']} doesn't match its checksum. Downloading it again.")
+        path.unlink()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(path.name + ".part")
+    request = urllib.request.Request(info["file"], headers={"User-Agent": "render-script"})
+    try:
+        try:
+            with urllib.request.urlopen(request, timeout=600) as response, open(part, "wb") as out:
+                shutil.copyfileobj(response, out, 1 << 20)
+        except OSError as error:
+            sys.exit(f"Couldn't download {info['name']}: {error}")
+        if md5_of(part) != info["md5"]:
             sys.exit(f"The download of {info['name']} doesn't match its checksum.")
-        path.write_bytes(data)
+        os.replace(part, path)
+    finally:
+        part.unlink(missing_ok=True)
     return path
 
 

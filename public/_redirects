@@ -4,3 +4,6 @@
 /products/ /what-we-make/ 301
 /products/formwork-accessories/* /what-we-make/ 301
 /products/ground-screws/* /what-we-make/ 301
+# The inquiry result pages moved on 19 Dec 2026.
+/thank-you /inquiry/sent/ 301
+/thank-you/ /inquiry/sent/ 301
