@@ -8,12 +8,45 @@ the proportions of a picture: they are not a specification and never go on the
 site.
 """
 
+# Real places behind the products: CC0 HDRIs from Poly Haven, used as the
+# visible background and the light. Each was looked at in full before use; the
+# camera only faces the part listed under "faces" (column of the panorama, in
+# degrees from its left edge), which shows none of the excluded products
+# (ladders, scaffold, guardrails, platforms, stairs, temporary fences), no one
+# who could be recognized, no number plates and no brands.
+HDRIS = {
+    "hausdorf_meadow": {
+        "name": "Hausdorf Meadow",
+        "author": "Grzegorz Wronkowski",
+        "source": "https://polyhaven.com/a/hausdorf_meadow",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/hausdorf_meadow_8k.hdr",
+        "md5": "311621f3cb43bdc9518e0edd8cec6ac5",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [101, 149],
+        "checked": "Overcast grass field. The part in the picture holds grass, bare trees, spruces and sky only. The rest of the panorama (houses, parked cars, a fence, a pylon) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+        "checkedOn": "2026-12-18",
+    },
+    "abandoned_tank_farm_03": {
+        "name": "Abandoned Tank Farm 03",
+        "author": "Sergej Majboroda",
+        "source": "https://polyhaven.com/a/abandoned_tank_farm_03",
+        "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/abandoned_tank_farm_03_8k.hdr",
+        "md5": "5b10cd2ad8a97ad8e6bd65b969e87a9b",
+        "license": "CC0 1.0 (public domain), Poly Haven",
+        "faces": [111, 159],
+        "checked": "Bare yard of a disused industrial site in sun. The part in the picture holds the yard, heaps of earth, brick sheds with closed doors, a long brick building, a masonry wall and bare trees; a small sign over the shed doors is out of focus and can't be read. The rest of the panorama (an old truck, a fence, graffiti on a hall) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+        "checkedOn": "2026-12-18",
+    },
+}
+
 PRODUCTS = {
     "solar-ground-mount": {
         "title": "Solar ground-mount structure",
         "alt": "3D rendering of a solar ground-mount structure: posts, sloping rafters, braces and purlins, with panels on one side",
         "size": 5.5,
         "view": {"azimuth": -52, "elevation": 17, "lens": 70},
+        # Outdoors: camera at eye height on the ground, a normal lens.
+        "scene": {"hdri": "hausdorf_meadow", "eye": 1550, "lens": 40, "azimuth": -40, "zinc": 0.64},
         "parameters": {
             "frames": 3,
             "frame_spacing": 2300,
@@ -35,6 +68,7 @@ PRODUCTS = {
         "alt": "3D rendering of an H-shaped pipe support and a portal pipe rack carrying the same two pipes",
         "size": 2.4,
         "view": {"azimuth": -40, "elevation": 19, "lens": 75},
+        "scene": {"hdri": "abandoned_tank_farm_03", "eye": 1500, "lens": 45, "azimuth": -40, "zinc": 0.72, "exposure": -0.2},
         "parameters": {
             "beam_top": 1250,
             "width": 1150,

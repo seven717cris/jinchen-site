@@ -1,5 +1,5 @@
 {
-  "$comment": "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture only, not a specification: never put them on the site); view; lighting (the HDRI used and its license); ownDesign (our declaration); renderedOn; blender.",
+  "$comment": "3D renderings of our own example designs, made by renders/build.py. Each entry under renders: files; product; caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture only, not a specification: never put them on the site); view (for a product in a real place: the HDRI, camera height in mm, lens in mm and side); lighting (the HDRI used as light and, for a real place, as background: source, license, checksum, the part of the panorama in the picture and what was checked in it); ownDesign (our declaration); renderedOn; blender. Under backgrounds: every real-place HDRI the scripts use, with the same details and the products that use it; a picture on the site has one only when its entry under renders names it in lighting. No background may show ladders, scaffold, guardrails, platforms, stairs, temporary fences, people who could be recognized, number plates or brands.",
   "renders": [
     {
       "id": "solar-ground-mount",
@@ -275,6 +275,44 @@
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
       "blender": "5.3.1"
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "hausdorf_meadow",
+      "name": "Hausdorf Meadow",
+      "author": "Grzegorz Wronkowski",
+      "source": "https://polyhaven.com/a/hausdorf_meadow",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/hausdorf_meadow_8k.hdr",
+      "md5": "311621f3cb43bdc9518e0edd8cec6ac5",
+      "license": "CC0 1.0 (public domain), Poly Haven",
+      "faces": [
+        101,
+        149
+      ],
+      "checked": "Overcast grass field. The part in the picture holds grass, bare trees, spruces and sky only. The rest of the panorama (houses, parked cars, a fence, a pylon) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+      "checkedOn": "2026-12-18",
+      "usedBy": [
+        "solar-ground-mount"
+      ]
+    },
+    {
+      "id": "abandoned_tank_farm_03",
+      "name": "Abandoned Tank Farm 03",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/abandoned_tank_farm_03",
+      "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/abandoned_tank_farm_03_8k.hdr",
+      "md5": "5b10cd2ad8a97ad8e6bd65b969e87a9b",
+      "license": "CC0 1.0 (public domain), Poly Haven",
+      "faces": [
+        111,
+        159
+      ],
+      "checked": "Bare yard of a disused industrial site in sun. The part in the picture holds the yard, heaps of earth, brick sheds with closed doors, a long brick building, a masonry wall and bare trees; a small sign over the shed doors is out of focus and can't be read. The rest of the panorama (an old truck, a fence, graffiti on a hall) stays out of the picture; reflections of it in the steel are too blurred to make out.",
+      "checkedOn": "2026-12-18",
+      "usedBy": [
+        "pipe-supports-racks"
+      ]
     }
   ]
 }

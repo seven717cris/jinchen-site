@@ -31,12 +31,13 @@ IMAGES = ROOT / "public" / "images" / "renders"
 REGISTER = ROOT / "compliance" / "renders.json"
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-from products import PRODUCTS  # noqa: E402
+from products import HDRIS, PRODUCTS  # noqa: E402
 
 CAPTION = "3D rendering — example design"
 GROUND = (229, 230, 231)  # neutral light grey
 WIDTHS = (1600, 800)
-# Light for every picture: an HDRI of an empty warehouse, CC0, downloaded once into .cache/.
+# Studio light for products without a scene: an HDRI of an empty warehouse, CC0,
+# downloaded once into .cache/. Products with a scene use theirs (products.HDRIS).
 HDRI = {
     "name": "Empty Warehouse 01",
     "author": "Sergej Majboroda",
@@ -47,10 +48,15 @@ HDRI = {
 }
 CHINA = datetime.timezone(datetime.timedelta(hours=8))  # dates follow the owner's calendar
 COMMENT = (
-    "3D renderings of our own example designs, made by renders/build.py. Each entry: files; product; "
+    "3D renderings of our own example designs, made by renders/build.py. Each entry under renders: files; product; "
     "caption (for the page; nothing is written on the picture); script; parameters (mm, proportions of the picture "
-    "only, not a specification: never put them on the site); view; lighting (the HDRI used and its license); ownDesign "
-    "(our declaration); renderedOn; blender."
+    "only, not a specification: never put them on the site); view (for a product in a real place: the HDRI, camera "
+    "height in mm, lens in mm and side); lighting (the HDRI used as light and, for a real place, as background: "
+    "source, license, checksum, the part of the panorama in the picture and what was checked in it); ownDesign (our "
+    "declaration); renderedOn; blender. Under backgrounds: every real-place HDRI the scripts use, with the same "
+    "details and the products that use it; a picture on the site has one only when its entry under renders names it "
+    "in lighting. No background may show ladders, scaffold, guardrails, platforms, stairs, temporary fences, people "
+    "who could be recognized, number plates or brands."
 )
 OWN_DESIGN = (
     "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. "
@@ -67,19 +73,28 @@ def find_blender():
     sys.exit("Blender not found. Install it, or set BLENDER to its program.")
 
 
-def hdri():
-    path = CACHE / "hdri" / Path(HDRI["file"]).name
+def lighting(name):
+    """The HDRI a product uses: its place, or the warehouse for the studio look."""
+    scene = PRODUCTS[name].get("scene")
+    return dict(HDRIS[scene["hdri"]]) if scene else HDRI
+
+
+def fetch(info):
+    """Download an HDRI once into .cache/hdri/ and check it against its checksum."""
+    path = CACHE / "hdri" / Path(info["file"]).name
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        request = urllib.request.Request(HDRI["file"], headers={"User-Agent": "render-script"})
-        data = urllib.request.urlopen(request, timeout=120).read()
-        if hashlib.md5(data).hexdigest() != HDRI["md5"]:
-            sys.exit("The HDRI download doesn't match its checksum.")
+        request = urllib.request.Request(info["file"], headers={"User-Agent": "render-script"})
+        data = urllib.request.urlopen(request, timeout=600).read()
+        if hashlib.md5(data).hexdigest() != info["md5"]:
+            sys.exit(f"The download of {info['name']} doesn't match its checksum.")
         path.write_bytes(data)
     return path
 
 
 def render(names, samples, width):
+    for name in names:
+        fetch(lighting(name))
     temp = CACHE / "tmp"
     for folder in (OUT, temp):
         folder.mkdir(parents=True, exist_ok=True)
@@ -91,7 +106,7 @@ def render(names, samples, width):
     }
     process = subprocess.Popen([
         find_blender(), "--background", "--factory-startup", "--python", str(HERE / "scene.py"),
-        "--", str(OUT), str(samples), str(width), str(hdri()), *names,
+        "--", str(OUT), str(samples), str(width), str(CACHE / "hdri"), *names,
     ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     # The Store version starts Blender and may return at once, so wait for the files.
     limit = time.time() + 600 * len(names)
@@ -105,8 +120,10 @@ def render(names, samples, width):
 
 def export(name):
     picture = Image.open(OUT / f"{name}.png").convert("RGBA")
-    ground = Image.new("RGBA", picture.size, (*GROUND, 255))
-    picture = Image.alpha_composite(ground, picture).convert("RGB")
+    if "scene" not in PRODUCTS[name]:
+        ground = Image.new("RGBA", picture.size, (*GROUND, 255))
+        picture = Image.alpha_composite(ground, picture)
+    picture = picture.convert("RGB")
     IMAGES.mkdir(parents=True, exist_ok=True)
     files = []
     for width in WIDTHS:
@@ -120,7 +137,11 @@ def export(name):
 def register(entries):
     data = json.loads(REGISTER.read_text(encoding="utf-8")) if REGISTER.exists() else {"renders": []}
     by_id = {e["id"]: e for e in data["renders"]} | {e["id"]: e for e in entries}
-    data = {"$comment": COMMENT, "renders": [by_id[n] for n in PRODUCTS if n in by_id]}
+    backgrounds = [
+        {"id": key, **info, "usedBy": [n for n, p in PRODUCTS.items() if p.get("scene", {}).get("hdri") == key]}
+        for key, info in HDRIS.items()
+    ]
+    data = {"$comment": COMMENT, "renders": [by_id[n] for n in PRODUCTS if n in by_id], "backgrounds": backgrounds}
     REGISTER.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -129,12 +150,13 @@ def main():
     parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(PRODUCTS))
     parser.add_argument("--draft", action="store_true")
     parser.add_argument("--samples", type=int, help="override the number of samples")
+    parser.add_argument("--width", type=int, help="override the width of a draft")
     args = parser.parse_args()
     unknown = set(args.names) - set(PRODUCTS)
     if unknown:
         parser.error(f"unknown product: {', '.join(sorted(unknown))}")
     names = args.names or list(PRODUCTS)
-    render(names, args.samples or (64 if args.draft else 1536), 1000 if args.draft else 1920)
+    render(names, args.samples or (64 if args.draft else 1536), args.width or (1000 if args.draft else 1920))
     if args.draft:
         print("drafts in", OUT)
         return
@@ -148,8 +170,8 @@ def main():
             "caption": CAPTION,
             "script": "renders/build.py",
             "parameters": product["parameters"],
-            "view": product["view"],
-            "lighting": HDRI,
+            "view": product.get("scene", product["view"]),
+            "lighting": lighting(name),
             "ownDesign": OWN_DESIGN,
             "renderedOn": datetime.datetime.now(CHINA).date().isoformat(),
             "blender": (OUT / f"{name}.ok").read_text(),

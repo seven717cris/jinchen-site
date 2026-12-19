@@ -1,7 +1,9 @@
 """Models and renders the products. Runs inside Blender; start it with build.py.
 
-blender --background --factory-startup --python renders/scene.py -- OUT SAMPLES WIDTH HDRI name...
-Writes OUT/<name>.png with a see-through background and OUT/<name>.ok when done.
+blender --background --factory-startup --python renders/scene.py -- OUT SAMPLES WIDTH HDRI_FOLDER name...
+Writes OUT/<name>.png and OUT/<name>.ok when done. A product with a "scene" stands
+in a real place (its HDRI is the background); the others get a see-through
+background that build.py fills with gray.
 """
 import math
 import random
@@ -14,11 +16,12 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from products import PRODUCTS  # noqa: E402
+from products import HDRIS, PRODUCTS  # noqa: E402
 
 MM = 0.001
 STEEL = WELD = PANEL = CELL = FRAME = PIPE = None
 RNG = random.Random(7)  # the same picture on every run
+HALL = "empty_warehouse_01_2k.hdr"  # studio light for products without a scene
 
 
 # Materials ------------------------------------------------------------------
@@ -829,6 +832,11 @@ def studio(view, width, samples, hdri):
     f, blur = camera.lens / 1000, camera.sensor_width / 1000 * 0.0015
     camera.dof.aperture_fstop = max(1.4, f * f * reach / (blur * (distance - f) * (distance - reach)))
 
+    cycles(samples, transparent=True)
+
+
+def cycles(samples, transparent):
+    scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
@@ -847,7 +855,7 @@ def studio(view, width, samples, hdri):
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.adaptive_threshold = 0.005
     scene.cycles.seed = 1
-    scene.render.film_transparent = True
+    scene.render.film_transparent = transparent
     scene.view_settings.view_transform = "AgX"
     for look_name in ("AgX - Medium High Contrast", "Medium High Contrast"):
         try:
@@ -857,26 +865,112 @@ def studio(view, width, samples, hdri):
             continue
     scene.view_settings.exposure = 0.0
     scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
     scene.render.image_settings.color_depth = "16"
+
+
+def outdoor(setting, width, samples, folder):
+    """The product on the ground of a real place, seen from eye height."""
+    scene = bpy.context.scene
+    bpy.context.view_layer.update()
+    points = [o.matrix_world @ Vector(c) for o in scene.objects if o.type in {"MESH", "CURVE"} for c in o.bound_box]
+    low = Vector([min(c[i] for c in points) for i in range(3)])
+    high = Vector([max(c[i] for c in points) for i in range(3)])
+    middle = (low + high) / 2
+    reach = (high - low).length / 2
+
+    # The ground takes the shadows and shows the place behind them.
+    bpy.ops.mesh.primitive_plane_add(size=reach * 80, location=(middle.x, middle.y, 0))
+    floor = bpy.context.object
+    floor.is_shadow_catcher = True
+
+    # Camera: on the given side, at eye height, aimed at the middle of the
+    # product, and moved back until the product fills the frame with a margin.
+    camera = bpy.data.cameras.new("camera")
+    camera.lens = setting["lens"]
+    camera.clip_end = reach * 400
+    obj = bpy.data.objects.new("camera", camera)
+    scene.collection.objects.link(obj)
+    scene.camera = obj
+    scene.render.resolution_x, scene.render.resolution_y = width, round(width * 5 / 8)
+    scene.render.resolution_percentage = 100
+    side = math.radians(setting["azimuth"])
+    out = Vector((math.cos(side), math.sin(side), 0))
+    from bpy_extras.object_utils import world_to_camera_view
+
+    def place(distance):
+        obj.location = Vector((middle.x, middle.y, 0)) + out * distance + Vector((0, 0, setting["eye"] * MM))
+        obj.rotation_euler = (middle - obj.location).to_track_quat("-Z", "Y").to_euler()
+        bpy.context.view_layer.update()
+        seen = [world_to_camera_view(scene, obj, q) for q in points]
+        return max(max(abs(v.x - 0.5), abs(v.y - 0.5)) for v in seen) * 2 * 1.12
+
+    near, far = reach, reach * 40
+    for _ in range(40):
+        mid = (near + far) / 2
+        near, far = (mid, far) if place(mid) > 1 else (near, mid)
+    place(far)
+
+    # Slight depth of field, focused on the middle of the product; the place
+    # behind goes a little soft.
+    camera.dof.use_dof = True
+    distance = (middle - obj.location).length
+    camera.dof.focus_distance = distance
+    depth = max((q - middle).dot((middle - obj.location).normalized()) for q in points)
+    f, blur = camera.lens / 1000, camera.sensor_width / 1000 * 0.0015
+    camera.dof.aperture_fstop = max(2.0, f * f * depth / (blur * (distance - f) * (distance - depth)))
+
+    # The place: background and light. Turned so the checked part of the
+    # panorama is behind the product; colors a little muted.
+    info = HDRIS[setting["hdri"]]
+    world = bpy.data.worlds.new(setting["hdri"])
+    scene.world = world
+    world.use_nodes = True
+    n, link = world.node_tree.nodes, world.node_tree.links
+    back = n["Background"]
+    coords = n.new("ShaderNodeTexCoord")
+    turn = n.new("ShaderNodeMapping")
+    looking = math.degrees(math.atan2(-out.y, -out.x))
+    centre = sum(info["faces"]) / 2
+    # A world direction at azimuth a shows the panorama column 180 - a - turn.
+    turn.inputs["Rotation"].default_value = (0, 0, math.radians(180 - centre - looking))
+    picture = n.new("ShaderNodeTexEnvironment")
+    picture.image = bpy.data.images.load(str(Path(folder) / Path(info["file"]).name))
+    calm = n.new("ShaderNodeHueSaturation")
+    calm.inputs["Saturation"].default_value = 0.8
+    link.new(coords.outputs["Generated"], turn.inputs["Vector"])
+    link.new(turn.outputs[0], picture.inputs["Vector"])
+    link.new(picture.outputs["Color"], calm.inputs["Color"])
+    link.new(calm.outputs["Color"], back.inputs["Color"])
+    back.inputs["Strength"].default_value = setting.get("strength", 1.0)
+    scene["camera_height_mm"] = setting["eye"]
+
+    cycles(samples, transparent=False)
+    scene.view_settings.exposure = setting.get("exposure", 0.0)
 
 
 def main():
     global STEEL, WELD, PANEL, CELL, FRAME, PIPE
-    out, samples, width, hdri, *names = sys.argv[sys.argv.index("--") + 1:]
+    out, samples, width, folder, *names = sys.argv[sys.argv.index("--") + 1:]
     for name in names:
         product = PRODUCTS[name]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.preferences.addon_enable(module="cycles")
         size = product["size"]
-        STEEL = galvanized("zinc", size)
-        WELD = galvanized("zinc on welds", size, 0.30, 0.4)
-        PIPE = galvanized("pipe", size, 0.22, 0.4, 0.12)
+        # Daylight is far brighter than the studio: take the zinc down so it
+        # stays a dull mid-gray, and the panel glass shows its dark cells.
+        k = product.get("scene", {}).get("zinc", 1.0)
+        STEEL = galvanized("zinc", size, 0.33 * k)
+        WELD = galvanized("zinc on welds", size, 0.30 * k, 0.4)
+        PIPE = galvanized("pipe", size, 0.22 * k, 0.4, 0.12)
         FRAME = plain("panel frame", (0.42, 0.44, 0.46), 0.4, 0.9)
         PANEL = plain("panel", (0.16, 0.17, 0.18), 0.35)
-        CELL = plain("cell", (0.016, 0.020, 0.026), 0.30)
+        CELL = plain("cell", (0.014, 0.019, 0.028), 0.30 if k == 1.0 else 0.08)
         BUILD[name](product["parameters"])
-        studio(product["view"], int(width), int(samples), hdri)
+        if "scene" in product:
+            outdoor(product["scene"], int(width), int(samples), folder)
+        else:
+            studio(product["view"], int(width), int(samples), str(Path(folder) / Path(HALL).name))
         bpy.context.scene.render.filepath = str(Path(out) / f"{name}.png")
         bpy.ops.render.render(write_still=True)
         (Path(out) / f"{name}.ok").write_text(bpy.app.version_string)
