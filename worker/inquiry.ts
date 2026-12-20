@@ -105,6 +105,9 @@ export async function inquiry(request: Request, env: Env) {
     if (form) {
       await accept(env, url.origin, { id, createdAt, ...form }, uploads, hash);
       reserved = false; // An accepted submission counts toward the hourly quota.
+    } else {
+      // Count hits without logging an identifier or any submitted value.
+      console.info('Inquiry honeypot hit');
     }
     return html ? redirect('/inquiry/sent/') : Response.json({ ok: true, id }, { headers: cache });
   } catch (err) {

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { UploadBatch } from '../uploads';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { readSubmission } from '../form';
 import worker from '../index';
 import schema from '../schema.sql?raw';
@@ -8,9 +8,17 @@ import type { Env } from '../types';
 
 const MB = 1024 * 1024;
 
+beforeEach(async () => {
+  const { DB, FILES } = env as unknown as Env;
+  for (const sql of schema.split(';').filter((s) => s.trim())) await DB.prepare(sql).run();
+  await DB.exec('DELETE FROM inquiries;\nDELETE FROM inquiry_slots;');
+  const keys = (await FILES.list()).objects.map((file) => file.key);
+  if (keys.length) await FILES.delete(keys);
+});
+
 // Produce real byte counts without allocating a second 5 MB FormData or a
 // Content-Length hint. These cases exercise the streaming parser's limits.
-function request(sizes: number[], html = false) {
+function request(sizes: number[], html = false, chunkSize = 65536) {
   const encoder = new TextEncoder();
   function* chunks() {
     for (const [field, value] of Object.entries({
@@ -20,8 +28,8 @@ function request(sizes: number[], html = false) {
     }
     for (const size of sizes) {
       yield encoder.encode('--test\r\nContent-Disposition: form-data; name="files"; filename="a.pdf"\r\n\r\n%PDF');
-      for (let left = size - 4; left > 0; left -= 65536) {
-        yield new Uint8Array(Math.min(left, 65536));
+      for (let left = size - 4; left > 0; left -= chunkSize) {
+        yield new Uint8Array(Math.min(left, chunkSize));
       }
       yield encoder.encode('\r\n');
     }
@@ -52,9 +60,36 @@ it.each([[5 * MB], [MB, MB, MB, MB, MB]])('accepts exactly 5 MB total (%i bytes 
   for (const file of batch.files) expect((await bucket.head(file.key))?.size).toBe(file.size);
 });
 
+it.each([1024, 1000])('applies the byte limit to %i-byte reads, including the last byte of the fifth file', async (chunkSize) => {
+  const { DB, FILES } = env as unknown as Env;
+  const config = { DB, FILES, NOTIFIER: 'console', TURNSTILE_SECRET_KEY: 'test', FILE_LINK_SECRET: 'test' } as Env;
+  vi.stubGlobal('fetch', async () => Response.json({ success: true, hostname: 'site.test' }));
+  try {
+    for (const sizes of [[5 * MB], [MB, MB, MB, MB, MB]]) {
+      const res = await worker.fetch(request(sizes, false, chunkSize), config);
+      expect(res.status).toBe(200);
+      const { id } = await res.json<{ id: string }>();
+      const row = await DB.prepare('SELECT files_json FROM inquiries WHERE id=?').bind(id).first<string>('files_json');
+      const files = JSON.parse(row!);
+      expect(files).toHaveLength(sizes.length);
+      for (const [i, file] of files.entries()) expect((await FILES.head(file.key))?.size).toBe(sizes[i]);
+      const over = [...sizes];
+      over[over.length - 1]++;
+      expect((await worker.fetch(request(over, false, chunkSize), config)).status).toBe(413);
+    }
+    expect(await DB.prepare('SELECT count(*) AS n FROM inquiry_slots').first('n')).toBe(2);
+    expect((await FILES.list()).objects).toHaveLength(6);
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('still caps pathological fragmentation', async () => {
+  const batch = new UploadBatch((env as unknown as Env).FILES, crypto.randomUUID(), new Date().toISOString());
+  await expect(readSubmission(request([8192], false, 1), batch, async () => {})).rejects.toMatchObject({ status: 413 });
+  expect(batch.files).toHaveLength(0);
+});
+
 it('refuses one byte over, single or combined, without a length hint and releases slots', async () => {
   const { DB } = env as unknown as Env;
-  for (const sql of schema.split(';').filter((s) => s.trim())) await DB.prepare(sql).run();
   const put = vi.fn();
   const config = { DB, FILES: { put }, TURNSTILE_SECRET_KEY: 'test', FILE_LINK_SECRET: 'test' } as unknown as Env;
   vi.stubGlobal('fetch', async () => Response.json({ success: true, hostname: 'site.test' }));

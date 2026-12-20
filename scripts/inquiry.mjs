@@ -17,12 +17,45 @@ function attachments(row) {
   return files;
 }
 
-export async function links(id, { query, exists, print, origin, secret }) {
+function inquiryId(id) {
   if (!uuid.test(id)) throw new Error('Supply one valid inquiry UUID.');
+  return literal(id);
+}
+
+export function show(id, { query, print }) {
+  const [row] = query('SELECT id, created_at, status, name, email, company, country, message, ' +
+    "products, configs_json, files_json FROM inquiries WHERE status <> 'deleting' AND id=" + inquiryId(id));
+  if (!row || row.id !== id) throw new Error('Unknown inquiry or deletion in progress.');
+  const files = attachments(row).map(({ key, size }) => ({
+    // The validated last segment is "<index>-<safe filename>", even on older rows.
+    name: key.slice(key.lastIndexOf('/') + 1).replace(/^\d+-/, ''),
+    size: Number.isSafeInteger(size) && size >= 0 ? size : null,
+  }));
+  let products;
+  try { products = JSON.parse(row.products); } catch { throw new Error('Invalid product list.'); }
+  if (!Array.isArray(products)) throw new Error('Invalid product list.');
+  // Escape terminal control characters and never print storage keys or the raw file register.
+  print(JSON.stringify({
+    id, created_at: row.created_at, status: row.status, name: row.name, email: row.email,
+    company: row.company, country: row.country, message: row.message, products,
+    configs_json: row.configs_json, files,
+  }, null, 2));
+}
+
+export function resolve(id, { query, print }) {
+  // A concurrent deletion or an earlier resolution must win over a stale operator view.
+  const [row] = query("UPDATE inquiries SET status='handled', retry_after=NULL " +
+    "WHERE status='failed' AND id=" + inquiryId(id) + ' RETURNING id');
+  if (row?.id !== id) throw new Error('Unknown inquiry or status is not failed. Nothing changed.');
+  print('Marked as handled: ' + id);
+}
+
+export async function links(id, { query, exists, print, origin, secret }) {
+  const key = inquiryId(id);
   if (!secret || !URL.canParse(origin) || new URL(origin).protocol !== 'https:') {
     throw new Error('Set FILE_LINK_SECRET in this process and the HTTPS SITE_URL in this process or .env.');
   }
-  const [row] = query("SELECT id,created_at,files_json FROM inquiries WHERE status <> 'deleting' AND id=" + literal(id));
+  const [row] = query("SELECT id,created_at,files_json FROM inquiries WHERE status <> 'deleting' AND id=" + key);
   if (!row || row.id !== id || !(Date.parse(row.created_at) > Date.now() - retention
       && Date.parse(row.created_at) <= Date.now())) throw new Error('Unknown inquiry or outside 90-day retention.');
   let count = 0;
@@ -95,6 +128,12 @@ async function main() {
   const target = flag || '--remote';
   const query = (command) => sql(command, target);
   const print = console.log;
+  if (op === 'show') {
+    // Wrangler otherwise writes the entire D1 result, including contact details, to its debug log.
+    process.env.WRANGLER_WRITE_LOGS = 'false';
+    return show(value, { query, print });
+  }
+  if (op === 'resolve') return resolve(value, { query, print });
   if (op === 'links') {
     await links(value, {
       query, print, origin: productionEnv().SITE_URL, secret: process.env.FILE_LINK_SECRET,
@@ -111,7 +150,7 @@ async function main() {
         finally { rl.close(); }
       },
     });
-  } else throw new Error('Use pending, links or delete.');
+  } else throw new Error('Use pending, show, resolve, links or delete.');
 }
 
 if (import.meta.main) main().catch((err) => {

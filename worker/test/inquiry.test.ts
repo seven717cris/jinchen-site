@@ -177,6 +177,8 @@ describe('multipart inquiry', () => {
     data.set('name', '');
     expect((await submit(data)).status).toBe(200);
     expect((await submit(data, true)).headers.get('Location')).toBe('/inquiry/sent/');
+    expect(vi.mocked(logged).mock.calls).toEqual([['Inquiry honeypot hit'], ['Inquiry honeypot hit']]);
+    expect(loggedError).not.toHaveBeenCalled();
     expect(network).not.toHaveBeenCalled();
     expect(await row()).toBeNull();
     expect(await objects()).toEqual([]);
@@ -382,6 +384,7 @@ it('avoids R2 writes on a late honeypot or failed verification', async () => {
   data.delete('website');
   data.append('website', 'trap');
   expect((await submit(data)).status).toBe(200);
+  expect(vi.mocked(logged).mock.calls).toEqual([['Inquiry honeypot hit']]);
   data.delete('website');
   data.delete('cf-turnstile-response');
   expect((await submit(data)).status).toBe(400);
@@ -454,6 +457,17 @@ it('sends the daily counts only for outstanding deliveries, with no personal dat
   expect(mail!.message).not.toHaveProperty('replyTo');
   expect(mail!.message).not.toHaveProperty('attachments');
   expect(JSON.stringify(mail)).not.toContain('buyer@site.test');
+  await db.prepare("UPDATE inquiries SET status='handled' WHERE status='failed'").run();
+  await tick();
+  expect(mail!.message.body.content).toContain('Pending: 1');
+  expect(mail!.message.body.content).toContain('Failed: 0');
+  await db.prepare("UPDATE inquiries SET status='notified' WHERE status='pending'").run();
+  network.mockClear();
+  await tick();
+  expect(network).not.toHaveBeenCalled();
+  await db.prepare("UPDATE inquiries SET status='failed' WHERE status='notified'").run();
+  await tick();
+  expect(network).toHaveBeenCalledTimes(2);
   config.NOTIFIER = 'console';
   await tick();
   expect(network).toHaveBeenCalledTimes(2);

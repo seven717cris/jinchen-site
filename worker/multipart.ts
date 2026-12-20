@@ -14,6 +14,8 @@ export async function* multipart(request: Request, maxBytes: number) {
   let pending = Buffer.alloc(0);
   let received = 0;
   // Bound JS work for deliberately fragmented streams and repetitive near-markers.
+  // Allow a full body in 1 kB reads (also covers 1024-byte chunks).
+  const maxReads = Math.max(4096, Math.ceil(maxBytes / 1000));
   let reads = 0;
   let falseDelimiters = 0;
 
@@ -24,7 +26,7 @@ export async function* multipart(request: Request, maxBytes: number) {
       if (done && allowEnd) return false;
       if (done) throw new Error('Truncated form');
       received += value.length;
-      if (++reads > 4096 || received > maxBytes) throw new LimitExceeded();
+      if (++reads > maxReads || received > maxBytes) throw new LimitExceeded();
       remainder = value;
     }
     const next = Buffer.from(remainder.buffer, remainder.byteOffset, Math.min(remainder.length, 65536));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { links, pending, removeCustomer } from '../inquiry.mjs';
+import { links, pending, removeCustomer, resolve, show } from '../inquiry.mjs';
 import { folder } from '../../worker/links.ts';
 
 function fixture(t) {
@@ -72,4 +72,62 @@ test('pending lists only pending and failed metadata across pages, without priva
   assert.equal(new Set(f.output).size, 102);
   assert.equal(f.output.filter((line) => line.includes('failed')).length, 1);
   assert.doesNotMatch(f.output.join(' '), /@|private|notified/);
+});
+
+test('show prints one inquiry with file metadata only, including nullable fields', (t) => {
+  const f = fixture(t);
+  const files = f.files.map((file, i) => ({ ...file, name: 'drawing.pdf', size: 123 + i, content: 'hidden-bytes' }));
+  f.query("UPDATE inquiries SET products='[\"other\"]', message='Quote' || char(27) || '[2J', " +
+    "country='NZ', configs_json='[]', files_json='" + JSON.stringify(files) + "' WHERE id='" + f.id + "'");
+  show(f.id, f);
+  assert.equal(f.output.length, 1);
+  assert.doesNotMatch(f.output[0], /hidden-bytes|inq\/|ip_hash|other@|[\x1b]|https?:/);
+  const row = JSON.parse(f.output[0]);
+  assert.equal(row.id, f.id);
+  assert.equal(row.name, 'A');
+  assert.equal(row.email, f.email);
+  assert.equal(row.company, null);
+  assert.equal(row.country, 'NZ');
+  assert.equal(row.message, 'Quote\x1b[2J');
+  assert.deepEqual(row.products, ['other']);
+  assert.equal(row.configs_json, '[]');
+  assert.deepEqual(row.files, [{ name: 'drawing.pdf', size: 123 }, { name: 'drawing.pdf', size: 124 }]);
+  f.query("UPDATE inquiries SET files_json='[]',status='handled'");
+  show(f.id, f);
+  assert.deepEqual(JSON.parse(f.output[1]).files, []);
+});
+
+test('show and resolve reject bad IDs, missing rows and deletion in progress without printing data', (t) => {
+  const f = fixture(t);
+  f.query("UPDATE inquiries SET status='deleting'");
+  for (const op of [show, resolve]) {
+    assert.throws(() => op("x' OR 1", f), /UUID/);
+    assert.throws(() => op(crypto.randomUUID(), f), /Unknown/);
+    assert.throws(() => op(f.id, f), /Unknown/);
+  }
+  f.query("UPDATE inquiries SET status='failed',files_json='not JSON'");
+  assert.throws(() => show(f.id, f), /register/);
+  assert.deepEqual(f.output, []);
+});
+
+test('resolve only claims one failed row once and preserves inquiry data', (t) => {
+  const f = fixture(t);
+  for (const status of ['pending', 'console', 'notified']) {
+    f.query("UPDATE inquiries SET status='" + status + "'");
+    assert.throws(() => resolve(f.id, f), /failed/);
+    assert.equal(f.query('SELECT status FROM inquiries')[0].status, status);
+  }
+  f.query("UPDATE inquiries SET status='failed',retry_after='2099-01-01'");
+  resolve(f.id, f);
+  assert.match(f.output[0], /handled/i);
+  assert.throws(() => resolve(f.id, f), /failed/);
+  assert.equal(f.query("SELECT count(*) AS n FROM inquiries WHERE status='failed'")[0].n, 2);
+  const [row] = f.query("SELECT * FROM inquiries WHERE status='handled'");
+  assert.equal(row.id, f.id);
+  assert.equal(row.retry_after, null);
+  assert.deepEqual(JSON.parse(row.files_json), f.files);
+  f.output.length = 0;
+  pending(f);
+  assert.equal(f.output.length, 2);
+  assert.ok(f.output.every(line => !line.includes(f.id)));
 });
