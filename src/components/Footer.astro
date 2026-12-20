@@ -27,6 +27,7 @@ const year = new Date().getFullYear();
       <p class="head">Company</p>
       <ul>
         <li><a href="/factory/">Factory</a></li>
+        <li><a href="/how-we-work/">How we work</a></li>
         <li><a href="/contact/">Request a quote</a></li>
         <li><a href="/privacy/">Privacy</a></li>
       </ul>
@@ -35,7 +36,7 @@ const year = new Date().getFullYear();
       <p class="head">Contact</p>
       <ul>
         <li>{site.legalName}</li>
-        <li class="muted">{site.role}, {site.location}</li>
+        <li class="muted">Office: {site.location}</li>
         <li class="muted">Factory: {site.address ?? site.factoryLocation}</li>
         {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
         {site.whatsapp && <li>WhatsApp {site.whatsapp}</li>}

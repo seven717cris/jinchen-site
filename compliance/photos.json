@@ -23,7 +23,7 @@
       "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
       "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data.",
-      "crop": "Box [520, 762, 1932, 1821] (4:3, factory page laser card; top raised from 880 on 2026-12-19 to make it 4:3). The machine screen on the left (it reflects a person) stays out (left edge 520); the bottom stays above cut-off square tube rings on the floor."
+      "crop": "Box [520, 762, 1932, 1821] (4:3; factory page laser card until 20 Dec 2026, not shown since then, files kept; top raised from 880 on 2026-12-19 to make it 4:3). The machine screen on the left (it reflects a person) stays out (left edge 520); the bottom stays above cut-off square tube rings on the floor."
     },
     {
       "files": [
@@ -51,15 +51,27 @@
     },
     {
       "files": [
-        "public/images/factory/laser-tube-cutter-head-936.webp",
-        "public/images/factory/laser-tube-cutter-head-624.webp"
+        "public/images/factory/laser-tube-cutter-plate-1200.webp",
+        "public/images/factory/laser-tube-cutter-plate-800.webp"
+      ],
+      "shows": "Laser tube cutter: the cutting head above a square tube held in the chuck, the support plate with its slotted hole, the drag chain and the rail",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "crop": "Home page, beside the figures under \"Our factory\" (owner, 20 Dec 2026). Box [530, 895, 1932, 1684] (16:9), framed like the old home hero portrait (laser-tube-cutter-portrait). Left edge at 530 keeps the control screen and its white housing out (the screen reflects a person); top below the warning label on the head's housing; bottom just under the support plate, above the cut-off tube rings on the floor. No retouching, nothing blurred.",
+      "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube is shown as the machine's work, without any marking. Machine makers' names (BOCHU) and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/laser-tube-cutter-side-896.webp",
+        "public/images/factory/laser-tube-cutter-side-600.webp"
       ],
       "shows": "Laser tube cutter: the cutting head above a square tube held in the chuck, and the support table",
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_7536.jpeg, sent 2026-12-19 (the original, no retouching)",
       "taken": "Before 2026-12-19",
-      "crop": "Home page, beside the figures. Box [1640, 660, 2576, 1187] (16:9): the right part of the original only. Left edge right of the white housing of the control screen, so no screen is in frame and nothing is blurred (owner, 20 Dec 2026: no masking; replaces the wide crop [0, 150, 2576, 1599] with the screen blurred). Top below the laser warning label on the head's housing; bottom above the cut-out in the table and a paint bucket with a brand name (about y 1600 on). An offcut lies at the bottom edge of the table. BOCHU (equipment maker) and safety labels are allowed.",
-      "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube in the chuck is shown as the machine's work, without any marking. Output is sRGB WebP with no EXIF, XMP or location data."
+      "crop": "Factory page, \"Laser tube cutter\" card (owner, 20 Dec 2026: swapped with the home photo so no original is on both pages). Box [1680, 600, 2576, 1272] (4:3): the right part of the original only. Left edge right of the white housing of the control screen, so no screen is in frame and nothing is blurred. Bottom above a paint bucket with a brand name (about y 1600 on). Replaces the 16:9 home crop laser-tube-cutter-head [1640, 660, 2576, 1187], dropped on 20 Dec 2026.",
+      "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube is shown as the machine's work, without any marking. Machine makers' names (BOCHU) and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [

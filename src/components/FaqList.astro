@@ -1,0 +1,40 @@
+---
+/** Questions and answers as a ruled list (home page and /how-we-work/). */
+interface Props {
+  items: { q: string; a: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="faq">
+  {
+    items.map((f) => (
+      <div>
+        <dt>{f.q}</dt>
+        <dd class="muted">{f.a}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .faq {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .faq div {
+    display: grid;
+    gap: 6px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .faq dt {
+    font-size: 1.12rem;
+    font-weight: 620;
+  }
+  .faq dd {
+    margin: 0;
+    max-width: 60ch;
+  }
+</style>

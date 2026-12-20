@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Photo from '../components/Photo.astro';
 import ProcessTable from '../components/ProcessTable.astro';
-import { commitments, equipment, otherEquipment, photos, site } from '../data/site';
+import { commitments, equipment, otherEquipment, photos } from '../data/site';
 
 /*
  * Image sizes for each machine card, following the grid rules in <style>:
@@ -34,10 +34,9 @@ const alsoText =
 
 <Base
   title="Factory and equipment"
-  description="Our factory in Nanjing, where the parts JINCHEN sells are made: tube cutting, plate shearing, punching, drilling, bending, thread rolling, welding and packing."
+  description="Our factory in Nanjing, where your parts are made to your drawing: tube cutting, plate shearing, punching, drilling, bending, thread rolling, welding and packing."
 >
-  <div class="wrap page-head head-grid">
-    <div>
+  <div class="wrap page-head">
     <Breadcrumbs
       items={[
         { href: '/', label: 'Home' },
@@ -46,29 +45,27 @@ const alsoText =
     />
     <h1>Factory and equipment</h1>
     <p class="lede">
-      {site.about} In the factory we cut tube, shear plate, punch, drill, bend plate and tube, roll threads, weld, make our own tooling
-      and pack. Hot-dip galvanizing is done by partner plants.
+      Our factory is in Nanjing, in the same city as our office. In the factory we cut tube, shear
+      plate, punch, drill, bend plate and tube, roll threads, weld, make our own tooling and pack.
+      Hot-dip galvanizing is done by partner plants.
     </p>
-    </div>
-    <div class="head-photo">
-      <Photo
-        media={photos.exterior}
-        title="Factory building"
-        ratio="4 / 3"
-        sizes="(max-width: 899px) 92vw, (min-width: 1280px) 500px, 40vw"
-        eager
-        caption="Photo: our factory building in Nanjing"
-      />
-    </div>
   </div>
 
   <section class="views-section" aria-label="Our factory">
     <div class="wrap views">
       <Photo
+        media={photos.exterior}
+        title="Factory building"
+        ratio="4 / 3"
+        sizes="(max-width: 640px) 92vw, 58vw"
+        eager
+        caption="Photo: our factory building in Nanjing"
+      />
+      <Photo
         media={photos.interior}
         title="Workshop"
         ratio="1090 / 1362"
-        sizes="(max-width: 640px) 92vw, 520px"
+        sizes="(max-width: 640px) 92vw, 36vw"
         caption="Photo: inside our workshop"
       />
     </div>
@@ -175,18 +172,18 @@ const alsoText =
 </Base>
 
 <style>
-  .head-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 32px clamp(32px, 5vw, 72px);
-    align-items: end;
-  }
   .views-section {
     padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 80px);
   }
-  /* The workshop photo (4:5) on its own: the plate shear and press brake have their own cards below. */
-  .views :global(.photo) {
-    width: min(100%, 520px);
+  /*
+   * The building (4:3) and the workshop (1090:1362) side by side at the same
+   * height: each column is as wide as its photo's width-to-height ratio.
+   * One under the other on phones.
+   */
+  .views {
+    display: grid;
+    grid-template-columns: minmax(0, 1200fr) minmax(0, 720fr);
+    gap: clamp(12px, 1.6vw, 24px);
   }
   .machines-section {
     padding-block: clamp(24px, 3vw, 48px) clamp(80px, 9vw, 128px);
@@ -267,14 +264,6 @@ const alsoText =
       aspect-ratio: 2 / 1;
     }
   }
-  @media (max-width: 899px) {
-    .head-grid {
-      grid-template-columns: 1fr;
-    }
-    .head-photo :global(.photo) {
-      aspect-ratio: 4 / 3;
-    }
-  }
   @media (max-width: 820px) {
     .split,
     .split-head {
@@ -285,6 +274,9 @@ const alsoText =
     }
   }
   @media (max-width: 640px) {
+    .views {
+      grid-template-columns: 1fr;
+    }
     .machines li,
     .machines li:first-child:nth-last-child(2n + 1) {
       grid-column: 1 / -1;

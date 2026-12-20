@@ -1,0 +1,279 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ServiceList from '../components/ServiceList.astro';
+import OrderSteps from '../components/OrderSteps.astro';
+import FaqList from '../components/FaqList.astro';
+import { faqs, orderSteps, quality, replyPromise, services, site } from '../data/site';
+
+/*
+ * The details the home page leaves out (owner, 20 Dec 2026): what JINCHEN
+ * handles, the seven order steps, the quality checkpoints and every FAQ.
+ * Every text is registered wording from compliance/evidence.json.
+ */
+const origin = Astro.site!;
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', origin).href },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'How we work',
+      item: new URL('/how-we-work/', origin).href,
+    },
+  ],
+};
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<Base
+  title="How we work"
+  description="What we handle for you, how an order runs from your drawing to shipment, where we check it, and answers to the questions buyers ask."
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <div class="wrap page-head">
+    <Breadcrumbs
+      items={[
+        { href: '/', label: 'Home' },
+        { href: '/how-we-work/', label: 'How we work' },
+      ]}
+    />
+    <h1>How we work</h1>
+    <p class="lede">
+      What we handle for you, how an order runs from your drawing to shipment, where we check it,
+      and answers to the questions buyers ask.
+    </p>
+  </div>
+
+  <section class="section handles" aria-labelledby="handles-title">
+    <div class="wrap split">
+      <h2 id="handles-title">What JINCHEN handles</h2>
+      <ServiceList items={services} />
+    </div>
+  </section>
+
+  <section class="section order" aria-labelledby="order-title">
+    <div class="wrap">
+      <div class="section-head split-head">
+        <h2 id="order-title">How an order works</h2>
+        <p class="lede">Seven steps, from your drawing to the loaded container.</p>
+      </div>
+      <OrderSteps steps={orderSteps} cols={4} />
+    </div>
+  </section>
+
+  <section class="section quality" aria-labelledby="quality-title">
+    <div class="wrap quality-grid">
+      <div>
+        <h2 id="quality-title">Quality checkpoints</h2>
+        <p class="lede">Every order is inspected at five fixed points.</p>
+      </div>
+      <ol class="checkpoints">
+        {
+          quality.checkpoints.map((c, i) => (
+            <li>
+              <span class="c-num">{String(i + 1).padStart(2, '0')}</span>
+              {c}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="documents">
+        <h3>Documents we can supply</h3>
+        <ul>
+          {quality.documents.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="muted">{quality.zinc}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap split">
+      <h2 id="faq-title">Questions buyers ask</h2>
+      <FaqList items={faqs} />
+    </div>
+  </section>
+
+  <section class="cta on-deep" aria-labelledby="cta-title">
+    <div class="wrap cta-inner">
+      <h2 id="cta-title" class="cta-title">Send your drawing for a quote</h2>
+      <div class="cta-side">
+        <p class="lede">{replyPromise}</p>
+        <a class="btn btn-primary" href="/contact/">Send your drawing</a>
+        {
+          site.email && (
+            <p class="cta-mail">
+              Or email <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .handles {
+    padding-top: clamp(8px, 2vw, 24px);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 24px 64px;
+    align-items: start;
+  }
+  .order {
+    background: var(--surface);
+  }
+  .split-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 18px 48px;
+  }
+  .split-head .lede {
+    justify-self: end;
+    max-width: 44ch;
+  }
+
+  /* Quality checkpoints: five points on one line, a column on phones. */
+  .quality-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 32px 64px;
+    align-items: start;
+  }
+  .quality-grid .lede {
+    margin-top: 14px;
+  }
+  .checkpoints {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checkpoints li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 12px 0 0;
+    border-top: 2px solid var(--ink);
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  .checkpoints li::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .c-num {
+    color: var(--fg-2);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .documents {
+    grid-column: 2;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .documents h3 {
+    font-size: 1.12rem;
+  }
+  .documents ul {
+    margin: 12px 0 14px;
+    padding-left: 1.2em;
+  }
+  .documents li + li {
+    margin-top: 4px;
+  }
+
+  .faq-section {
+    background: var(--surface);
+    scroll-margin-top: var(--header-h);
+  }
+
+  .cta {
+    padding-block: clamp(96px, 12vw, 176px) clamp(24px, 3vw, 40px);
+  }
+  .cta-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 32px 64px;
+    align-items: end;
+  }
+  .cta-title {
+    font-size: clamp(2.8rem, 6vw, 6.2rem);
+  }
+  .cta-mail a {
+    color: inherit;
+    font-weight: 600;
+  }
+  .cta-side {
+    display: grid;
+    justify-items: start;
+    gap: 26px;
+  }
+
+  @media (max-width: 1100px) {
+    .quality-grid {
+      grid-template-columns: 1fr;
+    }
+    .documents {
+      grid-column: 1;
+    }
+  }
+  @media (max-width: 899px) {
+    .split,
+    .cta-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 820px) {
+    .split-head {
+      grid-template-columns: 1fr;
+    }
+    .split-head .lede {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 640px) {
+    /* The five checkpoints run down a line on phones. */
+    .checkpoints {
+      grid-template-columns: 1fr;
+    }
+    .checkpoints li {
+      flex-direction: row;
+      gap: 12px;
+      align-items: baseline;
+      padding: 0 0 22px 26px;
+      border-top: 0;
+      border-left: 2px solid var(--ink);
+    }
+    .checkpoints li:last-child {
+      padding-bottom: 0;
+      border-left-color: transparent;
+    }
+    .checkpoints li::before {
+      top: 0;
+      left: -7px;
+    }
+  }
+</style>

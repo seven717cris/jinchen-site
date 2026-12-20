@@ -7,18 +7,17 @@ import { FORMATS, MAX_FILES, MAX_TOTAL_MB } from '../scripts/upload/rules';
 export const site = {
   brand: 'JINCHEN',
   legalName: 'Nanjing JINCHEN Import & Export Co., Ltd.',
-  /** What the company is. JINCHEN is the trading company; the factory is separate. */
-  role: 'Trading company',
-  location: 'Nanjing, China',
-  /** The factory is in the same city as the trading company. */
-  factoryLocation: 'Nanjing, China',
   /**
-   * One-line description used on the factory page and in structured data.
-   * JINCHEN (the trading company) quotes, signs and exports; the factory makes
-   * the parts (owner, 20 Dec 2026). Never write that JINCHEN is the factory.
+   * Voice (owner, 20 Dec 2026): "we" is JINCHEN, the factory is "our factory".
+   * The relationship is told once, in `home.statement`; the legal name shows
+   * only in `home.statementNote`, the seller FAQ, `sellerNote`, the footer and
+   * the JSON-LD.
    */
-  about:
-    'JINCHEN is our trading company in Nanjing: it handles quotes, contracts and export. The parts are made in our factory in the same city.',
+  location: 'Nanjing, China',
+  /** The factory is in the same city as the office. */
+  factoryLocation: 'Nanjing, China',
+  /** One-line description in the JSON-LD Organization. */
+  about: 'Construction steel parts made to your drawing in our factory in Nanjing, China.',
   /** Sales mailbox on the company domain (owner, 18 Dec 2026). */
   email: 'sales@jinchenindustrial.com' as string | null,
   /** International format, e.g. +86 180 0000 0000. TODO(owner) */
@@ -50,7 +49,7 @@ const photo = (name: string, width: number, height: number, small: number, alt: 
 });
 
 /**
- * Photos of our own factory, supplied by the owner and listed in
+ * Photos of our factory, supplied by the owner and listed in
  * compliance/photos.json. Crops keep goods made for other customers,
  * the factory name sign and screens out of frame.
  */
@@ -63,12 +62,12 @@ export const photos = {
     800,
     'Inside our factory: the overhead crane above the steel stock yard',
   ),
-  laserHead: photo(
-    'laser-tube-cutter-head',
-    936,
-    527,
-    624,
-    'Cutting head of our laser tube cutter above a square tube held in the chuck',
+  laserPlate: photo(
+    'laser-tube-cutter-plate',
+    1200,
+    675,
+    800,
+    'Cutting head of our laser tube cutter above a square tube and the slotted support plate',
   ),
   robotArc: photo('welding-robot-arc', 1200, 675, 800, 'Our welding robot at work, with the arc glowing at the torch'),
   /** Beside "Who you deal with": the view from our office window (not a building we own). */
@@ -82,7 +81,7 @@ export const photos = {
   /* Factory page. */
   exterior: photo('factory-building', 1200, 900, 800, 'Our factory building and its overhead crane under a blue sky'),
   interior: photo('workshop-roof-trusses', 1090, 1362, 600, 'Steel roof trusses over our workshop floor'),
-  laser: photo('laser-tube-cutter', 1400, 1050, 700, 'Cutting head of our laser tube cutter above a square tube on the support plate'),
+  laser: photo('laser-tube-cutter-side', 896, 672, 600, 'Cutting head of our laser tube cutter above a square tube held in the chuck'),
   loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
   shear: photo('plate-shear', 1000, 750, 600, 'Hydraulic plate shear in our factory'),
   brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
@@ -90,6 +89,7 @@ export const photos = {
   spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
   mig: photo('manual-mig-welder', 720, 540, 480, 'Manual MIG welder and wire feeder on a workbench in our factory'),
   /* Registered but not shown now (19 Dec 2026); kept for later use. */
+  laserCard: photo('laser-tube-cutter', 1400, 1050, 700, 'Cutting head of our laser tube cutter above a square tube on the support plate'),
   laserPortrait: photo(
     'laser-tube-cutter-portrait',
     1200,
@@ -201,13 +201,13 @@ export const otherPartType = { id: 'other', name: 'Other / my own drawing' };
 export const home = {
   title: 'Construction steel parts made to your drawing | JINCHEN',
   description:
-    'Construction steel parts made to your drawing in our factory in Nanjing, China, then quoted, sold and shipped by JINCHEN, our trading company.',
+    'Construction steel parts made to your drawing in our factory in Nanjing, China. Ten processes in house; hot-dip galvanizing is done by partner plants.',
   /**
    * Hero headline, one entry per line. Lines never wrap: keep each one about as
    * long as 'made to your' (12 characters), or the longest line will be cut off.
    */
   headline: ['Steel parts,', 'made to your', 'drawing.'],
-  lede: 'Construction steel parts made in our factory in Nanjing, then quoted, sold and shipped by JINCHEN, our trading company. Ten processes in house; hot-dip galvanizing is done by partner plants.',
+  lede: 'Construction steel parts made to your drawing in our factory in Nanjing. Ten processes in house; hot-dip galvanizing is done by partner plants.',
   /** Short facts under the hero. Only facts we can back up. */
   heroFacts: [
     { label: 'Office and factory', value: 'Both in Nanjing, China' },
@@ -231,7 +231,9 @@ export const home = {
     'Packing',
   ],
   statement:
-    'Quotes, orders and export are handled by JINCHEN, our trading company in Nanjing. Our factory is in the same city, so questions about your drawing go straight to the people who make the part.',
+    'JINCHEN and our factory are under the same ownership, in the same city. You get one contact, one contract and one invoice, and questions about your drawing go straight to the people who make the part.',
+  /** Small text under the statement: who issues contracts and invoices. Ends with "Ltd.". */
+  statementNote: `Contracts and invoices are issued by ${site.legalName}`,
 };
 
 /**
@@ -332,9 +334,10 @@ export const largeFiles = `${largeFilesLead} ${site.email ?? 'us'}.`;
 export const recordRetention =
   'We keep inquiry records for 24 months from the day you send them, then delete them.';
 /**
- * Who signs (owner, 20 Dec 2026): the trading company is the seller on every
- * quote, contract, invoice and export document. Registered in
- * compliance/evidence.json. Shown on the inquiry page and the sent page.
+ * Who signs (owner, 20 Dec 2026): Nanjing JINCHEN Import & Export Co., Ltd. is
+ * the seller on every quote, contract, invoice and export document. Registered
+ * in compliance/evidence.json. `sellerNote` is on the inquiry and sent pages,
+ * `sellerFaq` in the FAQ on /how-we-work/.
  */
 export const sellerNote = `Quotes and contracts are issued by ${site.legalName}`;
 export const sellerFaq = {
@@ -342,9 +345,9 @@ export const sellerFaq = {
   a: `${site.legalName} Quotes, contracts, invoices and export documents are issued in this name.`,
 };
 /**
- * What the trading company does for the buyer (owner, 20 Dec 2026), shown on
- * the home page under "Who you deal with". Registered in
- * compliance/evidence.json; keep the wording. No inspection agency is named.
+ * What JINCHEN does for the buyer (owner, 20 Dec 2026), in full on
+ * /how-we-work/. Registered in compliance/evidence.json; keep the wording. No
+ * inspection agency or forwarder is named.
  */
 export const services: string[] = [
   'One English-speaking contact from quote to delivery.',
@@ -356,14 +359,38 @@ export const services: string[] = [
   'Third-party inspection by an agency you appoint is welcome.',
   "Trade terms: EXW, FOB, CFR and CIF. We don't deliver door to door.",
 ];
+/** The four the home page shows under "Who you deal with" (owner, 20 Dec 2026). */
+export const servicesShort: string[] = [
+  'One English-speaking contact from quote to delivery.',
+  'Export documents and freight booking arranged for you.',
+  'Payment in USD by T/T or L/C.',
+  'Third-party inspection welcome.',
+];
 
-/** Questions buyers ask, shown on /what-we-make/. */
+/** Answers used in both FAQ lists (registered wording). */
+const faqSamplesTime = {
+  q: 'How long do samples take?',
+  a: `Samples usually take 7–10 days, plus 3–4 days if the sample is galvanized. ${commitments.samples}.`,
+};
+const faqLeadTime = {
+  q: 'What is the lead time?',
+  a: 'One container typically ships 25–35 days after sample approval. Larger orders ship in batches, about one more container every 1–2 weeks.',
+};
+const faqMinimum = {
+  q: 'Is there a minimum order quantity?',
+  a: 'No fixed minimum. Small orders are welcome and can ship as LCL (shared container).',
+};
+
+/** Every question buyers ask, on /how-we-work/ (with FAQPage JSON-LD). */
 export const faqs: { q: string; a: string }[] = [
   {
     q: 'Do you sell standard parts?',
     a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
   },
   { q: 'Can we have samples?', a: `${commitments.samples}. ${commitments.approval}` },
+  faqSamplesTime,
+  faqLeadTime,
+  faqMinimum,
   {
     q: 'How do you inspect an order?',
     a: 'At five fixed points: incoming material, first article, before galvanizing, before packing and before shipment.',
@@ -391,7 +418,7 @@ export const steps: {
 }[] = [
   {
     name: 'Drawing review',
-    where: 'Trading office, Nanjing',
+    where: 'Office, Nanjing',
     detail:
       'We check your drawing, steel grade and finish, and confirm anything unclear in writing before we quote. Tooling is made in house.',
   },
@@ -444,8 +471,28 @@ export const steps: {
 ];
 
 /**
- * "How an order works" on the home page, in order. Each text uses the
- * registered wording in compliance/evidence.json; `icon` names a line icon
+ * "How an order works" in five steps on the home page (owner, 20 Dec 2026).
+ * Titles are the owner's; texts are registered wording.
+ */
+export const homeOrderSteps: { icon: string; title: string; text: string }[] = [
+  {
+    icon: 'drawing',
+    title: 'Send your drawing',
+    text: 'Upload it with the inquiry form on this site, or send it by email.',
+  },
+  { icon: 'quote', title: 'Quote within 48 hours', text: replyPromise },
+  { icon: 'sample', title: 'Free sample, shipping included', text: commitments.approval },
+  {
+    icon: 'production',
+    title: 'Production, checked at five fixed points',
+    text: 'Incoming material, first article, before galvanizing, before packing and before shipment.',
+  },
+  { icon: 'camera', title: 'Packing photos and video, then shipping', text: commitments.packing },
+];
+
+/**
+ * "How an order works" in full (seven steps) on /how-we-work/. Each text uses
+ * the registered wording in compliance/evidence.json; `icon` names a line icon
  * in src/components/OrderIcon.astro.
  */
 export const orderSteps: { icon: string; title: string; text: string }[] = [
@@ -478,7 +525,7 @@ export const orderSteps: { icon: string; title: string; text: string }[] = [
   },
 ];
 
-/** "Quality checkpoints" on the home page (registered wording). */
+/** "Quality checkpoints" on /how-we-work/ (registered wording). */
 export const quality = {
   checkpoints: ['Incoming material', 'First article', 'Before galvanizing', 'Before packing', 'Before shipment'],
   documents: commitments.documents,
@@ -486,30 +533,11 @@ export const quality = {
 };
 
 /**
- * Short FAQ on the home page. Every answer is registered wording in
- * compliance/evidence.json (sample time, lead time and minimum order
- * confirmed by the owner on 20 Dec 2026). Never compare with other suppliers.
+ * Short FAQ on the home page: three questions, then a link to the full list
+ * on /how-we-work/. Sample time, lead time and minimum order were confirmed by
+ * the owner on 20 Dec 2026. Never compare with other suppliers.
  */
-export const homeFaqs: { q: string; a: string }[] = [
-  {
-    q: 'Do you sell standard parts?',
-    a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
-  },
-  {
-    q: 'How long do samples take?',
-    a: `Samples usually take 7–10 days, plus 3–4 days if the sample is galvanized. ${commitments.samples}.`,
-  },
-  {
-    q: 'What is the lead time?',
-    a: 'One container typically ships 25–35 days after sample approval. Larger orders ship in batches, about one more container every 1–2 weeks.',
-  },
-  {
-    q: 'Is there a minimum order quantity?',
-    a: 'No fixed minimum. Small orders are welcome and can ship as LCL (shared container).',
-  },
-  { q: 'Which files can I send?', a: `${uploadLimits} ${largeFiles}` },
-  sellerFaq,
-];
+export const homeFaqs: { q: string; a: string }[] = [faqSamplesTime, faqLeadTime, faqMinimum];
 
 /**
  * Machines shown on the factory page. Only list machines we have; `media`

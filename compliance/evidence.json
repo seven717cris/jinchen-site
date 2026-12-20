@@ -70,7 +70,7 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/how-we-work.astro"
       ],
       "summary": "General process note on threaded parts. Not tied to any particular product."
     },
@@ -85,8 +85,8 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro",
-        "src/components/Band.astro"
+        "src/components/Band.astro",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "The five inspection points. No test standards are named. Replaces the earlier three points."
     },
@@ -101,7 +101,7 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Who measures the coating, and that the plant's report comes with the goods. No thickness figures, standard numbers or instruments."
     },
@@ -116,8 +116,8 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro",
-        "src/components/Band.astro"
+        "src/components/Band.astro",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "We pay for the samples and for sending them. Replaces the earlier wording on freight."
     },
@@ -132,7 +132,7 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Photos and videos of the packing, sent to the customer before dispatch."
     },
@@ -147,8 +147,8 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro",
-        "src/components/Band.astro"
+        "src/components/Band.astro",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Packing for production orders. The free stillage comes with production orders only, not with samples. No stillage sizes, loads or stacking heights, and no photos of loaded stillages."
     },
@@ -163,7 +163,7 @@
       "files": [
         "src/data/site.ts",
         "src/pages/factory.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Documents a buyer can ask for. No certifications are claimed."
     },
@@ -179,9 +179,9 @@
         "src/data/site.ts",
         "src/pages/index.astro",
         "src/pages/contact.astro",
-        "src/pages/what-we-make.astro",
         "src/pages/inquiry/sent.astro",
-        "src/pages/inquiry/failed.astro"
+        "src/pages/inquiry/failed.astro",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Reply time for inquiries with a drawing. No automatic prices on the site."
     },
@@ -196,7 +196,7 @@
       "files": [
         "src/data/site.ts",
         "src/pages/privacy.astro",
-        "src/pages/what-we-make.astro"
+        "src/pages/how-we-work.astro"
       ],
       "summary": "How uploaded files are used and when they are deleted, on pages without the form (privacy policy, FAQ). The 90-day deletion covers files uploaded through the inquiry form only (owner, 19 Dec 2026; replaces 'Files are deleted 90 days after your inquiry', which read as covering emailed files too). The R2 rule expire-inquiry-files deletes stored files under inq/ after 90 days (set up 19 Dec 2026) and the Worker drops their records at the same age. Downloaded copies: commitment-downloaded-copies; emailed files: privacy-emailed-files."
     },
@@ -257,8 +257,8 @@
         "src/components/FileField.astro",
         "src/pages/inquiry/failed.astro",
         "src/pages/privacy.astro",
-        "src/pages/what-we-make.astro",
-        "src/pages/factory.astro"
+        "src/pages/factory.astro",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "File types and sizes the inquiry form takes. The site stays on the Cloudflare Workers Free plan (10 ms CPU per request), so the form takes 2D drawings and images only, 5 MB in total; STEP and other 3D models are not accepted and go to the sales address by email. Replaces the earlier PDF/DXF/STEP/STP/DWG/PNG/JPG list with 20 MB per file and 50 MB in total. The Worker must enforce the same limits (reviewer)."
     },
@@ -298,7 +298,8 @@
       "confirmedOn": "2026-12-20",
       "document": null,
       "files": [
-        "src/data/site.ts"
+        "src/data/site.ts",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Typical sample time given by the owner; galvanizing at the partner plant adds 3–4 days. A typical range, not a promise for every part. Home page FAQ."
     },
@@ -311,7 +312,8 @@
       "confirmedOn": "2026-12-20",
       "document": null,
       "files": [
-        "src/data/site.ts"
+        "src/data/site.ts",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "Typical lead time counted from sample approval, given by the owner. No comparison with other suppliers. Home page FAQ."
     },
@@ -324,14 +326,15 @@
       "confirmedOn": "2026-12-20",
       "document": null,
       "files": [
-        "src/data/site.ts"
+        "src/data/site.ts",
+        "src/pages/how-we-work.astro"
       ],
       "summary": "No minimum order quantity; small orders go as less-than-container-load freight. Home page FAQ."
     },
     {
       "id": "company-roles",
       "claim": "commitment",
-      "text": "Construction steel parts made in our factory in Nanjing, then quoted, sold and shipped by JINCHEN, our trading company. Ten processes in house; hot-dip galvanizing is done by partner plants. / JINCHEN is our trading company in Nanjing: it handles quotes, contracts and export. The parts are made in our factory in the same city.",
+      "text": "JINCHEN and our factory are under the same ownership, in the same city. You get one contact, one contract and one invoice, and questions about your drawing go straight to the people who make the part. / Construction steel parts made to your drawing in our factory in Nanjing. Ten processes in house; hot-dip galvanizing is done by partner plants.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-20",
@@ -342,12 +345,12 @@
         "src/pages/index.astro",
         "src/pages/factory.astro"
       ],
-      "summary": "Who does what: the factory makes the parts; JINCHEN, the trading company, quotes, signs the contract and exports. Used in the home hero, the home and factory page descriptions and the JSON-LD Organization description. Replaces 'from our own factory' and 'with its own factory', which could read as JINCHEN being the factory. The factory's name never appears."
+      "summary": "Voice (owner, 20 Dec 2026): 'we' is JINCHEN and the factory is 'our factory'. 'Same ownership' is the owner's own wording, confirmed on 20 Dec 2026, and is said once, under 'Who you deal with' on the home page. The hero, the meta descriptions, the factory page and the JSON-LD say 'our factory in Nanjing' and no longer say 'trading company'. Replaces the 20 Dec 2026 wording 'quoted, sold and shipped by JINCHEN, our trading company'. The factory's name never appears."
     },
     {
       "id": "company-seller",
       "claim": "commitment",
-      "text": "Nanjing JINCHEN Import & Export Co., Ltd. Quotes, contracts, invoices and export documents are issued in this name. / Quotes and contracts are issued by Nanjing JINCHEN Import & Export Co., Ltd.",
+      "text": "Nanjing JINCHEN Import & Export Co., Ltd. Quotes, contracts, invoices and export documents are issued in this name. / Quotes and contracts are issued by Nanjing JINCHEN Import & Export Co., Ltd. / Contracts and invoices are issued by Nanjing JINCHEN Import & Export Co., Ltd.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-20",
@@ -355,11 +358,11 @@
       "files": [
         "src/data/site.ts",
         "src/pages/index.astro",
-        "src/pages/what-we-make.astro",
+        "src/pages/how-we-work.astro",
         "src/pages/contact.astro",
         "src/pages/inquiry/sent.astro"
       ],
-      "summary": "The seller on every quote, contract, invoice and export document is the trading company. FAQ on the home page and /what-we-make/; one line on the inquiry page and the sent page."
+      "summary": "The seller on every quote, contract, invoice and export document is Nanjing JINCHEN Import & Export Co., Ltd. The legal name appears only in the small line under 'Who you deal with' on the home page ('Contracts and invoices are issued by …', owner, 20 Dec 2026), the FAQ on /how-we-work/, one line on the inquiry page and the sent page, the footer and the JSON-LD."
     },
     {
       "id": "service-contact",
@@ -371,23 +374,25 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/index.astro",
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. One person at JINCHEN handles the buyer's order in English from quote to delivery."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). One person at JINCHEN handles the buyer's order in English from quote to delivery. Also one of the four lines under \"Who you deal with\" on the home page, word for word."
     },
     {
       "id": "service-customs-freight",
       "claim": "commitment",
-      "text": "Export customs clearance and freight booking, arranged when you need them.",
+      "text": "Export customs clearance and freight booking, arranged when you need them. / Export documents and freight booking arranged for you.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-20",
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/index.astro",
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Arranged on request; not included by default."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Arranged on request; not included by default. The short line on the home page ('Export documents and freight booking arranged for you.') is the owner's wording of 20 Dec 2026: it shortens this entry and service-export-documents and says nothing new."
     },
     {
       "id": "service-export-documents",
@@ -399,9 +404,9 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Prepared together with the partner forwarding agent; the forwarder is not named. Registered under 'certification' only because the word 'certificate' matches that pattern: a certificate of origin is a trade document issued for each shipment, not a certification of our products or company. No product or quality certification is claimed."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Prepared together with the partner forwarding agent; the forwarder is not named. Registered under 'certification' only because the word 'certificate' matches that pattern: a certificate of origin is a trade document issued for each shipment, not a certification of our products or company. No product or quality certification is claimed."
     },
     {
       "id": "service-galvanizing-partners",
@@ -413,9 +418,9 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Hot-dip galvanizing is done by partner plants that JINCHEN manages and checks. No plant is named. Zinc check: commitment-zinc."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Hot-dip galvanizing is done by partner plants that JINCHEN manages and checks. No plant is named. Zinc check: commitment-zinc."
     },
     {
       "id": "service-packing-photos",
@@ -427,9 +432,9 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Same promise as commitment-photos, in the short wording of the home page list."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Same promise as commitment-photos, in the short wording of the home page list."
     },
     {
       "id": "service-payment",
@@ -441,23 +446,25 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/index.astro",
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Currency and payment methods accepted."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Currency and payment methods accepted. Also one of the four lines under \"Who you deal with\" on the home page, word for word."
     },
     {
       "id": "service-third-party-inspection",
       "claim": "commitment",
-      "text": "Third-party inspection by an agency you appoint is welcome.",
+      "text": "Third-party inspection by an agency you appoint is welcome. / Third-party inspection welcome.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
       "confirmedOn": "2026-12-20",
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/index.astro",
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. The buyer chooses and appoints the agency. No inspection agency brand is named on the site."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). The buyer chooses and appoints the agency. No inspection agency brand is named on the site. The home page shows the short form 'Third-party inspection welcome.' (owner's wording, 20 Dec 2026)."
     },
     {
       "id": "service-trade-terms",
@@ -469,9 +476,9 @@
       "document": null,
       "files": [
         "src/data/site.ts",
-        "src/pages/index.astro"
+        "src/pages/how-we-work.astro"
       ],
-      "summary": "\"What JINCHEN handles\" on the home page. Incoterms offered. No DAP or DDP, no door-to-door delivery."
+      "summary": "\"What JINCHEN handles\" on /how-we-work/ (all eight). Incoterms offered. No DAP or DDP, no door-to-door delivery."
     }
   ]
 }

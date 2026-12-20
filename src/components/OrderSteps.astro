@@ -1,0 +1,81 @@
+---
+/**
+ * "How an order works": numbered steps with a line icon each. Five to a row
+ * on the home page, four on /how-we-work/ (seven steps); two on tablets, one
+ * on phones.
+ */
+import OrderIcon from './OrderIcon.astro';
+
+interface Props {
+  steps: { icon: string; title: string; text: string }[];
+  /** Steps per row on wide screens. */
+  cols?: number;
+}
+
+const { steps, cols = 4 } = Astro.props;
+---
+
+<ol class="order-steps" style={`--cols: ${cols}`}>
+  {
+    steps.map((s, i) => (
+      <li>
+        <OrderIcon name={s.icon} />
+        <span class="o-num">{String(i + 1).padStart(2, '0')}</span>
+        <h3>{s.title}</h3>
+        <p class="muted">{s.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .order-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 0 clamp(20px, 2.4vw, 32px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .order-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 10px 14px;
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--rule);
+  }
+  .order-steps :global(.order-icon) {
+    color: var(--accent);
+  }
+  .o-num {
+    align-self: center;
+    justify-self: end;
+    color: var(--fg-2);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-steps h3,
+  .order-steps .muted {
+    grid-column: 1 / -1;
+  }
+  .order-steps h3 {
+    font-size: 1.15rem;
+  }
+  .order-steps .muted {
+    font-size: 0.95rem;
+  }
+  @media (max-width: 1100px) {
+    .order-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .order-steps {
+      grid-template-columns: 1fr;
+    }
+    .order-steps li {
+      padding: 20px 0 22px;
+    }
+  }
+</style>

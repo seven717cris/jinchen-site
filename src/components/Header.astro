@@ -43,6 +43,11 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
           </div>
         </li>
         <li><a class="nav-link" href="/factory/" aria-current={current('/factory/')}>Factory</a></li>
+        <li>
+          <a class="nav-link" href="/how-we-work/" aria-current={current('/how-we-work/')}
+            >How we work</a
+          >
+        </li>
         <li><a class="nav-link" href="/contact/" aria-current={current('/contact/')}>Contact</a></li>
       </ul>
     </nav>
@@ -78,6 +83,7 @@ const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
         </ul>
       </li>
       <li><a href="/factory/">Factory</a></li>
+      <li><a href="/how-we-work/">How we work</a></li>
       <li><a href="/contact/">Contact</a></li>
     </ul>
     <a class="btn btn-primary mm-cta" href="/contact/">Request a quote</a>
