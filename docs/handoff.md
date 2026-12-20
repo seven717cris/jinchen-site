@@ -1,6 +1,6 @@
 # 交接文档
 
-最后更新：2026-12-19，开发方。**每轮结束都要更新，再提交。** 规则在 [AGENTS.md](../AGENTS.md)，这里只写"现在到哪了"。
+最后更新：2026-12-20，开发方。**每轮结束都要更新，再提交。** 规则在 [AGENTS.md](../AGENTS.md)，这里只写"现在到哪了"。
 
 > 客户名称和客户集团产品线的原文清单**不在这个仓库里**，由业主单独保管。任何代理都不得把它们写进仓库，包括文档、代码、注释、文件名和提交记录。
 
@@ -61,13 +61,14 @@
 - 2026-12-19 第二轮：隐私政策保留期改为"提交之日起 24 个月"，询盘页加无脚本提示，新增 `/inquiry/sent/` 和 `/inquiry/failed/`，复核了后端（[复核报告](review/backend-review.md)）。
 - 业主决定暂不支持 3D、留在免费计划：询盘页只收 PDF、DXF、DWG、PNG、JPG，合计 5 MB，3D 模型和大文件发邮件。
 - Worker 已对齐 5 MB 上限和提交结果页。验证码和限流通过后才接收图纸。D1 编号、网站地址已写入，NOTIFIER 仍为 console。
-- 还缺共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、签名密钥重新生成并保管（业主）、开发方复核、线上 CPU 实测、部署和域名切换、律师审阅。
+- 2026-12-20 开发方复核了这一轮后端（[第二轮复核报告](review/backend-review-2.md)）：代码没有必须修的；必须修 1 项是开发方自己的文档（AGENTS.md 第 6 节过时），应该修 5 项。
+- 还缺共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、签名密钥重新生成并保管（业主）、复核报告里各项的修改、线上 CPU 实测、部署和域名切换、律师审阅。
 
 ### 问题 5：下一步要做什么？
 
 标准答案：
 
-- 开发方复核本轮 Worker、通知和表单字段顺序。业主核对隐私时限和人工值班安排。
+- 开发方按[第二轮复核](review/backend-review-2.md)改 AGENTS.md 第 6 节和询盘页验证码重置；审查方改 failed 状态出口、加查看询盘命令、核实读取次数上限、蜜罐计数。业主核对隐私时限和人工值班安排。
 - 审查方写正式的合规检查工具。
 - 业主运行 `exo-scope.ps1`：建共享邮箱 sales@ 并限制发信；用密码管理器重新生成 FILE_LINK_SECRET；请律师看合同第 12.6 条。
 - 邮箱权限和密钥核实后，开发方将 NOTIFIER 改为 graph。按[域名方案](domain-plan.md)安排部署，确认线上满额上传的 CPU 符合下方门槛。
@@ -108,6 +109,7 @@
 | 询盘页 `<noscript>` 提示和备用邮箱；新增 `/inquiry/sent/`、`/inquiry/failed/`（不进搜索），`/thank-you/` 301 到 `/inquiry/sent/` | 开发方 |
 | `renders/build.py`：每次使用 HDRI 都核对 MD5，不符就删除重下；下载先写 `.part`，核对通过才替换 | 开发方 |
 | 复核审查方 `9912b1f`：[复核报告](review/backend-review.md)，2 项必须修、2 项应该修 | 开发方 |
+| 复核审查方 `b400a0e`（上传、通知和验证码顺序）：[第二轮复核报告](review/backend-review-2.md)。5 MB 上限、文件类型、字段顺序前后端一致，验证码和限流确实在读附件之前。必须修 1 项（AGENTS.md 第 6 节过时，开发方），应该修 5 项（2026-12-20） | 开发方 |
 | 90 天删除收窄为表单上传的文件，隐私政策补"邮件发送的文件作为业务往来记录保存，客户要求时删除"，登记 `commitment-drawing-privacy-form`、`privacy-emailed-files`（2026-12-19） | 开发方 |
 | 询盘页暂不支持 3D：去掉 STEP/STP 上传和 3D 预览，删除 three.js、occt-import-js（含 WASM）及其许可文件和 `_headers` 里的 unsafe-eval 例外；上传改为最多 5 个、合计 5 MB，超限提示给出 sales@；询盘页、失败页、FAQ、隐私页、工厂页写明"For 3D models or files over 5 MB, please email sales@jinchenindustrial.com"，登记为 `commitment-upload-limits`（2026-12-19） | 开发方 |
 | 上线配置（2026-12-19，未部署）：网站邮箱 sales@jinchenindustrial.com；Cloudflare API 令牌（最小权限）；R2 bucket `jinchen-inquiries`（`inq/` 90 天删除）；D1 `jinchen-inquiries` 已建表；Turnstile 站点，公开站点密钥写入 `.env`；Entra 应用 `jinchen-site-notify`；Worker `jinchen-site` 的 7 个 secrets 全部存好。详见[密钥清单](secrets-checklist.md)和[域名方案](domain-plan.md) | 开发方、业主 |
@@ -133,7 +135,10 @@
 
 | 优先级 | 事项 | 负责 |
 | --- | --- | --- |
-| 1 | 复核本轮上传、通知和验证码顺序。上线前给 `/api/inquiry` 配置边缘限流，按第 4 节实测满额上传 | 开发方复核，审查方实测 |
+| 1 | 改 AGENTS.md 第 6 节，和现在的 Worker 对齐（[第二轮复核](review/backend-review-2.md)第 1 条，必须修） | 开发方 |
+| 1 | 询盘页：除成功外每次请求后重置验证码，发送前检查令牌，turnstile 错误也给 sales@（第二轮复核第 2 条） | 开发方 |
+| 1 | failed 状态加出口（`inquiry:resolve` 或只统计近期），加 `inquiry:show` 查看询盘内容，蜜罐命中记一行日志（第二轮复核第 3、4、6 条） | 审查方 |
+| 1 | 上线前给 `/api/inquiry` 配置边缘限流，按第 4 节实测满额上传，同时记录读取次数、确认没有 413（第二轮复核第 5 条） | 审查方 |
 | 1 | 用密码管理器重新生成 FILE_LINK_SECRET 并存进 Worker（现在的值没有人保管，续签链接用不了） | 业主 |
 | 1 | 30 天答复的承诺和 48 小时报价的值班人，业主确认 | 业主 |
 | 1 | 正式的合规检查、断链检查和自动构建（[任务](tasks/compliance-lint.md)） | 审查方 |
@@ -186,7 +191,7 @@ Graph 模式下北京时间 08:30 向收件人汇总 pending 和 failed 数量�
 - [x] 正式网址 SITE_URL：https://www.jinchenindustrial.com，根域名 301 跳到 www（2026-12-19）
 - [ ] Microsoft 365 邮箱开通（2026-12-19 已能登录），sales@ 改成共享邮箱，DNS 记录（MX、SPF、DKIM、DMARC）生效，收发都测过（业主）
 - [x] 2026-12-19 前后端均限制为最多 5 个，单个和合计上限 5 MB，不收三维图纸。HTML 成功 303 到 `/inquiry/sent/`，失败 303 到 `/inquiry/failed/`，不加查询参数。
-- [ ] **上线前必须在线上实测满额附件**（单个 5 MB 和五个合计 5 MB）。查看 Workers Logs，出现 1102 或单次 CPU 超过 8 ms 就暂停上线，单个和合计降到 3 MB，通知开发方同步改前端限制、提示和文案，复测通过后再开放（审查方、开发方）
+- [ ] **上线前必须在线上实测满额附件**（单个 5 MB 和五个合计 5 MB）。查看 Workers Logs，出现 1102 或单次 CPU 超过 8 ms 就暂停上线（同时记录每个请求的读取次数，确认离 4096 很远、没有 413，见[第二轮复核](review/backend-review-2.md)第 5 条），单个和合计降到 3 MB，通知开发方同步改前端限制、提示和文案，复测通过后再开放（审查方、开发方）
 - [ ] Cloudflare 部署：Worker、正式域名、HTTPS（审查方）
 - [x] R2 私有存储、D1 数据库、全部密钥就位（2026-12-19 已写入 database_id、vars.SITE_URL，签名密钥仍须重新生成并保管）
 - [ ] Turnstile 防机器人验证，在正式域名上测过（审查方）
