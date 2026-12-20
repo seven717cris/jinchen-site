@@ -327,6 +327,151 @@
         "src/data/site.ts"
       ],
       "summary": "No minimum order quantity; small orders go as less-than-container-load freight. Home page FAQ."
+    },
+    {
+      "id": "company-roles",
+      "claim": "commitment",
+      "text": "Construction steel parts made in our factory in Nanjing, then quoted, sold and shipped by JINCHEN, our trading company. Ten processes in house; hot-dip galvanizing is done by partner plants. / JINCHEN is our trading company in Nanjing: it handles quotes, contracts and export. The parts are made in our factory in the same city.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/layouts/Base.astro",
+        "src/pages/index.astro",
+        "src/pages/factory.astro"
+      ],
+      "summary": "Who does what: the factory makes the parts; JINCHEN, the trading company, quotes, signs the contract and exports. Used in the home hero, the home and factory page descriptions and the JSON-LD Organization description. Replaces 'from our own factory' and 'with its own factory', which could read as JINCHEN being the factory. The factory's name never appears."
+    },
+    {
+      "id": "company-seller",
+      "claim": "commitment",
+      "text": "Nanjing JINCHEN Import & Export Co., Ltd. Quotes, contracts, invoices and export documents are issued in this name. / Quotes and contracts are issued by Nanjing JINCHEN Import & Export Co., Ltd.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro",
+        "src/pages/what-we-make.astro",
+        "src/pages/contact.astro",
+        "src/pages/inquiry/sent.astro"
+      ],
+      "summary": "The seller on every quote, contract, invoice and export document is the trading company. FAQ on the home page and /what-we-make/; one line on the inquiry page and the sent page."
+    },
+    {
+      "id": "service-contact",
+      "claim": "commitment",
+      "text": "One English-speaking contact from quote to delivery.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. One person at JINCHEN handles the buyer's order in English from quote to delivery."
+    },
+    {
+      "id": "service-customs-freight",
+      "claim": "commitment",
+      "text": "Export customs clearance and freight booking, arranged when you need them.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Arranged on request; not included by default."
+    },
+    {
+      "id": "service-export-documents",
+      "claim": "certification",
+      "text": "Export documents, such as the certificate of origin and bill of lading, prepared with our partner forwarding agent.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Prepared together with the partner forwarding agent; the forwarder is not named. Registered under 'certification' only because the word 'certificate' matches that pattern: a certificate of origin is a trade document issued for each shipment, not a certification of our products or company. No product or quality certification is claimed."
+    },
+    {
+      "id": "service-galvanizing-partners",
+      "claim": "commitment",
+      "text": "Galvanizing partners managed and checked by us.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Hot-dip galvanizing is done by partner plants that JINCHEN manages and checks. No plant is named. Zinc check: commitment-zinc."
+    },
+    {
+      "id": "service-packing-photos",
+      "claim": "commitment",
+      "text": "Packing photos and video before shipment.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Same promise as commitment-photos, in the short wording of the home page list."
+    },
+    {
+      "id": "service-payment",
+      "claim": "commitment",
+      "text": "Payment in USD by T/T or L/C.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Currency and payment methods accepted."
+    },
+    {
+      "id": "service-third-party-inspection",
+      "claim": "commitment",
+      "text": "Third-party inspection by an agency you appoint is welcome.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. The buyer chooses and appoints the agency. No inspection agency brand is named on the site."
+    },
+    {
+      "id": "service-trade-terms",
+      "claim": "commitment",
+      "text": "Trade terms: EXW, FOB, CFR and CIF. We don't deliver door to door.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts",
+        "src/pages/index.astro"
+      ],
+      "summary": "\"What JINCHEN handles\" on the home page. Incoterms offered. No DAP or DDP, no door-to-door delivery."
     }
   ]
 }

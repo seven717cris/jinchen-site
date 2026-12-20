@@ -19,6 +19,7 @@
     {"file": "IMG_7536.jpeg", "name": "laser-tube-cutter-head", "box": [1640, 660, 2576, 1187], "widths": [936, 624]},
     {"file": "IMG_0034.jpeg", "name": "factory-building", "box": [0, 230, 1580, 1415], "widths": [1200, 800]},
     {"file": "IMG_0033.jpeg", "name": "workshop-roof-trusses", "box": [0, 288, 1090, 1650], "widths": [1090, 600]},
-    {"file": "IMG_6908.JPG", "boxBasis": 1920, "name": "laser-tube-loader", "box": [120, 420, 1080, 1140], "widths": [960, 480]}
+    {"file": "IMG_6908.JPG", "boxBasis": 1920, "name": "laser-tube-loader", "box": [120, 420, 1080, 1140], "widths": [960, 480]},
+    {"file": "IMG_9228-retouched.png", "name": "office-window-view", "box": [430, 680, 1450, 1955], "widths": [1000, 600]}
   ]
 }

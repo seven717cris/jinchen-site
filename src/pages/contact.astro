@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import InquiryForm from '../components/InquiryForm.astro';
-import { replyPromise, site } from '../data/site';
+import { replyPromise, sellerNote, site } from '../data/site';
 
 const checklist = [
   'Drawing or size table',
@@ -28,6 +28,7 @@ const checklist = [
     <p class="lede">
       Attach your drawing and tell us what you need. {replyPromise}
     </p>
+    <p class="muted">{sellerNote}</p>
   </div>
 
   <section class="wrap layout">

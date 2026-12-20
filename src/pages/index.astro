@@ -4,7 +4,17 @@ import Band from '../components/Band.astro';
 import LineList from '../components/LineList.astro';
 import Photo from '../components/Photo.astro';
 import OrderIcon from '../components/OrderIcon.astro';
-import { figures, home, homeFaqs, orderSteps, photos, quality, replyPromise, site } from '../data/site';
+import {
+  figures,
+  home,
+  homeFaqs,
+  orderSteps,
+  photos,
+  quality,
+  replyPromise,
+  services,
+  site,
+} from '../data/site';
 
 // Figures show only when at least three are listed (each one is in compliance/evidence.json).
 const shownFigures = figures.length >= 3 ? figures : [];
@@ -63,11 +73,32 @@ const proofPhotos = [
   <Band />
 
   <section class="section about" aria-labelledby="about-title">
-    <div class="wrap about-grid">
+    <div class="wrap about-grid has-photo">
       <h2 id="about-title" class="label">Who you deal with</h2>
       <p class="statement" data-statement>
         {words.map((w) => <span class="w">{w} </span>)}
       </p>
+      <Photo
+        media={photos.office}
+        title="View from our office"
+        ratio="4 / 5"
+        sizes="(max-width: 899px) min(92vw, 480px), (min-width: 1320px) 340px, 26vw"
+        caption="View from our office in Nanjing"
+        class="office-photo"
+      />
+    </div>
+    <div class="wrap handles">
+      <h2 class="label">What JINCHEN handles</h2>
+      <ul class="handles-list">
+        {
+          services.map((s) => (
+            <li>
+              <OrderIcon name="tick" />
+              <span>{s}</span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
     {
       shownFigures.length > 0 && (
@@ -368,6 +399,47 @@ const proofPhotos = [
   .about-grid .label {
     padding-top: 0.6em;
   }
+  /* Label, statement and the office photo side by side; the photo goes under the text on phones. */
+  .about-grid.has-photo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+  .about-grid :global(.office-photo) {
+    width: 100%;
+  }
+
+  /* What JINCHEN handles: a ruled list with a tick, two columns. */
+  .handles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr) minmax(0, 1.25fr);
+    gap: 20px 48px;
+    margin-top: clamp(64px, 8vw, 112px);
+  }
+  .handles .label {
+    padding-top: 18px;
+  }
+  .handles-list {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .handles-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px 0 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .handles-list :global(.order-icon) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+  }
   .statement {
     max-width: 30ch;
     font-size: clamp(1.75rem, 3.4vw, 3.1rem);
@@ -603,6 +675,22 @@ const proofPhotos = [
   }
 
   @media (max-width: 1100px) {
+    .about-grid.has-photo {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+    .about-grid.has-photo .label {
+      grid-column: 1 / -1;
+      padding-top: 0;
+    }
+    .handles {
+      grid-template-columns: 1fr;
+    }
+    .handles .label {
+      padding-top: 0;
+    }
+    .handles-list {
+      grid-column: 1;
+    }
     .order-steps {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -620,8 +708,12 @@ const proofPhotos = [
     .hero-photo :global(.photo) {
       aspect-ratio: 4 / 3;
     }
-    .about-grid {
+    .about-grid,
+    .about-grid.has-photo {
       grid-template-columns: 1fr;
+    }
+    .about-grid :global(.office-photo) {
+      max-width: 480px;
     }
     .cta-inner,
     .faq-grid {
@@ -653,7 +745,8 @@ const proofPhotos = [
       border-bottom: 1px solid var(--rule);
     }
     .proof-photos,
-    .order-steps {
+    .order-steps,
+    .handles-list {
       grid-template-columns: 1fr;
     }
     .order-steps li {

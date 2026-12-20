@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { replyPromise, site } from '../../data/site';
+import { replyPromise, sellerNote, site } from '../../data/site';
 ---
 
 <Base
@@ -13,6 +13,7 @@ import { replyPromise, site } from '../../data/site';
     <p class="lede">
       We've received your inquiry. {replyPromise}
     </p>
+    <p>{sellerNote}</p>
     {
       site.email && (
         <p>

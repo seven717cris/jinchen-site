@@ -190,6 +190,18 @@
       "taken": "Before 2026-12-14 (no date in the file)",
       "crop": "Box [120, 420, 1080, 1140] with boxBasis 1920: the air compressor (Chinese label and small screen) top left, the outdoor air-conditioning unit and the electrical box warning sign top right, and the red floor stains below are out of frame.",
       "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/office-window-view-1000.webp",
+        "public/images/factory/office-window-view-600.webp"
+      ],
+      "shows": "City skyline and a footbridge, seen through the window of our office (the trading company JINCHEN) in Nanjing. None of the buildings shown is ours; the caption says only that this is the view from our office.",
+      "place": "Our office, Nanjing (view from the window)",
+      "source": "Owner's photo IMG_9228.jpeg, sent 2026-12-20; retouched copy IMG_9228-retouched.png (made with photos-original/retouch.py, kept with the originals)",
+      "taken": "Before 2026-12-20",
+      "crop": "Home, beside \"Who you deal with\". Box [430, 680, 1450, 1955] (4:5) on the upright original (1932 × 2576): left edge right of the neighboring glass building (interior reflections, a light strip), right edge left of the dark building, bottom above a street sign with road names (about x 267-396, y 2300-2400). RETOUCHED (reflections only): a ceiling light strip reflected in the glass (x 430-775, y 787-827, kept off the sign at x 757-781, y 782-806; and a short one at x 432-494, y 950-970) is replaced with the facade and sky 45 (26) px lower; a blue screen reflected over the hoarding (x 1314-1356, y 1490-1534) is covered from 46 px left; three more reflections are copied over from beside them: a small oval light in the sky (x 596-652, y 716-746, from 64 px right), a round blue-gray shape on the tower (x 462-534, y 1342-1426, from 82 px above) and a dark arch over the trees and hoarding (x 806-874, y 1468-1552, from 66 px right). Signs and logos of other companies on far buildings, the building-site boards and banners and the street signs are left as they are (owner, 20 Dec 2026: no masking); none of them is ours or a customer's, and the caption doesn't suggest any of these buildings is ours. Checked at 2× and 3×.",
+      "checked": "Checked at full size on 2026-12-20: no people, no readable vehicle plates (cars on the street are a few pixels high), no screens, no factory name, no goods. Other companies' signs on far buildings and the building-site boards stay, by the owner's decision. Faint reflections of the office in the glass are left where nothing in them can be recognized. Output is sRGB WebP with no EXIF, XMP or location data."
     }
   ]
 }

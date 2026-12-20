@@ -12,8 +12,13 @@ export const site = {
   location: 'Nanjing, China',
   /** The factory is in the same city as the trading company. */
   factoryLocation: 'Nanjing, China',
-  /** One-line description used on the home page, factory page and in structured data. */
-  about: 'JINCHEN is our trading company in Nanjing, and our factory is in the same city.',
+  /**
+   * One-line description used on the factory page and in structured data.
+   * JINCHEN (the trading company) quotes, signs and exports; the factory makes
+   * the parts (owner, 20 Dec 2026). Never write that JINCHEN is the factory.
+   */
+  about:
+    'JINCHEN is our trading company in Nanjing: it handles quotes, contracts and export. The parts are made in our factory in the same city.',
   /** Sales mailbox on the company domain (owner, 18 Dec 2026). */
   email: 'sales@jinchenindustrial.com' as string | null,
   /** International format, e.g. +86 180 0000 0000. TODO(owner) */
@@ -66,6 +71,14 @@ export const photos = {
     'Cutting head of our laser tube cutter above a square tube held in the chuck',
   ),
   robotArc: photo('welding-robot-arc', 1200, 675, 800, 'Our welding robot at work, with the arc glowing at the torch'),
+  /** Beside "Who you deal with": the view from our office window (not a building we own). */
+  office: photo(
+    'office-window-view',
+    1000,
+    1250,
+    600,
+    'City skyline and a footbridge seen from the window of our office in Nanjing',
+  ),
   /* Factory page. */
   exterior: photo('factory-building', 1200, 900, 800, 'Our factory building and its overhead crane under a blue sky'),
   interior: photo('workshop-roof-trusses', 1090, 1362, 600, 'Steel roof trusses over our workshop floor'),
@@ -188,13 +201,13 @@ export const otherPartType = { id: 'other', name: 'Other / my own drawing' };
 export const home = {
   title: 'Construction steel parts made to your drawing | JINCHEN',
   description:
-    'JINCHEN is a trading company in Nanjing, China, with its own factory in the same city. Construction steel parts made to your drawing: cut, punched, drilled, bent, threaded and welded.',
+    'Construction steel parts made to your drawing in our factory in Nanjing, China, then quoted, sold and shipped by JINCHEN, our trading company.',
   /**
    * Hero headline, one entry per line. Lines never wrap: keep each one about as
    * long as 'made to your' (12 characters), or the longest line will be cut off.
    */
   headline: ['Steel parts,', 'made to your', 'drawing.'],
-  lede: 'Construction steel parts from our own factory in Nanjing: ten processes in house, from tube cutting to packing. Hot-dip galvanizing is done by partner plants.',
+  lede: 'Construction steel parts made in our factory in Nanjing, then quoted, sold and shipped by JINCHEN, our trading company. Ten processes in house; hot-dip galvanizing is done by partner plants.',
   /** Short facts under the hero. Only facts we can back up. */
   heroFacts: [
     { label: 'Office and factory', value: 'Both in Nanjing, China' },
@@ -318,6 +331,31 @@ export const largeFiles = `${largeFilesLead} ${site.email ?? 'us'}.`;
 /** Owner, 19 Dec 2026; the Worker deletes inquiry records two years after they are sent. */
 export const recordRetention =
   'We keep inquiry records for 24 months from the day you send them, then delete them.';
+/**
+ * Who signs (owner, 20 Dec 2026): the trading company is the seller on every
+ * quote, contract, invoice and export document. Registered in
+ * compliance/evidence.json. Shown on the inquiry page and the sent page.
+ */
+export const sellerNote = `Quotes and contracts are issued by ${site.legalName}`;
+export const sellerFaq = {
+  q: 'Who is the seller on the contract and invoice?',
+  a: `${site.legalName} Quotes, contracts, invoices and export documents are issued in this name.`,
+};
+/**
+ * What the trading company does for the buyer (owner, 20 Dec 2026), shown on
+ * the home page under "Who you deal with". Registered in
+ * compliance/evidence.json; keep the wording. No inspection agency is named.
+ */
+export const services: string[] = [
+  'One English-speaking contact from quote to delivery.',
+  'Export customs clearance and freight booking, arranged when you need them.',
+  'Export documents, such as the certificate of origin and bill of lading, prepared with our partner forwarding agent.',
+  'Galvanizing partners managed and checked by us.',
+  'Packing photos and video before shipment.',
+  'Payment in USD by T/T or L/C.',
+  'Third-party inspection by an agency you appoint is welcome.',
+  "Trade terms: EXW, FOB, CFR and CIF. We don't deliver door to door.",
+];
 
 /** Questions buyers ask, shown on /what-we-make/. */
 export const faqs: { q: string; a: string }[] = [
@@ -338,6 +376,7 @@ export const faqs: { q: string; a: string }[] = [
   { q: 'Which files can I send?', a: `${uploadLimits} ${largeFiles}` },
   { q: 'What happens after I send a drawing?', a: replyPromise },
   { q: 'Who sees my drawings?', a: drawingPrivacy },
+  sellerFaq,
 ];
 
 /**
@@ -469,6 +508,7 @@ export const homeFaqs: { q: string; a: string }[] = [
     a: 'No fixed minimum. Small orders are welcome and can ship as LCL (shared container).',
   },
   { q: 'Which files can I send?', a: `${uploadLimits} ${largeFiles}` },
+  sellerFaq,
 ];
 
 /**
