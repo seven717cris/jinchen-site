@@ -10,7 +10,8 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' logos and safety labels visible (allowed). No screen content, phone number, factory name or customer labels."
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' logos and safety labels visible (allowed). No screen content, phone number, factory name or customer labels.",
+      "crop": "Not shown since 2026-12-19 (home hero and factory head use other photos); files kept."
     },
     {
       "files": [
@@ -21,7 +22,8 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' logos and safety labels visible (allowed). No screen content, phone number, factory name or customer labels."
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data.",
+      "crop": "Box [520, 762, 1932, 1821] (4:3, factory page laser card; top raised from 880 on 2026-12-19 to make it 4:3). The machine screen on the left (it reflects a person) stays out (left edge 520); the bottom stays above cut-off square tube rings on the floor."
     },
     {
       "files": [
@@ -32,19 +34,80 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0026.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' names and safety labels visible (allowed). No screen content, readable phone number, factory name or customer labels."
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine makers' names and safety labels visible (allowed). No screen content, readable phone number, factory name or customer labels.",
+      "crop": "Not shown since 2026-12-19: IMG_0026 is on the home page (welding-robot-arc), and one original is never on both pages. Waiting for another angle."
     },
     {
       "files": [
-        "public/images/factory/plate-shear-1180.webp",
+        "public/images/factory/factory-yard-crane-1200.webp",
+        "public/images/factory/factory-yard-crane-800.webp"
+      ],
+      "shows": "Inside the factory hall: orange 2 t overhead crane, steel tube stock and the floor, looking to the far door",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0035.jpeg, sent 2026-12-19; retouched copy IMG_0035-retouched.png (made with a local script, kept with the originals)",
+      "taken": "Before 2026-12-19",
+      "crop": "Home hero. Box [0, 180, 1390, 1917] (4:5) on the upright original (1932 × 2576). Right edge at 1390 keeps out a roof-box carton (about 1415 onward) and an iron stand beside it. RETOUCHED: two red scissor lifts in front of the far wall (x 700–890, y 1264–1332) are painted out: the steel bar stack behind is continued down by copying its layers from 36 px above (y 1264–1300), the floor below is copied from clean floor 100 px right and 40 px lower (y 1296–1332), toned to the floor beside it, with a soft contact shadow under the bars. Checked at 2× and 3×: no seam. To be replaced by a reshoot with the lifts moved away. Crane maker's name (三韵重工), load mark and lifting warning, and the wall slogans 安全生产 / 质量第一 are allowed.",
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/laser-tube-cutter-head-936.webp",
+        "public/images/factory/laser-tube-cutter-head-624.webp"
+      ],
+      "shows": "Laser tube cutter: the cutting head above a square tube held in the chuck, and the support table",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_7536.jpeg, sent 2026-12-19 (the original, no retouching)",
+      "taken": "Before 2026-12-19",
+      "crop": "Home page, beside the figures. Box [1640, 660, 2576, 1187] (16:9): the right part of the original only. Left edge right of the white housing of the control screen, so no screen is in frame and nothing is blurred (owner, 20 Dec 2026: no masking; replaces the wide crop [0, 150, 2576, 1599] with the screen blurred). Top below the laser warning label on the head's housing; bottom above the cut-out in the table and a paint bucket with a brand name (about y 1600 on). An offcut lies at the bottom edge of the table. BOCHU (equipment maker) and safety labels are allowed.",
+      "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube in the chuck is shown as the machine's work, without any marking. Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/factory-building-1200.webp",
+        "public/images/factory/factory-building-800.webp"
+      ],
+      "shows": "Factory building from the yard at an angle: roof underside, steel frame, overhead crane, blue sky",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0034.jpeg, sent 2026-12-19",
+      "taken": "Before 2026-12-19",
+      "crop": "Factory page head. Box [0, 230, 1580, 1415] (4:3). Bottom at 1415 keeps out, in one cut, the electric scooters with plates at the lower left (from about 1440), two red scissor lifts (from about 1465), a carton and an iron stand (from about 1600); right edge at 1580 keeps out the steel column and the climbing frame on the outer wall. No retouching.",
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/workshop-roof-trusses-1090.webp",
+        "public/images/factory/workshop-roof-trusses-600.webp"
+      ],
+      "shows": "Workshop interior with steel roof trusses, raw steel stock along the left wall and the long floor",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0033.jpeg, sent 2026-12-19",
+      "taken": "Before 2026-12-19",
+      "crop": "Factory page. Box [0, 288, 1090, 1650] (4:5). Bottom at 1650 keeps out the roller stand, the screw-jack base and steel plates in the foreground (from about 1680); right edge at 1090 keeps out a blue shelf with a mesh basket and a carton, and two galvanized frames lying on the floor (from about 1095). Stillage racks far in the background are too small to read. No retouching.",
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/welding-robot-arc-1200.webp",
+        "public/images/factory/welding-robot-arc-800.webp"
+      ],
+      "shows": "Welding robot at work, with the arc at the torch, gas cylinders and the workshop wall",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo IMG_0026.jpeg, sent 2026-12-14",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "crop": "Box [120, 630, 1330, 1311] (16:9, home page only; IMG_0026 is not used on the factory page). Right edge moved in from 1420 on 2026-12-19: the yellow cabinet printed with the factory name starts at about 1455, and the second yellow positioner table with its fixture plates (about 1330 onward) is now out of frame too. 'JIN SHI' on the white controller is the equipment maker's name (owner, 2026-12-19) and stays.",
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+    },
+    {
+      "files": [
+        "public/images/factory/plate-shear-1000.webp",
         "public/images/factory/plate-shear-600.webp"
       ],
       "shows": "Hydraulic plate shear",
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0032.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Box [305, 885, 1421, 1722] (changed 2026-12-19 from [240, 640, 1420, 1525], same size and ratio): starts right of a rack of punched parts and below a punched perforated strip on the wall, both now out of frame. Painting the strip out left a visible smear, so the edge was moved instead.",
-      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's logo and model number visible (allowed). Control panel display is dark. No phone number, factory name or customer labels. Re-checked 2026-12-19 at full size: the rack of punched parts and the perforated strip no longer show."
+      "crop": "Box [305, 885, 1305, 1635] (4:3). Earlier boxes: [240, 640, 1420, 1525], then [305, 885, 1421, 1722] (2026-12-19), which starts right of a rack of punched parts and below a punched perforated strip on the wall; painting the strip out left a visible smear, so the edge was moved instead. Right edge moved in to 1305 later on 2026-12-19: a wire mesh storage cage stands from about x 1320 (tilted, lower part) and 1362 (upright).",
+      "checked": "No goods made for other customers in frame. Factory name sign, machine screen and floor writing cropped out or removed. Location data stripped. Re-checked 2026-12-14 against the photo standard in AGENTS.md 5c: Machine maker's logo and model number visible (allowed). Control panel display is dark. No phone number, factory name or customer labels. Re-checked 2026-12-19 at full size: the rack of punched parts and the perforated strip no longer show. Re-checked 2026-12-19 after the right edge moved in: the wire mesh cage no longer shows; the control panel display is off."
     },
     {
       "files": [
@@ -101,8 +164,20 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_7534.jpeg (1932 x 2576 upright), sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Box [320, 780, 980, 1275] in 2576 px basis: lower cutting head, nozzle and a short length of tube with the one hole being cut, so no hole spacing or pattern shows. Printed text on the sensor (POWER, LINK, TRIG TUNE) painted out first; the stained table below is out of frame.",
+      "crop": "Box [320, 780, 980, 1275] in 2576 px basis: lower cutting head, nozzle and a short length of tube with the one hole being cut, so no hole spacing or pattern shows. Printed text on the sensor (POWER, LINK, TRIG TUNE) painted out first; the stained table below is out of frame. Not shown since 2026-12-19 (owner chose IMG_6947 for the laser card); files kept.",
       "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data. The tube is plain stock with no marking."
+    },
+    {
+      "files": [
+        "public/images/factory/manual-mig-welder-720.webp",
+        "public/images/factory/manual-mig-welder-480.webp"
+      ],
+      "shows": "Manual MIG welder (power source) under a workbench with its wire feeder and wire spool",
+      "place": "Our factory, Nanjing",
+      "source": "Owner's photo manual-mig-welder-720-straightened.jpg (straightened by the owner), sent 2026-12-19",
+      "taken": "Before 2026-12-19 (no date in the file)",
+      "crop": "Box [70, 120, 790, 660] on the 800 × 1066 original (4:3, factory page). Left edge at 70 keeps the poles at the top-left corner (ladder-like) out of frame; top edge at 120 keeps out the paper tag on the wire spool. '未来之星' on the power source is the equipment maker's name and stays.",
+      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [

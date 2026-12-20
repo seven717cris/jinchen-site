@@ -50,6 +50,33 @@ const photo = (name: string, width: number, height: number, small: number, alt: 
  * the factory name sign and screens out of frame.
  */
 export const photos = {
+  /* Home page (no original here is used on the factory page). */
+  yard: photo(
+    'factory-yard-crane',
+    1200,
+    1500,
+    800,
+    'Inside our factory: the overhead crane above the steel stock yard',
+  ),
+  laserHead: photo(
+    'laser-tube-cutter-head',
+    936,
+    527,
+    624,
+    'Cutting head of our laser tube cutter above a square tube held in the chuck',
+  ),
+  robotArc: photo('welding-robot-arc', 1200, 675, 800, 'Our welding robot at work, with the arc glowing at the torch'),
+  /* Factory page. */
+  exterior: photo('factory-building', 1200, 900, 800, 'Our factory building and its overhead crane under a blue sky'),
+  interior: photo('workshop-roof-trusses', 1090, 1362, 600, 'Steel roof trusses over our workshop floor'),
+  laser: photo('laser-tube-cutter', 1400, 1050, 700, 'Cutting head of our laser tube cutter above a square tube on the support plate'),
+  loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
+  shear: photo('plate-shear', 1000, 750, 600, 'Hydraulic plate shear in our factory'),
+  brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
+  bender: photo('tube-bender', 1600, 900, 800, 'Hydraulic tube bender in our factory'),
+  spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
+  mig: photo('manual-mig-welder', 720, 540, 480, 'Manual MIG welder and wire feeder on a workbench in our factory'),
+  /* Registered but not shown now (19 Dec 2026); kept for later use. */
   laserPortrait: photo(
     'laser-tube-cutter-portrait',
     1200,
@@ -57,15 +84,10 @@ export const photos = {
     640,
     'Laser tube cutter in our factory, with a square tube held in the chuck',
   ),
-  laser: photo('laser-tube-cutter', 1400, 933, 700, 'Cutting head of our laser tube cutter above a square tube'),
-  robot: photo('welding-robot', 1000, 1250, 520, 'Our welding robot at work, with the arc visible at the torch'),
-  shear: photo('plate-shear', 1180, 885, 600, 'Hydraulic plate shear in our factory'),
-  brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
-  bender: photo('tube-bender', 1600, 900, 800, 'Hydraulic tube bender in our factory'),
-  spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
   laserHole: photo('laser-cutting-hole', 660, 495, 400, 'Nozzle of our laser tube cutter cutting a hole in a square tube'),
   wire: photo('welding-wire-spool', 1050, 1400, 540, 'Spool of welding wire in our factory'),
-  loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
+  /** IMG_0026 is on the home page (robotArc); reshoot another angle for the factory page. */
+  robot: photo('welding-robot', 1000, 1250, 520, 'Our welding robot at work, with the arc visible at the torch'),
 };
 
 /**
@@ -440,15 +462,22 @@ export const equipment: { name: string; use: string; media: Media }[] = [
   { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
   { name: 'Press brake', use: 'Bends plate and strip to the angles on your drawing.', media: photos.brake },
   { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
-  { name: 'Welding robot', use: 'Repeat welds on assemblies of tube, plate and bar.', media: photos.robot },
   { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },
+  {
+    name: 'Manual MIG welder',
+    use: 'Manual MIG welding for short runs and welds the robot can\'t reach.',
+    media: photos.mig,
+  },
 ];
 
-/** Machines we have but have no photo of yet. */
+/**
+ * Machines we have but show no photo of here. The welding robot's only
+ * photo is on the home page (one original never on both pages).
+ */
 export const otherEquipment = [
+  'Welding robot',
   'Punch press',
   'Thread rolling machine',
-  'Manual welding stations',
   'Overhead cranes',
   'Forklifts',
 ];
