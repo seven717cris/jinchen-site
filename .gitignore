@@ -11,7 +11,9 @@ dist/
 *.log
 
 # Owner originals for tools/photos.py (may show other customers goods)
-photos-original/
+photos-original/*
+# ... except the retouching script (no photos, no names in it)
+!photos-original/retouch.py
 .cache/photos/
 
 # Local Claude Code settings (launch.json is shared, settings are personal)
