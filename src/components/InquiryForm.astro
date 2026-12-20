@@ -249,6 +249,12 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         request.send(body);
       });
 
+    // A spam check token works once. The Worker may already have used it even
+    // when the inquiry then fails, so every send that doesn't succeed gets a new one.
+    const challenge = form.querySelector('.cf-turnstile');
+    const resetChallenge = () => (window as any).turnstile?.reset?.();
+    const orEmail = fallbackEmail ? `, or email ${fallbackEmail}` : '';
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = new FormData(form);
@@ -256,6 +262,17 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       if (Object.keys(errors).length) {
         showErrors(errors);
         status.textContent = 'Check the highlighted fields.';
+        return;
+      }
+      // Don't upload drawings the Worker would refuse for a missing token.
+      if (challenge && !data.get('cf-turnstile-response')) {
+        if ((window as any).turnstile) {
+          showErrors({ turnstile: 'Complete the spam check, then send.' });
+          status.textContent = 'Check the highlighted fields.';
+        } else {
+          showErrors({});
+          status.textContent = `The spam check hasn't loaded. Wait a moment or reload the page${orEmail}.`;
+        }
         return;
       }
       showErrors({});
@@ -272,6 +289,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 
       button.disabled = true;
       status.textContent = 'Sending…';
+      let sent = false;
       try {
         const res = await post(form.action, data, (share) => {
           if (files.length) {
@@ -280,6 +298,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         });
         const json = res.json;
         if (res.ok && json.ok) {
+          sent = true;
           location.assign('/inquiry/sent/');
           return;
         }
@@ -287,8 +306,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
           showErrors(json.fields);
           status.textContent = 'Check the highlighted fields.';
         } else if (res.status === 400 && json.error === 'turnstile') {
-          status.textContent = 'The spam check expired. Tick it again, then send.';
-          (window as any).turnstile?.reset?.();
+          status.textContent = `The spam check expired. Tick it again, then send${orEmail}.`;
         } else if (res.status === 413) {
           showErrors({ files: 'Your files are too large to send. Remove one, then send again.' });
           status.textContent = 'Check the highlighted fields.';
@@ -305,6 +323,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
           : 'Your inquiry was not sent. Check your connection and try again.';
       } finally {
         button.disabled = false;
+        if (!sent) resetChallenge();
       }
     });
   }

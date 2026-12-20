@@ -174,7 +174,9 @@ The logo is company-owned (registered in `compliance/brand.json`). Files and how
 
 `POST /api/inquiry`, implemented in `worker/`.
 
-Request: `multipart/form-data`, with and without JavaScript. The full contract is in [docs/api-inquiry.md](docs/api-inquiry.md); where the two differ, that file wins. Up to 5 files as `files`, 5 MB in total (owner, 19 Dec 2026: Workers Free plan; the Worker still allows 20 MB each and 50 MB in total until the reviewer changes it). With JavaScript the form asks for JSON (`Accept: application/json`).
+Request: `multipart/form-data`, with and without JavaScript. The full contract is in [docs/api-inquiry.md](docs/api-inquiry.md); where the two differ, that file wins. Up to 5 files as `files`, 5 MB each and in total, where 1 MB is 1024² bytes (owner, 19 Dec 2026: Workers Free plan); `src/scripts/upload/rules.ts` and `worker/form.ts` use the same numbers. With JavaScript the form asks for JSON (`Accept: application/json`).
+
+**Field order:** every text field, the honeypot and `cf-turnstile-response` come before the first `files` part. The form's submit handler re-appends the files last; the controls stay where they are on the page. The Worker checks the token and reserves the rate-limit slot when the first file arrives, before reading any file bytes; a file that arrives before a valid token is refused with 400 `turnstile`. Without JavaScript there is no token, so a plain form post always ends on `/inquiry/failed/` (the `<noscript>` note gives the sales address).
 
 The site promises that files uploaded through the inquiry form are deleted 90 days after the inquiry unless the two companies go on to work together, and that drawings are never shared (`drawingPrivacy` and `drawingPrivacyForm` in `src/data/site.ts`). Files sent by email carry no 90-day promise: they are kept as business correspondence and deleted on request (`emailedFiles`, owner, 19 Dec 2026). The deletion must work before the form goes live. Notification emails carry links that expire, not files, but any copy someone downloads to a computer falls under the same promise.
 
@@ -187,23 +189,23 @@ The site promises that files uploaded through the inquiry form are deleted 90 da
 | phone | string | optional, max 40 |
 | products | string[] | optional, max 20 items, each `^[a-z0-9-]{1,64}$`: part type ids from `partTypes` in `src/data/site.ts`, or `other`. The form sends one value (a select); a form post sends it as a single field, and as an empty one (`products=`) when nothing is chosen: treat that as no value, not as an error |
 | quantity | string | optional, max 200 |
-| message | string | required, 10 to 5000 chars |
-| files | file[] | optional, max 5, 5 MB in total: .pdf .dxf .dwg .png .jpg .jpeg (.step and .stp dropped on 19 Dec 2026; the Worker still accepts them until the reviewer changes it). Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
+| message | string | required, 10 to 5000 chars after trim; phone and quantity are appended to it when stored |
+| files | file[] | optional, max 5, each and all together at most 5 MB: .pdf .dxf .dwg .png .jpg .jpeg, extension in any case. The first bytes must match the extension (`%PDF`, the PNG and JPEG signatures, `SECTION` in a DXF, `AC10` at the start of a DWG); anything else, .step and .stp included (dropped on 19 Dec 2026), is refused. Without JavaScript and with nothing chosen, browsers send one empty file with no name: treat it as no file. Put errors for files under `fields.files` |
 | consent | "true" | required by the browser form; if sent to the API it must be "true" |
 | configs | string | optional, up to 8192 bytes; reserved for the configurator |
-| website | string | honeypot; must be empty |
-| cf-turnstile-response | string | required when TURNSTILE_SECRET_KEY is set |
+| website | string | honeypot; must be empty. Filled in: answer as success, store and send nothing, take no rate-limit slot |
+| cf-turnstile-response | string | required, max 2048 chars, before the first file; checked with Siteverify (success and this host name). It works once: after any answer except success the form must get a new one. If TURNSTILE_SECRET_KEY is missing the Worker answers 500 (it never skips the check) |
 
 Responses:
 
 - 200 `{ "ok": true, "id": "<uuid>" }` for JSON. For a form post whose `Accept` includes `text/html`: 303 to `/inquiry/sent/` (`/thank-you/` still works: it 301s there).
 - Honeypot filled: answer exactly like success, but store and send nothing.
-- Errors include `{ "ok": false, "errors": [{ "field": "...", "message": "..." }] }`. HTTP 400 also supplies `error` (validation or turnstile) and `fields` for the current form. HTML POST errors redirect with 303 to `/inquiry/failed/?error=<code>`, a static page that gives the sales address (the Worker still uses `/contact/?error=<code>` until the reviewer changes it).
-- 405 for other methods (with `Allow: POST`), 413 over the size limits, 415 other content types.
+- Errors include `{ "ok": false, "errors": [{ "field": "...", "message": "..." }] }`. HTTP 400 also supplies `error` (validation or turnstile) and `fields` for the current form. HTML POST errors redirect with 303 to `/inquiry/failed/`, with no query string: a static page that gives the sales address.
+- 405 for other methods (with `Allow: POST`), 413 over the size limits (also more than 48 parts or a body sent in more than 4096 pieces), 415 other content types.
 - 429 after 5 accepted inquiries from the same IP hash in 60 minutes.
 - 500 when validation services or storage are unavailable and submission cannot be completed.
 
-Behavior: reserve a D1 rate-limit slot, write private R2 objects, insert in D1 and notify. If email fails, keep the row with `status = 'pending'` and return 200. If the insert fails but Graph accepts the email, return 200 and log the error.
+Behavior: verify the token and reserve a D1 rate-limit slot (at the first file, or after the fields are checked when there is none), keep the files in memory until the whole form is valid, then write private R2 objects, insert in D1 and notify. A refused or failed request releases its slot and writes nothing to R2. If email fails, keep the row with `status = 'pending'` and return 200. If the insert fails but Graph accepts the email, return 200 and log the error. Notification states: `console`, `notified`, `pending` (retried hourly for 72 hours), `failed`; `deleting` while `npm run inquiry:delete` runs.
 
 Bindings: `DB` (D1), `FILES` (private R2), `ASSETS` (static assets). See [the deployment checklist](docs/api-inquiry.md) for Wrangler secrets, Graph, the mandatory 90-day R2 lifecycle rule, hourly retries and cleanup.
 

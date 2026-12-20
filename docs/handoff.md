@@ -61,14 +61,14 @@
 - 2026-12-19 第二轮：隐私政策保留期改为"提交之日起 24 个月"，询盘页加无脚本提示，新增 `/inquiry/sent/` 和 `/inquiry/failed/`，复核了后端（[复核报告](review/backend-review.md)）。
 - 业主决定暂不支持 3D、留在免费计划：询盘页只收 PDF、DXF、DWG、PNG、JPG，合计 5 MB，3D 模型和大文件发邮件。
 - Worker 已对齐 5 MB 上限和提交结果页。验证码和限流通过后才接收图纸。D1 编号、网站地址已写入，NOTIFIER 仍为 console。
-- 2026-12-20 开发方复核了这一轮后端（[第二轮复核报告](review/backend-review-2.md)）：代码没有必须修的；必须修 1 项是开发方自己的文档（AGENTS.md 第 6 节过时），应该修 5 项。
+- 2026-12-20 开发方复核了这一轮后端（[第二轮复核报告](review/backend-review-2.md)）：代码没有必须修的；必须修 1 项是开发方自己的文档（AGENTS.md 第 6 节过时），应该修 5 项。开发方的两项（第 6 节、询盘页验证码重置）当天已改，待审查方审查。
 - 还缺共享邮箱 sales@ 和发信限制（业主运行 `exo-scope.ps1`）、签名密钥重新生成并保管（业主）、复核报告里各项的修改、线上 CPU 实测、部署和域名切换、律师审阅。
 
 ### 问题 5：下一步要做什么？
 
 标准答案：
 
-- 开发方按[第二轮复核](review/backend-review-2.md)改 AGENTS.md 第 6 节和询盘页验证码重置；审查方改 failed 状态出口、加查看询盘命令、核实读取次数上限、蜜罐计数。业主核对隐私时限和人工值班安排。
+- 审查方审查开发方 2026-12-20 改的 AGENTS.md 第 6 节和询盘页验证码重置；审查方按[第二轮复核](review/backend-review-2.md)改 failed 状态出口、加查看询盘命令、核实读取次数上限、蜜罐计数。业主核对隐私时限和人工值班安排。
 - 审查方写正式的合规检查工具。
 - 业主运行 `exo-scope.ps1`：建共享邮箱 sales@ 并限制发信；用密码管理器重新生成 FILE_LINK_SECRET；请律师看合同第 12.6 条。
 - 邮箱权限和密钥核实后，开发方将 NOTIFIER 改为 graph。按[域名方案](domain-plan.md)安排部署，确认线上满额上传的 CPU 符合下方门槛。
@@ -109,6 +109,7 @@
 | 询盘页 `<noscript>` 提示和备用邮箱；新增 `/inquiry/sent/`、`/inquiry/failed/`（不进搜索），`/thank-you/` 301 到 `/inquiry/sent/` | 开发方 |
 | `renders/build.py`：每次使用 HDRI 都核对 MD5，不符就删除重下；下载先写 `.part`，核对通过才替换 | 开发方 |
 | 复核审查方 `9912b1f`：[复核报告](review/backend-review.md)，2 项必须修、2 项应该修 | 开发方 |
+| 按第二轮复核修开发方的两项（2026-12-20）：AGENTS.md 第 6 节改成现状（5 MiB 单个和合计、6 种文件及文件头、令牌必须在附件前、失败跳转不带参数、没配验证码密钥返回 500、蜜罐、通知状态），删掉"until the reviewer changes it"；询盘页提交处理器除成功外每次请求结束（含网络错误）都重置验证码，令牌为空时不发送并在验证框下提示，验证码没加载出来或过期时提示里带 sales@。本地生产构建在浏览器里模拟 500、400 turnstile、429、网络错误和成功逐项核对 | 开发方 |
 | 复核审查方 `b400a0e`（上传、通知和验证码顺序）：[第二轮复核报告](review/backend-review-2.md)。5 MB 上限、文件类型、字段顺序前后端一致，验证码和限流确实在读附件之前。必须修 1 项（AGENTS.md 第 6 节过时，开发方），应该修 5 项（2026-12-20） | 开发方 |
 | 90 天删除收窄为表单上传的文件，隐私政策补"邮件发送的文件作为业务往来记录保存，客户要求时删除"，登记 `commitment-drawing-privacy-form`、`privacy-emailed-files`（2026-12-19） | 开发方 |
 | 询盘页暂不支持 3D：去掉 STEP/STP 上传和 3D 预览，删除 three.js、occt-import-js（含 WASM）及其许可文件和 `_headers` 里的 unsafe-eval 例外；上传改为最多 5 个、合计 5 MB，超限提示给出 sales@；询盘页、失败页、FAQ、隐私页、工厂页写明"For 3D models or files over 5 MB, please email sales@jinchenindustrial.com"，登记为 `commitment-upload-limits`（2026-12-19） | 开发方 |
@@ -135,8 +136,7 @@
 
 | 优先级 | 事项 | 负责 |
 | --- | --- | --- |
-| 1 | 改 AGENTS.md 第 6 节，和现在的 Worker 对齐（[第二轮复核](review/backend-review-2.md)第 1 条，必须修） | 开发方 |
-| 1 | 询盘页：除成功外每次请求后重置验证码，发送前检查令牌，turnstile 错误也给 sales@（第二轮复核第 2 条） | 开发方 |
+| 1 | 审查开发方 2026-12-20 的两处改动：AGENTS.md 第 6 节、`InquiryForm.astro` 提交处理器的验证码重置（[第二轮复核](review/backend-review-2.md)第 1、2 条） | 审查方 |
 | 1 | failed 状态加出口（`inquiry:resolve` 或只统计近期），加 `inquiry:show` 查看询盘内容，蜜罐命中记一行日志（第二轮复核第 3、4、6 条） | 审查方 |
 | 1 | 上线前给 `/api/inquiry` 配置边缘限流，按第 4 节实测满额上传，同时记录读取次数、确认没有 413（第二轮复核第 5 条） | 审查方 |
 | 1 | 用密码管理器重新生成 FILE_LINK_SECRET 并存进 Worker（现在的值没有人保管，续签链接用不了） | 业主 |
