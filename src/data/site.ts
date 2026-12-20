@@ -79,15 +79,15 @@ export const photos = {
     'City skyline and a footbridge seen from the window of our office in Nanjing',
   ),
   /* Factory page. */
-  exterior: photo('factory-building', 1200, 900, 800, 'Our factory building and its overhead crane under a blue sky'),
-  interior: photo('workshop-roof-trusses', 1090, 1362, 600, 'Steel roof trusses over our workshop floor'),
+  exterior: photo('factory-building', 1200, 1200, 800, 'Our factory building and its overhead crane under a blue sky'),
+  interior: photo('workshop-roof-trusses', 1100, 1660, 600, 'Steel roof trusses over our workshop floor'),
   laser: photo('laser-tube-cutter-side', 896, 672, 600, 'Cutting head of our laser tube cutter above a square tube held in the chuck'),
   loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
-  shear: photo('plate-shear', 1000, 750, 600, 'Hydraulic plate shear in our factory'),
-  brake: photo('press-brake', 800, 533, 480, 'Press brake in our factory'),
-  bender: photo('tube-bender', 1600, 900, 800, 'Hydraulic tube bender in our factory'),
-  spot: photo('spot-welder', 1050, 1400, 540, 'Resistance spot welder in our factory'),
-  mig: photo('manual-mig-welder', 720, 540, 480, 'Manual MIG welder and wire feeder on a workbench in our factory'),
+  shear: photo('plate-shear', 1000, 787, 600, 'Hydraulic plate shear in our factory'),
+  brake: photo('press-brake', 790, 444, 480, 'Press brake in our factory'),
+  bender: photo('tube-bender', 1600, 608, 800, 'Hydraulic tube bender in our factory'),
+  spot: photo('spot-welder', 880, 1650, 540, 'Resistance spot welder in our factory'),
+  mig: photo('manual-mig-welder', 750, 1046, 480, 'Manual MIG welder with its wire feeder on a steel cart in our factory'),
   /* Registered but not shown now (19 Dec 2026); kept for later use. */
   laserCard: photo('laser-tube-cutter', 1400, 1050, 700, 'Cutting head of our laser tube cutter above a square tube on the support plate'),
   laserPortrait: photo(
@@ -541,7 +541,8 @@ export const homeFaqs: { q: string; a: string }[] = [faqSamplesTime, faqLeadTime
 
 /**
  * Machines shown on the factory page. Only list machines we have; `media`
- * is a photo of our own machine (see compliance/photos.json).
+ * is a photo of our own machine (see compliance/photos.json). The factory
+ * page sets them in rows in this order (see rowLengths there).
  */
 export const equipment: { name: string; use: string; media: Media }[] = [
   {
@@ -555,8 +556,8 @@ export const equipment: { name: string; use: string; media: Media }[] = [
     media: photos.loader,
   },
   { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
-  { name: 'Press brake', use: 'Bends plate and strip to the angles on your drawing.', media: photos.brake },
   { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
+  { name: 'Press brake', use: 'Bends plate and strip to the angles on your drawing.', media: photos.brake },
   { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },
   {
     name: 'Manual MIG welder',

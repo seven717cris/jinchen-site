@@ -121,6 +121,7 @@
 | 贸易公司口径（2026-12-20，commit f988671；口径在下一行统一改掉）：首屏副标题改为 "made in our factory in Nanjing, then quoted, sold and shipped by JINCHEN, our trading company"；`about`（工厂页和 JSON-LD）、首页和工厂页的 meta 描述同步改，去掉 "our own factory" "its own factory"；"Who you deal with" 旁边配办公室窗外天际线（IMG_9228，4:5，图注 "View from our office in Nanjing"；抹掉玻璃上的灯带和其他反光；业主决定不打码，远处楼顶标志、工地广告牌和路牌保持原样）；新增 "What JINCHEN handles" 8 条服务（打勾线条图标，不配照片）；首页和 /what-we-make/ 的 FAQ 加 "Who is the seller on the contract and invoice?"；询盘页和提交成功页加 "Quotes and contracts are issued by Nanjing JINCHEN Import & Export Co., Ltd."。新说法全部登记到 `compliance/evidence.json`（业主 2026-12-20 确认） | 开发方 |
 | 首页改版（2026-12-19，commit 760ffc5）：首屏换成 IMG_0035（厂房正面、行车、原材料堆场）；实力数字旁配激光切管机（IMG_7536 右半部分，屏幕不进画面）和焊接机器人电弧两张 16:9 照片（原图都不在工厂页出现）和文字链接 "See the factory"；"What we make" 每类加缩略图（渲染图注 "3D rendering — example design"，光伏加 "Solar panels shown for context only"，定制件用线稿）；删除 8 步工序区（`ProcessStory`），改为 "How an order works" 7 步线条图标和 "Quality checkpoints" 5 个节点及可提供文件；首页 FAQ 5 条（含打样时间、交期、无最小起订量，已登记）和结尾 CTA "Send your drawing for a quote" 加 sales@ | 开发方 |
 | 口径统一和首页精简（2026-12-20，commit ae101e6）：全站 "we" 指 JINCHEN，工厂统一叫 "our factory"，不再反复说 "trading company"；首屏副标题改为 "Construction steel parts made to your drawing in our factory in Nanjing. Ten processes in house; hot-dip galvanizing is done by partner plants."；公司关系只在首页 "Who you deal with" 讲一次（新说法 "same ownership"，业主 2026-12-20 确认，已登记 company-roles）；签约方全称只留在首页 "Who you deal with" 下方小字 "Contracts and invoices are issued by …"、FAQ 签约方一条、询盘页和提交成功页那一句、页脚和结构化数据（大字号那段不写全称）；meta 描述、工厂页开头、JSON-LD 描述同步改。首页只留：首屏、工序滚动带、What we make（上移）、Who you deal with（新文字 + 办公室图 + 4 条服务 + How we work 链接）、Our factory（4 个数字 + 激光和焊接机器人两张照片 + See the factory）、How an order works（5 步，线条图标）、3 条 FAQ（样品、交期、起订量）+ More questions 链接、结尾 CTA。新页面 /how-we-work/（导航栏、手机菜单、页脚、sitemap 都有）：What JINCHEN handles 8 条、7 步下单流程、Quality checkpoints、可提供的文件、锌层说明、全部 FAQ（含签约方一条，带 FAQPage 结构化数据）。/what-we-make/ 末尾 FAQ 改成链接到 /how-we-work/。新组件 `ServiceList.astro`、`OrderSteps.astro`、`FaqList.astro`。工厂页页头只留标题和文字（全宽），下面厂房外观 IMG_0034 和车间钢屋架 IMG_0033 并排等高。激光图对调：首页换回 IMG_6947（16:9，取景参照原首屏竖图：切割头、托料板、长圆孔，左侧屏幕不进画面），工厂页 "Laser tube cutter" 卡片改用 IMG_7536 右半部分（4:3）；IMG_7536 的 16:9 裁切删除，IMG_6947 的旧 4:3 卡片裁切保留不展示 | 开发方 |
+| 工厂页照片重裁（2026-12-20，commit 待填）：7 张照片按"设备完整入画、排除物优先修图"重做。剪板机整机入画，修掉墙上冲孔条、气缸旁铁丝网、冲压件货架、铁丝笼和纸条；折弯机整机宽度入画，修掉电脑机箱和镀锌框一角，下半部被铁丝笼、钢板堆、镀锌框和斜靠的架子挡住，只能到下横梁为止；弯管机整机入画（两端不再被切），修掉左边抹布和铁丝网；点焊机从气缸顶到地面整机入画（含冷水机），修掉地上印字的编织袋；手工气保焊机整台小车入画（按原图 800 宽导出，不放大），修掉左上角爬梯式杆子和焊丝盘上的纸条；厂房外观 IMG_0034 改 1:1，完整屋顶、行车和地面纵深，修掉带车牌的电动车、两台红色升降机和立柱旁地上的格栅和旧机器，右边停在外墙爬梯左边，底边停在纸箱、铁架上方；车间钢屋架 IMG_0033 顶边到原图顶，右边因蓝色货架太大和两个镀锌框修图有痕迹，停在 1100。卡片不再统一 4:3，每张按自己的比例，同一行照片等高（`src/pages/factory.astro` 的 `rowLengths`：激光、上料架、剪板机 / 弯管机单独一行 / 折弯机、点焊机、气保焊机），手机单列。修图位置写进 `compliance/photos.json`，AGENTS.md 5c 同步 | 开发方 |
 
 ### 进行中
 
@@ -143,7 +144,8 @@
 | 1 | 首屏 IMG_0035 现在是修图版（抹掉两台红色升降机）：业主挪开升降机重拍后，用重拍版替换修图版，并更新 `compliance/photos.json` | 业主拍，开发方处理和登记 |
 | 2 | 补拍办公室内部照片（如带 JINCHEN logo 的前台或会议室），用来替换或补充 "Who you deal with" 旁边的窗外景色；不拍到人脸、屏幕和文件内容 | 业主拍，开发方处理和登记 |
 | 2 | `tools/photos.py` 加提亮参数（每张照片可选，供偏暗的厂房照片适度提亮），并补测试 | 审查方 |
-| 2 | `tools/photos.py` 加 clone（用旁边的背景盖住物体或反光）clean 模式并补测试；之后把 IMG_0035 和 IMG_9228 的修图从 `photos-original/retouch.py` 搬进配置，不再用修图副本。区域见 `compliance/photos.json` 两条记录的 crop。业主 2026-12-20 决定不打码，不需要 blur 模式 | 审查方 |
+| 2 | `tools/photos.py` 加 clone（用旁边的背景盖住物体或反光）clean 模式并补测试；之后把 IMG_0035、IMG_9228、IMG_0030、IMG_0031、IMG_0032、IMG_0034 和手工气保焊机的修图从 `photos-original/retouch.py` 搬进配置，不再用修图副本（有几处按周围地面调过明暗，见 retouch.py 的 `clone_tone`）。区域见 `compliance/photos.json` 各条记录的 crop。业主 2026-12-20 决定不打码，不需要 blur 模式 | 审查方 |
+| 2 | 折弯机下半部被铁丝笼、钢板堆、镀锌框和斜靠的架子挡住，现在只露到下横梁：清走这些东西后重拍整机，替换 `press-brake` 并更新 `compliance/photos.json` | 业主拍，开发方处理和登记 |
 | 2 | 焊接机器人只有一张原图 IMG_0026（首页用）。补拍另一个角度后放回工厂页的设备卡片，并从 "Also in the factory" 里去掉 | 业主拍，开发方处理和登记 |
 | 3 | 字体加载时的轻微跳动（v2 审查第 5 组剩下的一项） | 开发方 |
 | 3 | 多语言版本：先规划网址和内容结构，再动手 | 开发方 |
@@ -206,6 +208,7 @@ Graph 模式下北京时间 08:30 向收件人汇总 pending 和 failed 数量�
 
 | 日期 | 决定 | 理由 |
 | --- | --- | --- |
+| 2026-12-20 | 设备照片以完整入画为先，排除物优先修图移除（克隆周围背景，放大 2–3 倍检查无痕迹，不模糊打码）；修图做不自然时才收紧裁切，并告诉业主是哪张、为什么。厂房照片保留完整屋架、行车和地面纵深。卡片按每张照片自己的比例，同一行等高、不留空白，手机单列；原图分辨率不够时按原始分辨率导出，不放大。替换 2026-12-19 "保持现有裁切" | 业主反馈：工厂页照片裁得不完整，机器和厂房被切掉 |
 | 2026-12-20 | 照片不打码：做不到合规就裁掉或换照片。首页激光图改用 IMG_7536 原图右半部分（屏幕不进画面），不再用模糊版；办公室图只去玻璃反光，楼顶标志和工地广告牌不遮不模糊。工厂页删掉剪板机+折弯机宽幅图（和下面两张卡片重复），车间钢屋架图单独一行并放大；对应的重拍待办取消 | 业主要求 |
 | 2026-12-20 | 口径统一：全站 "we" 指 JINCHEN，工厂叫 "our factory"；公司关系（same ownership、同城、一个联系人一份合同一张发票）只在首页 "Who you deal with" 讲一次；签约方全称只出现在那段下方的小字、签约方 FAQ、询盘页和提交成功页那一句、页脚和结构化数据。首页只留 8 块内容，细节搬到 /how-we-work/ | 业主反馈：首页一会说工厂一会说贸易公司，读着混乱；首页内容太多 |
 | 2026-12-20 | 贸易公司口径：工厂负责生产，JINCHEN 负责报价、合同和出口，合同和发票上的卖方是 Nanjing JINCHEN Import & Export Co., Ltd.；全站（含 meta 描述和 JSON-LD）不写 "our own factory" 这类让人以为 JINCHEN 是工厂的说法。首页 "Who you deal with" 配办公室窗外景色（图注不暗示整栋楼是我们的），下面加 "What JINCHEN handles" 服务清单（不点名检验机构和货代，不送货上门）。照片只拍自己工厂和机器的规定，加上这一张办公室窗外景色作为例外 | 业主要求：让客户清楚签约方是贸易公司，并突出贸易公司的服务 |
