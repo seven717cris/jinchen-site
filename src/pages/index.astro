@@ -3,12 +3,17 @@ import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
 import LineList from '../components/LineList.astro';
 import Photo from '../components/Photo.astro';
-import ProcessStory from '../components/ProcessStory.astro';
-import { figures, home, orderSteps, replyPromise } from '../data/site';
+import OrderIcon from '../components/OrderIcon.astro';
+import { figures, home, homeFaqs, orderSteps, photos, quality, replyPromise, site } from '../data/site';
 
 // Figures show only when at least three are listed (each one is in compliance/evidence.json).
 const shownFigures = figures.length >= 3 ? figures : [];
 const words = home.statement.split(' ');
+// Two photos of our own machines beside the figures; no original here is used on the factory page.
+const proofPhotos = [
+  { media: photos.laserHead, title: 'Laser tube cutter', caption: 'Photo: our laser tube cutter' },
+  { media: photos.robotArc, title: 'Welding robot', caption: 'Photo: our welding robot at work' },
+];
 ---
 
 <Base title={home.title} description={home.description}>
@@ -31,7 +36,7 @@ const words = home.statement.split(' ');
           <div class="hero-photo">
             <Photo
               media={home.heroPhoto}
-              title="Laser tube cutter"
+              title="Our factory"
               ratio="4 / 5"
               sizes="(max-width: 899px) 92vw, (min-width: 1280px) 440px, 34vw"
               eager
@@ -82,6 +87,22 @@ const words = home.statement.split(' ');
         </div>
       )
     }
+    <div class="wrap">
+      <div class="proof-photos">
+        {
+          proofPhotos.map((p) => (
+            <Photo
+              media={p.media}
+              title={p.title}
+              ratio="16 / 9"
+              sizes="(max-width: 760px) 92vw, (min-width: 1320px) 610px, 46vw"
+              caption={p.caption}
+            />
+          ))
+        }
+      </div>
+      <p class="factory-link"><a href="/factory/">See the factory &rarr;</a></p>
+    </div>
   </section>
 
   <section class="section lines-section" aria-labelledby="lines-title">
@@ -100,21 +121,18 @@ const words = home.statement.split(' ');
     </div>
   </section>
 
-  <ProcessStory />
-
   <section class="section order" aria-labelledby="order-title">
     <div class="wrap">
       <div class="section-head split-head">
-        <h2 id="order-title">How an order runs</h2>
-        <p class="lede">From your first message to the container leaving Nanjing.</p>
+        <h2 id="order-title">How an order works</h2>
+        <p class="lede">Seven steps, from your drawing to the loaded container.</p>
       </div>
       <ol class="order-steps">
         {
           orderSteps.map((s, i) => (
             <li>
-              <span class="o-num" aria-hidden="true">
-                {i + 1}
-              </span>
+              <OrderIcon name={s.icon} />
+              <span class="o-num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>
               <p class="muted">{s.text}</p>
             </li>
@@ -124,14 +142,61 @@ const words = home.statement.split(' ');
     </div>
   </section>
 
+  <section class="section quality" aria-labelledby="quality-title">
+    <div class="wrap quality-grid">
+      <div>
+        <h2 id="quality-title">Quality checkpoints</h2>
+        <p class="lede">Every order is inspected at five fixed points.</p>
+      </div>
+      <ol class="checkpoints">
+        {
+          quality.checkpoints.map((c, i) => (
+            <li>
+              <span class="c-num">{String(i + 1).padStart(2, '0')}</span>
+              {c}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="documents">
+        <h3>Documents we can supply</h3>
+        <ul>
+          {quality.documents.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="muted">{quality.zinc}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section faq-section" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <h2 id="faq-title">Questions buyers ask</h2>
+      <dl class="faq">
+        {
+          homeFaqs.map((f) => (
+            <div>
+              <dt>{f.q}</dt>
+              <dd class="muted">{f.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
   <section class="cta on-deep" aria-labelledby="cta-title">
     <div class="wrap cta-inner">
-      <h2 id="cta-title" class="display cta-title">Send us the drawing.</h2>
+      <h2 id="cta-title" class="display cta-title">Send your drawing for a quote</h2>
       <div class="cta-side">
         <p class="lede">
           Add quantities, finish and the destination port. {replyPromise}
         </p>
-        <a class="btn btn-primary" href="/contact/">Request a quote</a>
+        <a class="btn btn-primary" href="/contact/">Send your drawing</a>
+        {site.email && (
+          <p class="cta-mail">
+            Or email <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
       </div>
     </div>
   </section>
@@ -376,36 +441,143 @@ const words = home.statement.split(' ');
     max-width: 44ch;
   }
 
+  .proof-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 28px);
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .factory-link {
+    margin-top: 18px;
+    font-weight: 600;
+  }
+
+  /* How an order works: line icons, four to a row, one per row on phones. */
   .order-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 clamp(20px, 2.4vw, 32px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .order-steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 10px 14px;
+    padding: 24px 0 32px;
+    border-top: 1px solid var(--rule);
+  }
+  .order-steps :global(.order-icon) {
+    color: var(--accent);
+  }
+  .o-num {
+    align-self: center;
+    justify-self: end;
+    color: var(--fg-2);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-steps h3,
+  .order-steps .muted {
+    grid-column: 1 / -1;
+  }
+  .order-steps h3 {
+    font-size: 1.15rem;
+  }
+  .order-steps .muted {
+    font-size: 0.95rem;
+  }
+
+  /* Quality checkpoints: five points on one line, a column on phones. */
+  .quality {
+    background: var(--surface);
+  }
+  .quality-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 32px 64px;
+    align-items: start;
+  }
+  .quality-grid .lede {
+    margin-top: 14px;
+  }
+  .checkpoints {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .checkpoints li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 24px 12px 0 0;
+    border-top: 2px solid var(--ink);
+    font-weight: 620;
+    line-height: 1.3;
+  }
+  .checkpoints li::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .c-num {
+    color: var(--fg-2);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+  .documents {
+    grid-column: 2;
+    padding-top: 24px;
     border-top: 1px solid var(--rule);
   }
-  .order-steps li {
-    display: grid;
-    align-content: start;
-    gap: 12px;
-    padding: 24px 20px 0 0;
-  }
-  .order-steps li + li {
-    padding-left: 20px;
-    border-left: 1px solid var(--rule);
-  }
-  .o-num {
-    color: var(--fg-2);
-    font-size: clamp(2.6rem, 4vw, 3.6rem);
-    font-stretch: 70%;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .order-steps h3 {
+  .documents h3 {
     font-size: 1.12rem;
   }
-  .order-steps .muted {
-    font-size: 0.95rem;
+  .documents ul {
+    margin: 12px 0 14px;
+    padding-left: 1.2em;
+  }
+  .documents li + li {
+    margin-top: 4px;
+  }
+
+  .faq-section {
+    background: var(--bg);
+  }
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 24px 64px;
+    align-items: start;
+  }
+  .faq {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .faq div {
+    display: grid;
+    gap: 6px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .faq dt {
+    font-size: 1.12rem;
+    font-weight: 620;
+  }
+  .faq dd {
+    margin: 0;
+    max-width: 60ch;
   }
 
   .cta {
@@ -418,7 +590,11 @@ const words = home.statement.split(' ');
     align-items: end;
   }
   .cta-title {
-    font-size: clamp(3rem, 7.6vw, 7.8rem);
+    font-size: clamp(2.8rem, 6vw, 6.2rem);
+  }
+  .cta-mail a {
+    color: inherit;
+    font-weight: 600;
   }
   .cta-side {
     display: grid;
@@ -428,22 +604,13 @@ const words = home.statement.split(' ');
 
   @media (max-width: 1100px) {
     .order-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .quality-grid {
       grid-template-columns: 1fr;
     }
-    .order-steps li,
-    .order-steps li + li {
-      grid-template-columns: 3.4rem minmax(0, 1fr);
-      column-gap: 16px;
-      padding: 20px 0;
-      border-left: 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .order-steps li > :not(.o-num) {
-      grid-column: 2;
-    }
-    .order-steps .o-num {
-      grid-row: 1 / span 2;
-      font-size: 2.4rem;
+    .documents {
+      grid-column: 1;
     }
   }
   @media (max-width: 899px) {
@@ -456,7 +623,8 @@ const words = home.statement.split(' ');
     .about-grid {
       grid-template-columns: 1fr;
     }
-    .cta-inner {
+    .cta-inner,
+    .faq-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -483,6 +651,33 @@ const words = home.statement.split(' ');
       padding: 22px 0;
       border-left: 0;
       border-bottom: 1px solid var(--rule);
+    }
+    .proof-photos,
+    .order-steps {
+      grid-template-columns: 1fr;
+    }
+    .order-steps li {
+      padding: 20px 0 22px;
+    }
+    /* The five checkpoints run down a line on phones. */
+    .checkpoints {
+      grid-template-columns: 1fr;
+    }
+    .checkpoints li {
+      flex-direction: row;
+      gap: 12px;
+      align-items: baseline;
+      padding: 0 0 22px 26px;
+      border-top: 0;
+      border-left: 2px solid var(--ink);
+    }
+    .checkpoints li:last-child {
+      padding-bottom: 0;
+      border-left-color: transparent;
+    }
+    .checkpoints li::before {
+      top: 0;
+      left: -7px;
     }
   }
 </style>

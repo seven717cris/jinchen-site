@@ -1,0 +1,53 @@
+---
+/**
+ * Line icons for "How an order works" on the home page: square line ends and
+ * one stroke weight, drawn in the text color, like the rules and arrows
+ * elsewhere on the site. Decorative only: the step title says the same.
+ */
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const paths: Record<string, string> = {
+  // A sheet with a folded corner and a dimension line.
+  drawing: 'M9 5h15l7 7v23H9z M24 5v7h7 M13 27h14 M13 24v6 M27 24v6',
+  // A clock.
+  quote: 'M20 6a14 14 0 1 1 0 28a14 14 0 1 1 0-28z M20 12v8l6 4',
+  // A parcel.
+  sample: 'M6 13l14-7 14 7v14l-14 7-14-7z M6 13l14 7 14-7 M20 20v14',
+  // A tick in a circle.
+  approve: 'M20 6a14 14 0 1 1 0 28a14 14 0 1 1 0-28z M13 20.5l5 5 9-10',
+  // A workshop with a saw-tooth roof.
+  production: 'M5 34V18l9 5v-5l9 5v-5l7 4V7h5v27z M5 34h30',
+  // A camera.
+  camera: 'M6 13h7l3-4h8l3 4h7v19H6z M20 16a6 6 0 1 1 0 12a6 6 0 1 1 0-12z',
+  // A shipping container.
+  container: 'M5 11h30v18H5z M11 11v18 M17 11v18 M23 11v18 M29 11v18',
+};
+---
+
+<svg
+  class="order-icon"
+  viewBox="0 0 40 40"
+  width="40"
+  height="40"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name] ?? paths.drawing}></path>
+</svg>
+
+<style>
+  .order-icon {
+    display: block;
+    width: 40px;
+    height: 40px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+</style>

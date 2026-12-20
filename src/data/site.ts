@@ -202,8 +202,8 @@ export const home = {
     { label: 'Samples', value: 'Free samples, shipping included' },
   ],
   /** Photo beside the hero headline. null shows the headline alone. */
-  heroPhoto: photos.laserPortrait as Media | null,
-  heroPhotoCaption: 'Laser tube cutter, our factory in Nanjing',
+  heroPhoto: photos.yard,
+  heroPhotoCaption: 'Our factory in Nanjing: overhead crane and steel stock yard',
   /** Words in the scrolling band: the in-house processes (see `figures`). */
   band: [
     'Tube cutting',
@@ -342,27 +342,19 @@ export const faqs: { q: string; a: string }[] = [
 
 /**
  * How an order moves through the company, in order. Steps with `equipment`
- * also appear in the process table on the factory page.
- *
- * `shot` is a note for the photographer, shown in the preview only.
- * Close-ups work best: they look professional and don't show the size of
- * the workshop. Never show goods made for other customers.
+ * appear in the process table on the factory page.
  */
 export const steps: {
   name: string;
   where: string;
   equipment?: string;
   detail: string;
-  shot: string;
-  media: Media | null;
 }[] = [
   {
     name: 'Drawing review',
     where: 'Trading office, Nanjing',
     detail:
       'We check your drawing, steel grade and finish, and confirm anything unclear in writing before we quote. Tooling is made in house.',
-    shot: '特写：打印出来的图纸，用笔圈出尺寸，旁边放一把卡尺。横拍。',
-    media: null,
   },
   {
     name: 'Cutting',
@@ -370,8 +362,6 @@ export const steps: {
     equipment: 'Laser tube cutter and hydraulic plate shear',
     detail:
       'Tubes cut to length, with holes, slots and notches cut in the same pass. Plate is sheared to size before punching and bending.',
-    shot: '特写：刚切好的管材切口和孔，切口要干净。可以把几根并排放在一起拍。',
-    media: photos.laserHole,
   },
   {
     name: 'Punching and drilling',
@@ -379,24 +369,18 @@ export const steps: {
     equipment: 'Punch press',
     detail:
       'Parts punched from steel plate and strip, and drilled where the drawing calls for it.',
-    shot: '特写：冲好孔的板件整齐叠放，或冲床的模具口。',
-    media: null,
   },
   {
     name: 'Bending',
     where: 'Factory, Nanjing',
     equipment: 'Press brake and tube bender',
     detail: 'Plate and strip formed on the press brake; tube bent on the tube bender.',
-    shot: '特写：折弯好的零件，能看清折弯角和边。',
-    media: photos.bender,
   },
   {
     name: 'Thread rolling',
     where: 'Factory, Nanjing',
     equipment: 'Thread rolling machine',
     detail: 'Rolled threads on bars and rods.',
-    shot: '特写：滚好丝的螺杆一排摆好，螺纹清楚。',
-    media: null,
   },
   {
     name: 'Welding',
@@ -404,8 +388,6 @@ export const steps: {
     equipment: 'Welding robot, manual welding stations and a spot welder',
     detail:
       'Assemblies of tube, plate and bar. The robot handles repeat runs; manual stations handle short runs and samples.',
-    shot: '特写：一条干净的焊缝，或焊接机器人的焊枪。不要拍整个车间。',
-    media: photos.wire,
   },
   {
     name: 'Hot-dip galvanizing',
@@ -413,35 +395,80 @@ export const steps: {
     equipment: 'Partner hot-dip galvanizing plants',
     detail:
       'Hot-dip galvanizing is done by partner plants. We measure the zinc coating thickness ourselves. Threaded parts are cleaned or re-tapped after hot-dip galvanizing. Other finishes on request.',
-    shot: '特写：镀锌后的表面，能看出锌层的光泽和纹理。',
-    media: null,
   },
   {
     name: 'Checks and packing',
     where: 'Factory, Nanjing',
     detail:
       `Five fixed inspection points, the last three before galvanizing, before packing and before shipment. ${commitments.packing} Export documents are prepared with the goods.`,
-    shot: '特写：拿卡尺量零件的手。不要拍装着货物的堆垛架。',
-    media: null,
   },
 ];
 
-/** The order process shown on the home page. */
-export const orderSteps = [
-  { title: 'Send your drawing or size list', text: 'Attach it to the inquiry form, with quantities, finish and the destination port.' },
+/**
+ * "How an order works" on the home page, in order. Each text uses the
+ * registered wording in compliance/evidence.json; `icon` names a line icon
+ * in src/components/OrderIcon.astro.
+ */
+export const orderSteps: { icon: string; title: string; text: string }[] = [
   {
-    title: 'Get a written quote',
-    text: `${replyPromise} Material, finish and lead time, item by item.`,
+    icon: 'drawing',
+    title: 'Send your drawing',
+    text: 'Upload it with the inquiry form on this site, or send it by email.',
   },
-  { title: 'Approve samples', text: 'Free samples, shipping included. Volume production starts after you approve them.' },
+  { icon: 'quote', title: 'Quote within 48 hours', text: replyPromise },
   {
-    title: 'Production and checks',
-    text: 'Inspected at five fixed points: incoming material, first article, before galvanizing, before packing and before shipment.',
+    icon: 'sample',
+    title: commitments.samples,
+    text: 'We make samples first.',
   },
   {
-    title: 'Shipment',
-    text: `You get packing photos and videos first. ${commitments.packing}`,
+    icon: 'approve',
+    title: 'You approve the sample',
+    text: 'Volume production starts after you approve the samples.',
   },
+  {
+    icon: 'production',
+    title: 'Production',
+    text: 'Checked at five fixed points, from incoming material to shipment.',
+  },
+  { icon: 'camera', title: 'Packing photos and videos', text: commitments.photos },
+  {
+    icon: 'container',
+    title: 'Container loading',
+    text: commitments.packing,
+  },
+];
+
+/** "Quality checkpoints" on the home page (registered wording). */
+export const quality = {
+  checkpoints: ['Incoming material', 'First article', 'Before galvanizing', 'Before packing', 'Before shipment'],
+  documents: commitments.documents,
+  zinc: commitments.zinc,
+};
+
+/**
+ * Short FAQ on the home page. Every answer is registered wording in
+ * compliance/evidence.json (sample time, lead time and minimum order
+ * confirmed by the owner on 20 Dec 2026). Never compare with other suppliers.
+ */
+export const homeFaqs: { q: string; a: string }[] = [
+  {
+    q: 'Do you sell standard parts?',
+    a: 'No. Every part is made to your drawing. Send your drawing for a quote.',
+  },
+  {
+    q: 'How long do samples take?',
+    a: `Samples usually take 7–10 days, plus 3–4 days if the sample is galvanized. ${commitments.samples}.`,
+  },
+  {
+    q: 'What is the lead time?',
+    a: 'One container typically ships 25–35 days after sample approval. Larger orders ship in batches, about one more container every 1–2 weeks.',
+  },
+  {
+    q: 'Is there a minimum order quantity?',
+    a: 'No fixed minimum. Small orders are welcome and can ship as LCL (shared container).',
+  },
+  { q: 'Which files can I send?', a: `${uploadLimits} ${largeFiles}` },
 ];
 
 /**

@@ -288,6 +288,45 @@
         "src/pages/privacy.astro"
       ],
       "summary": "Inquiry records are kept 24 months from the day they are sent, matching the Worker's daily cleanup (worker/scheduled.ts deletes rows two years after created_at). Replaces '24 months after our last contact', which the database could not track. Business records kept under accounting and export rules are a separate exception on the privacy page."
+    },
+    {
+      "id": "commitment-sample-time",
+      "claim": "commitment",
+      "text": "Samples usually take 7–10 days, plus 3–4 days if the sample is galvanized.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts"
+      ],
+      "summary": "Typical sample time given by the owner; galvanizing at the partner plant adds 3–4 days. A typical range, not a promise for every part. Home page FAQ."
+    },
+    {
+      "id": "commitment-lead-time",
+      "claim": "commitment",
+      "text": "One container typically ships 25–35 days after sample approval. Larger orders ship in batches, about one more container every 1–2 weeks.",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts"
+      ],
+      "summary": "Typical lead time counted from sample approval, given by the owner. No comparison with other suppliers. Home page FAQ."
+    },
+    {
+      "id": "commitment-minimum-order",
+      "claim": "commitment",
+      "text": "No fixed minimum. Small orders are welcome and can ship as LCL (shared container).",
+      "basis": "owner-confirmation",
+      "confirmedBy": "owner",
+      "confirmedOn": "2026-12-20",
+      "document": null,
+      "files": [
+        "src/data/site.ts"
+      ],
+      "summary": "No minimum order quantity; small orders go as less-than-container-load freight. Home page FAQ."
     }
   ]
 }
