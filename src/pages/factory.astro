@@ -26,7 +26,7 @@ const ratioOf = (m: Machine) => m.media.width / m.media.height;
 const sizesFor = (row: Machine[], m: Machine) => {
   const share = ratioOf(m) / row.reduce((sum, x) => sum + ratioOf(x), 0);
   return [
-    '(max-width: 640px) 91vw',
+    '(max-width: 860px) 91vw',
     `(min-width: 1391px) ${Math.round(share * 1192)}px`,
     `${Math.round(share * 91)}vw`,
   ].join(', ');
@@ -224,10 +224,16 @@ const alsoText =
     flex: var(--share) 1 0;
     min-width: 0;
     display: grid;
+    /* The column never grows past the card: a long word in the title (such
+       as "Resistance" in a narrow card) would widen the photo and make it
+       taller than the others in its row. */
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 10px;
   }
   .machines h3 {
+    hyphens: auto;
+    overflow-wrap: break-word;
     margin-top: 8px;
     font-size: 1.35rem;
     font-stretch: 86%;
@@ -261,13 +267,17 @@ const alsoText =
       justify-self: start;
     }
   }
-  @media (max-width: 640px) {
-    .views {
-      grid-template-columns: 1fr;
-    }
+  /* One machine per row: below this the narrowest card (the spot welder)
+     is too narrow for "Resistance", also with text at 125%. */
+  @media (max-width: 860px) {
     .machine-row {
       display: grid;
       gap: clamp(32px, 4vw, 56px);
+    }
+  }
+  @media (max-width: 640px) {
+    .views {
+      grid-template-columns: 1fr;
     }
   }
 </style>
