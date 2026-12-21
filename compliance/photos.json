@@ -46,7 +46,7 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0035.jpeg, sent 2026-12-19 (the original, no retouching since 2026-12-21)",
       "taken": "Before 2026-12-19",
-      "crop": "Home hero. Box [0, 180, 1390, 1917] (4:5) on the upright original (1932 × 2576). Right edge at 1390 keeps out a roof-box carton (about 1415 onward) and an iron stand beside it. Cropped only, nothing painted out or filled (owner, 2026-12-21). The retouched copy with the two scissor lifts painted out is no longer used.",
+      "crop": "Home hero. Box [0, 180, 1390, 1917] (4:5) on the upright original IMG_0035.jpeg (1932 × 2576): the hall with the orange overhead crane, the steel tube stock and the floor to the far door; two red scissor lifts stand in front of the far wall. Right edge at 1390 keeps out a roof-box carton (about 1415 onward) and an iron stand beside it. Cropped only (owner, 2026-12-21).",
       "checked": "Checked at full size on 2026-12-21: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods or part-made goods. Two red scissor lifts stand in front of the far wall (x 700–890, y 1264–1332): lifting platforms are on the red-zone list; the owner chose on 2026-12-21, told that they show, to use the original. Crane maker's name (三韵重工), load mark, lifting warning and the wall slogans 安全生产 / 质量第一 are allowed. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
@@ -94,7 +94,7 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_0026.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Box [120, 630, 1330, 1311] (16:9, home page only; IMG_0026 is not used on the factory page). Right edge moved in from 1420 on 2026-12-19: the yellow cabinet printed with the factory name starts at about 1455, and the second yellow positioner table with its fixture plates (about 1330 onward) is now out of frame too. 'JIN SHI' on the white controller is the equipment maker's name (owner, 2026-12-19) and stays.",
+      "crop": "Box [120, 630, 1330, 1311] (16:9, home page; the factory page's welding robot card uses the owner's AI-retouched copy of IMG_0026, welding-robot-gemini.jpg: owner, 2026-12-20). Right edge moved in from 1420 on 2026-12-19: the yellow cabinet printed with the factory name starts at about 1455, and the second yellow positioner table with its fixture plates (about 1330 onward) is now out of frame too. 'JIN SHI' on the white controller is the equipment maker's name (owner, 2026-12-19) and stays.",
       "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
@@ -202,7 +202,7 @@
       "place": "Our office, Nanjing (view from the window)",
       "source": "Owner's photo IMG_9228.jpeg, sent 2026-12-20 (the original, no retouching since 2026-12-21)",
       "taken": "Before 2026-12-20",
-      "crop": "Home, beside \"Who you deal with\". Box [430, 680, 1450, 1955] (4:5) on the upright original (1932 × 2576): left edge right of the neighboring glass building (interior reflections), right edge left of the dark building, bottom above a street sign with road names (about x 267-396, y 2300-2400). Cropped only, nothing painted out or filled (owner, 2026-12-21). The reflections of the office in the glass (a ceiling light strip, a blue screen, an oval light and two shapes) stay; the retouched copy is no longer used. Signs and logos of other companies on far buildings, the building-site boards and banners and the street signs are left as they are (owner, 20 Dec 2026); none of them is ours or a customer's, and the caption doesn't suggest any of these buildings is ours.",
+      "crop": "Home, beside \"Who you deal with\". Box [430, 680, 1450, 1955] (4:5) on the upright original IMG_9228.jpeg (1932 × 2576): the skyline, the footbridge and the building site seen through the office window, with faint reflections of the office in the glass. Left edge right of the neighboring glass building (interior reflections), right edge left of the dark building, bottom above a street sign with road names (about x 267-396, y 2300-2400). Cropped only (owner, 2026-12-21). Signs and logos of other companies on far buildings, the building-site boards and banners and the street signs stay (owner, 20 Dec 2026); none of them is ours or a customer's, and the caption doesn't suggest any of these buildings is ours.",
       "checked": "Checked at full size on 2026-12-21: no people, no readable vehicle plates (cars on the street are a few pixels high), no factory name, no goods. The reflected blue screen shows nothing readable. Other companies' signs on far buildings and the building-site boards stay, by the owner's decision. Output is sRGB WebP with no EXIF, XMP or location data."
     }
   ]

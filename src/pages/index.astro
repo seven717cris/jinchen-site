@@ -20,7 +20,9 @@ import {
 // Figures show only when at least three are listed (each one is in compliance/evidence.json).
 const shownFigures = figures.length >= 3 ? figures : [];
 const words = home.statement.split(' ');
-// Two photos of our own machines beside the figures; no original here is used on the factory page.
+// Two photos of our own machines beside the figures. The laser photo is the same crop as the
+// factory page's laser card; the factory page's robot card uses the owner's AI copy of this
+// robot photo. Both were approved by the owner (20 and 21 Dec 2026).
 const proofPhotos = [
   { media: photos.laserPlate, title: 'Laser tube cutter', caption: 'Photo: our laser tube cutter' },
   { media: photos.robotArc, title: 'Welding robot', caption: 'Photo: our welding robot at work' },
