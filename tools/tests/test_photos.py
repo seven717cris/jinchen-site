@@ -2,7 +2,6 @@
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 from PIL import Image, ImageCms
 
@@ -93,32 +92,26 @@ def test_zero_output_height(job, capsys):
     assert "height" in reject(capsys, "--check")
 
 
-@pytest.mark.parametrize("mode,box", [
-    ("fill", [0, 2, 1, 7]), ("fillv", [1, 0, 4, 5]), ("fillv", [1, 95, 4, 100]),
-    ("fillh", [0, 1, 4, 5]), ("fillh", [75, 1, 80, 5]),
+@pytest.mark.parametrize("args", [(), ("--check",)])
+@pytest.mark.parametrize("clean", [
+    [[1, 1, 9, 9]], [[1, 1, 9, 9, "light"]], [[1, 1, 9, 9, "ink"]],
+    [[1, 1, 9, 9, "fill"]], [[0, 1, 10, 9, "fillv"]], [[1, 0, 9, 10, "fillh"]],
+    [[0, 2, 1, 7, "fill"]], [[1, 0, 4, 5, "fillv"]], [[1, 95, 4, 100, "fillv"]],
+    [[0, 1, 4, 5, "fillh"]], [[75, 1, 80, 5, "fillh"]], [], None,
 ])
-def test_no_sampling_outside_image(job, capsys, mode, box):
-    job["clean"] = [[*box, mode]]
-    message = reject(capsys, "--check")
-    assert mode in message and "clean" in message
+def test_clean_rejected_before_reading_any_original(job, tmp_path, capsys, monkeypatch, args, clean):
+    photos.CONFIG["photos"].append(dict(job, name="second", clean=clean))
+    monkeypatch.setattr(photos, "load", lambda path: pytest.fail("read an original before validation"))
+    message = reject(capsys, *args)
+    assert "photos[1]" in message and "second" in message and "clean" in message
+    assert "业主规定只裁剪，不涂抹（AGENTS.md 5c）" in message
+    assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("mode,box", [
-    ("fillv", [0, 1, 10, 9]), ("fillh", [1, 0, 9, 10]), ("fill", [1, 1, 9, 9]),
-])
-def test_fill_keeps_full_requested_area(mode, box):
-    image = np.full((10, 10, 3), 50, np.uint8)
-    x0, y0, x1, y1 = box
-    image[y0:y1, x0:x1] = 255
-    assert np.all(photos.clean(image, box, 1, mode) == 50)
+def test_global_clean_is_also_rejected(job, capsys):
+    photos.CONFIG["clean"] = [[1, 1, 9, 9]]
+    assert "业主规定只裁剪，不涂抹（AGENTS.md 5c）" in reject(capsys, "--check")
 
-
-@pytest.mark.parametrize("mode", ["light", "ink"])
-def test_empty_mask_is_a_warning(job, capsys, mode):
-    job["clean"] = [[0, 2, 1, 7, mode]]
-    run("--check")
-    message = capsys.readouterr().err
-    assert "empty mask" in message and "part" in message and mode in message
 
 
 def test_failed_originals_reported_together_before_export(job, tmp_path, capsys, monkeypatch):

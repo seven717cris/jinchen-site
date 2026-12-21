@@ -1,10 +1,10 @@
-"""Crop, clean and export factory photos for the site.
+"""Crop and export factory photos for the site.
 
 Usage: put the owner's original photos in photos-original/ (not committed),
 edit tools/photos.config.json, then run:
 
     python3 tools/photos.py            export to public/images/factory
-    python3 tools/photos.py --check    validate originals, crops, masks and outputs without writing
+    python3 tools/photos.py --check    validate originals, crops and outputs without writing
     python3 tools/photos.py --out DIR  export somewhere else (to compare first)
 
 Needs: pip install pillow opencv-python-headless numpy pillow-heif
@@ -23,17 +23,8 @@ A config entry matches an original by file name without the extension,
 ignoring case: IMG_6947.jpeg, IMG_6947.JPG and IMG_6947.HEIC are the same
 picture.
 
-A `clean` box is [left, top, right, bottom] plus an optional mode:
-  "light" (default)  paints out light writing such as chalk or marker;
-  "ink"              paints out writing of any colour that stands out from
-                     the surface around it (painted model numbers, logos);
-  "fill"             paints over the whole box from its edges (stickers,
-                     name plates, small labels on a plain surface): each
-                     pixel blends the two opposite edges that match best,
-                     top and bottom or left and right, so straight panel
-                     edges running through the box stay straight;
-  "fillv", "fillh"   the same, always blending top and bottom (fillv) or
-                     left and right (fillh).
+The owner permits cropping only (AGENTS.md 5c). Both modes reject any
+`clean` key before opening the originals.
 
 Output is WebP without metadata (no location data), converted to sRGB, with a
 gentle, shared tone correction; the site adds its colour grade in CSS
@@ -136,67 +127,6 @@ def scale_box(box, s, shape, label):
     return [x0, y0, x1, y1]
 
 
-def odd(n):
-    n = max(1, round(n))
-    return n if n % 2 else n + 1
-
-
-CLEAN_MODES = ("light", "ink", "fill", "fillv", "fillh")
-
-
-def clean(img, box, s, mode="light", label="clean"):
-    """Paint out writing inside box (see CLEAN_MODES). Sizes follow the scale s."""
-    x0, y0, x1, y1 = box
-    k = odd(5 * s)
-    if mode.startswith("fill"):
-        return fill(img, box, mode[4:])
-    if mode == "ink":
-        lab = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32)
-        bg = cv2.medianBlur(cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2LAB), odd(41 * s)).astype(np.float32)
-        diff = np.sqrt(((lab - bg) ** 2).sum(axis=2))
-        mask = cv2.dilate((diff > 20).astype(np.uint8) * 255, np.ones((k, k), np.uint8), iterations=2)
-    else:
-        gray = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
-        diff = cv2.subtract(gray, cv2.medianBlur(gray, odd(31 * s)))
-        mask = cv2.dilate((diff > 12).astype(np.uint8) * 255, np.ones((k, k), np.uint8), iterations=2)
-    if not mask.any():
-        print(f"Warning: {label} {mode} {box}: empty mask, check the image", file=sys.stderr)
-        return img
-    full = np.zeros(img.shape[:2], np.uint8)
-    full[y0:y1, x0:x1] = mask
-    return cv2.inpaint(img, full, max(1, round(7 * s)), cv2.INPAINT_TELEA)
-
-
-def fill(img, box, way=""):
-    """Replace box with a blend of its edges, plus a little of their grain."""
-    x0, y0, x1, y1 = box
-    h, w = img.shape[:2]
-    f = img.astype(np.float32)
-    # Auto compares both pairs. A forced direction needs only its own pair.
-    if way != "h":
-        if y0 <= 0 or y1 >= h:
-            raise ValueError(f"fill{way} needs samples above and below {box}")
-        top, bottom = f[y0 - 1, x0:x1], f[y1, x0:x1]
-    if way != "v":
-        if x0 <= 0 or x1 >= w:
-            raise ValueError(f"fill{way} needs samples left and right of {box}")
-        left, right = f[y0:y1, x0 - 1], f[y0:y1, x1]
-    if way == "v" or (way != "h" and np.abs(top - bottom).mean() <= np.abs(left - right).mean()):
-        a = (np.arange(y1 - y0, dtype=np.float32) + 1) / (y1 - y0 + 1)
-        patch = top[None] * (1 - a)[:, None, None] + bottom[None] * a[:, None, None]
-        edge = np.concatenate([top, bottom])
-    else:
-        a = (np.arange(x1 - x0, dtype=np.float32) + 1) / (x1 - x0 + 1)
-        patch = left[:, None] * (1 - a)[None, :, None] + right[:, None] * a[None, :, None]
-        edge = np.concatenate([left, right])
-    grain = min(float(np.median(np.abs(np.diff(edge, axis=0)))) * 0.8, 4.0)
-    rng = np.random.default_rng(x0 * 7919 + y0)  # same picture on every run
-    patch += rng.normal(0, grain, patch.shape[:2])[..., None]
-    out = img.copy()
-    out[y0:y1, x0:x1] = np.clip(patch, 0, 255).astype(np.uint8)
-    return out
-
-
 def tone(img):
     """Partial grey-world white balance and a soft contrast stretch."""
     f = img.astype(np.float32)
@@ -211,7 +141,7 @@ def tone(img):
 
 
 def prepare(entry, img, default_basis, output_names):
-    """Validate one crop and run its cleaning steps identically in both CLI modes."""
+    """Validate one crop and calculate its output sizes for both CLI modes."""
     basis = entry.get("boxBasis", default_basis)
     if type(basis) not in (int, float) or not math.isfinite(basis) or basis <= 0:
         raise ValueError("boxBasis must be a finite positive number (entry or global)")
@@ -242,18 +172,6 @@ def prepare(entry, img, default_basis, output_names):
         output_names.add(filename.casefold())
         outputs.append((filename, width, height))
 
-    for i, c in enumerate(entry.get("clean", [])):
-        label = f"{name} clean[{i}]"
-        if not isinstance(c, list) or len(c) not in (4, 5):
-            raise ValueError(f"{label}: expected four coordinates and an optional mode")
-        mode = c[4] if len(c) == 5 else "light"
-        if mode not in CLEAN_MODES:
-            raise ValueError(f"{label}: mode must be one of {CLEAN_MODES}")
-        area = scale_box(c[:4], scale, img.shape, label)
-        try:
-            img = clean(img, area, scale, mode, label)
-        except (ValueError, cv2.error) as exc:
-            raise ValueError(f"{label}: {exc}") from exc
     x0, y0, x1, y1 = box
     return img[y0:y1, x0:x1], outputs
 
@@ -315,9 +233,16 @@ def main():
     ap.add_argument("--check", action="store_true", help="validate inputs and output sizes; write nothing")
     args = ap.parse_args()
 
+    policy = "业主规定只裁剪，不涂抹（AGENTS.md 5c）"
+    if "clean" in CONFIG:
+        ap.exit(1, f"clean: {policy}\n")
+    entries = CONFIG["photos"]
+    for i, entry in enumerate(entries):
+        if "clean" in entry:
+            ap.exit(1, f"photos[{i}] ({entry.get('name')}) clean: {policy}\n")
+
     src = args.source or ROOT / CONFIG["source"]
     out = args.out or ROOT / CONFIG["out"]
-    entries = CONFIG["photos"]
 
     found, problems = find_originals(src, entries)
     jobs = []
