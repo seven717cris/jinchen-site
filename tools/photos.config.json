@@ -17,7 +17,6 @@
     {"file": "manual-mig-welder-gemini.jpg", "boxBasis": 2304, "name": "manual-mig-welder", "box": [410, 310, 1635, 1830], "widths": [750, 480]},
     {"file": "IMG_0035.jpeg", "name": "factory-yard-crane", "box": [0, 180, 1390, 1917], "widths": [1200, 800]},
     {"file": "IMG_6947.jpeg", "name": "laser-tube-cutter-plate", "box": [530, 895, 1932, 1684], "widths": [1200, 800]},
-    {"file": "IMG_6947.jpeg", "name": "laser-tube-cutter-machine", "box": [450, 0, 1932, 2470], "widths": [900, 560]},
     {"file": "factory-building-gemini.jpg", "boxBasis": 2302, "name": "factory-building", "box": [0, 0, 1728, 2302], "widths": [1200, 800]},
     {"file": "workshop-inside-gemini.jpg", "boxBasis": 2302, "name": "workshop-inside", "box": [0, 0, 1728, 2302], "widths": [1200, 800]},
     {"file": "IMG_6908.JPG", "boxBasis": 1920, "name": "laser-tube-loader", "box": [120, 420, 1080, 1140], "widths": [960, 480]},

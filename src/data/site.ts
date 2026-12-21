@@ -57,8 +57,8 @@ const photo = (name: string, width: number, height: number, small: number, alt: 
 export const photos = {
   /* Home page. IMG_0026 is here (robotArc) and, as the owner's AI-retouched
      copy, on the factory page (robot): owner's decision, 20 Dec 2026.
-     IMG_6947 is here (laserPlate) and on the factory page (laser): owner's
-     decision, 21 Dec 2026. */
+     laserPlate is shown on both pages, the same crop on the home page and
+     the factory page's laser card: owner's decision, 21 Dec 2026. */
   yard: photo(
     'factory-yard-crane',
     1200,
@@ -88,7 +88,6 @@ export const photos = {
      (compliance/photos.json). */
   exterior: photo('factory-building', 1200, 1599, 800, 'Our factory building: the open hall with its overhead crane and steel stock under a blue sky'),
   interior: photo('workshop-inside', 1200, 1599, 800, 'Inside our workshop: steel roof trusses over the shop floor'),
-  laser: photo('laser-tube-cutter-machine', 900, 1500, 560, 'Our laser tube cutter: cutting head, chuck and support plate with a square tube'),
   loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
   shear: photo('plate-shear', 1000, 786, 600, 'Hydraulic plate shear in our factory'),
   brake: photo('press-brake', 700, 755, 480, 'Press brake in our factory'),
@@ -554,7 +553,7 @@ export const equipment: { name: string; use: string; media: Media }[] = [
   {
     name: 'Laser tube cutter',
     use: 'Cuts tube to length, with holes, slots and notches in one pass.',
-    media: photos.laser,
+    media: photos.laserPlate,
   },
   {
     name: 'Laser tube cutter loading rack',

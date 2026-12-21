@@ -58,20 +58,8 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Home page, beside the figures under \"Our factory\" (owner, 20 Dec 2026). Box [530, 895, 1932, 1684] (16:9), framed like the old home hero portrait (laser-tube-cutter-portrait). Left edge at 530 keeps the control screen and its white housing out (the screen reflects a person); top below the warning label on the head's housing; bottom just under the support plate, above the cut-off tube rings on the floor. No retouching, nothing blurred.",
+      "crop": "Home page, beside the figures under \"Our factory\" (owner, 20 Dec 2026). Box [530, 895, 1932, 1684] (16:9), framed like the old home hero portrait (laser-tube-cutter-portrait). Left edge at 530 keeps the control screen and its white housing out (the screen reflects a person); top below the warning label on the head's housing; bottom just under the support plate, above the cut-off tube rings on the floor. No retouching, nothing blurred. Also the factory page's laser tube cutter card, the same files and crop (owner, 2026-12-21).",
       "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube is shown as the machine's work, without any marking. Machine makers' names (BOCHU) and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
-    },
-    {
-      "files": [
-        "public/images/factory/laser-tube-cutter-machine-900.webp",
-        "public/images/factory/laser-tube-cutter-machine-560.webp"
-      ],
-      "shows": "Laser tube cutter: cutting head, chuck, support plate with a square tube, drag chain, frame and feet",
-      "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14 (the original, no retouching). IMG_6947 is also on the home page (laser-tube-cutter-plate): owner's decision, 2026-12-21.",
-      "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Factory page laser card. Box [450, 0, 1932, 2470] on the upright original (1932 × 2576): the operator screen (to about x 380, with screen content and the reflection of a hand) and its white bezel, buttons, keyboard and mouse at the left stay outside; the machine stands from the top beam to its feet. 1482 px exported at 900 and 560. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
-      "checked": "Checked at full size on 2026-12-21: no people, readable screen content (the dark panel in the top beam shows nothing), factory name, customer labels or customer goods. TDIM and BOCHU are the makers' names (allowed). Cut-off square tube rings on the floor are offcuts (clutter, accepted by the owner on 2026-12-21). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
