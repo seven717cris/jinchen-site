@@ -8,13 +8,15 @@ import { commitments, equipment, otherEquipment, photos } from '../data/site';
 /*
  * Machine cards in rows. In a row each card is as wide as its photo's
  * width-to-height ratio, so the photos in the row are the same height and
- * every photo shows at its own proportions. The rows are chosen so that no
- * row is very tall: the two upright photos share a row with a wide one, and
- * the long tube bender has a row to itself. Machines past the last length
- * go in one more row. On phones the cards stand one under the other.
+ * every photo shows at its own proportions. Rows follow the work: cutting
+ * (three wide photos), forming (the long tube bender beside the press
+ * brake, so neither row is very short) and welding (three upright photos;
+ * the tallest row, about 590 px at full width). Machines past the last
+ * length go in one more row. Below 860 px the cards stand one under the
+ * other.
  */
 type Machine = (typeof equipment)[number];
-const rowLengths = [3, 1, 3];
+const rowLengths = [3, 2, 3];
 const rows: Machine[][] = [];
 let at = 0;
 for (const len of rowLengths) {

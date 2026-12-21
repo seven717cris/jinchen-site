@@ -54,7 +54,8 @@ const photo = (name: string, width: number, height: number, small: number, alt: 
  * the factory name sign and screens out of frame.
  */
 export const photos = {
-  /* Home page (no original here is used on the factory page). */
+  /* Home page. IMG_0026 is here (robotArc) and, as the owner's AI-retouched
+     copy, on the factory page (robot): owner's decision, 20 Dec 2026. */
   yard: photo(
     'factory-yard-crane',
     1200,
@@ -83,11 +84,14 @@ export const photos = {
   interior: photo('workshop-roof-trusses', 1100, 1660, 600, 'Steel roof trusses over our workshop floor'),
   laser: photo('laser-tube-cutter-side', 896, 672, 600, 'Cutting head of our laser tube cutter above a square tube held in the chuck'),
   loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
-  shear: photo('plate-shear', 1000, 787, 600, 'Hydraulic plate shear in our factory'),
-  brake: photo('press-brake', 790, 444, 480, 'Press brake in our factory'),
+  /* Plate shear, press brake, welding robot, spot welder and MIG welder:
+     AI-retouched by Gemini, owner-provided 20 Dec 2026 (compliance/photos.json). */
+  shear: photo('plate-shear', 1000, 769, 600, 'Hydraulic plate shear in our factory'),
+  brake: photo('press-brake', 700, 735, 480, 'Press brake in our factory'),
   bender: photo('tube-bender', 1600, 608, 800, 'Hydraulic tube bender in our factory'),
-  spot: photo('spot-welder', 880, 1650, 540, 'Resistance spot welder in our factory'),
-  mig: photo('manual-mig-welder', 750, 1046, 480, 'Manual MIG welder with its wire feeder on a steel cart in our factory'),
+  robot: photo('welding-robot', 1000, 1620, 520, 'Welding robot and its positioner in our factory'),
+  spot: photo('spot-welder', 775, 1570, 540, 'Resistance spot welder with its controller and water chiller in our factory'),
+  mig: photo('manual-mig-welder', 750, 931, 480, 'Manual MIG welder with its wire feeder on a steel cart in our factory'),
   /* Registered but not shown now (19 Dec 2026); kept for later use. */
   laserCard: photo('laser-tube-cutter', 1400, 1050, 700, 'Cutting head of our laser tube cutter above a square tube on the support plate'),
   laserPortrait: photo(
@@ -99,8 +103,6 @@ export const photos = {
   ),
   laserHole: photo('laser-cutting-hole', 660, 495, 400, 'Nozzle of our laser tube cutter cutting a hole in a square tube'),
   wire: photo('welding-wire-spool', 1050, 1400, 540, 'Spool of welding wire in our factory'),
-  /** IMG_0026 is on the home page (robotArc); reshoot another angle for the factory page. */
-  robot: photo('welding-robot', 1000, 1250, 520, 'Our welding robot at work, with the arc visible at the torch'),
 };
 
 /**
@@ -558,6 +560,7 @@ export const equipment: { name: string; use: string; media: Media }[] = [
   { name: 'Hydraulic plate shear', use: 'Cuts steel plate to size for punching and bending.', media: photos.shear },
   { name: 'Tube bender', use: 'Bends tube to the radius and angle on your drawing.', media: photos.bender },
   { name: 'Press brake', use: 'Bends plate and strip to the angles on your drawing.', media: photos.brake },
+  { name: 'Welding robot', use: 'Welds repeat runs of tube, plate and bar assemblies.', media: photos.robot },
   { name: 'Resistance spot welder', use: 'Spot welds on sheet and strip parts.', media: photos.spot },
   {
     name: 'Manual MIG welder',
@@ -566,12 +569,8 @@ export const equipment: { name: string; use: string; media: Media }[] = [
   },
 ];
 
-/**
- * Machines we have but show no photo of here. The welding robot's only
- * photo is on the home page (one original never on both pages).
- */
+/** Machines we have but show no photo of here. */
 export const otherEquipment = [
-  'Welding robot',
   'Punch press',
   'Thread rolling machine',
   'Overhead cranes',

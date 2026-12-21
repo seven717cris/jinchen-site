@@ -1,8 +1,9 @@
 """Make retouched copies of owner originals that tools/photos.py can't clean
 (it has no clone or blur mode). Input and output stay in photos-original/,
 which git ignores except for this script. Keep customer, brand and factory
-names out of it: it is in the repository. Coordinates are pixels of the upright original (2576 long
-side). Usage: python retouch.py [name ...]
+names out of it: it is in the repository. Coordinates are pixels of the
+upright original (2576 long side; 2302 for the owner's AI-retouched copies).
+Usage: python retouch.py [name ...]
 """
 import sys
 import numpy as np
@@ -125,115 +126,6 @@ def fill_poly(im, pts, radius=6):
     im.paste(Image.fromarray(a))
 
 
-def clone_tone(im, pts, dx, dy, keep=None, min_keep=0, grow=2, f=6, sigma=18):
-    """Paint out a polygon with the texture of the pixels at (x + dx, y + dy)
-    and the tone of what is round the polygon: the fine detail comes from the
-    source, the light and colour from the surroundings (OpenCV Telea fills
-    the low frequencies). keep(R, G, B): pixels that stay (things in front,
-    such as a hose); only kept blobs of at least min_keep pixels count."""
-    import cv2
-    from PIL import ImageDraw
-    mask = Image.new('L', im.size, 0)
-    ImageDraw.Draw(mask).polygon(pts, fill=255)
-    poly = np.asarray(mask) > 0
-    a = np.asarray(im)
-    k = np.zeros(poly.shape, np.uint8)
-    k_all = k
-    if keep is not None:
-        ai = a.astype(np.int16)
-        k = keep(ai[..., 0], ai[..., 1], ai[..., 2]).astype(np.uint8)
-        k_all = cv2.dilate(k, np.ones((5, 5), np.uint8))
-        if min_keep:
-            n, lab, stats, _ = cv2.connectedComponentsWithStats(k, 8)
-            big = np.zeros(n, np.uint8)
-            big[1:] = stats[1:, cv2.CC_STAT_AREA] >= min_keep
-            k = big[lab]
-        if grow:
-            k = cv2.dilate(k, np.ones((2 * grow + 1, 2 * grow + 1), np.uint8))
-    m = (poly & (k == 0)).astype(np.uint8)
-    # Light and colour of the floor round the area: a smooth surface fitted
-    # to a ring of pixels round it, leaving out kept pixels (a hose), cables
-    # and the darkest tenth (cables).
-    ring = cv2.dilate(poly.astype(np.uint8), np.ones((61, 61), np.uint8)).astype(bool) & ~poly & (k_all == 0)
-    lum = a.astype(np.float32).mean(2)
-    ring &= lum > np.percentile(lum[ring], 10)
-    ys, xs = np.nonzero(ring)
-    def basis(x, y):
-        x = (x - 1000) / 1000.0; y = (y - 1000) / 1000.0
-        return np.stack([np.ones_like(x), x, y, x * x, x * y, y * y], 1)
-    coef = np.linalg.lstsq(basis(xs.astype(np.float32), ys.astype(np.float32)), a[ys, xs].astype(np.float32), rcond=None)[0]
-    py, px = np.nonzero(poly)
-    low_dst = a.astype(np.float32).copy()
-    low_dst[py, px] = basis(px.astype(np.float32), py.astype(np.float32)) @ coef
-    src = np.asarray(im.transform(im.size, Image.AFFINE, (1, 0, dx, 0, 1, dy))).astype(np.float32)
-    patch = src - cv2.GaussianBlur(src, (0, 0), sigma) + low_dst
-    w = cv2.GaussianBlur(m.astype(np.float32), (0, 0), f / 2) if f else m.astype(np.float32)
-    w = np.minimum(w, poly.astype(np.float32)) * (1 - k)
-    out = a.astype(np.float32) * (1 - w[..., None]) + patch * w[..., None]
-    im.paste(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)))
-
-
-def blend_clone(im, pts, xs, left, right, f=6, seed=1):
-    """Like clone_poly, with two sources: the wall left of the area at
-    left = (dx, dy) and the wall right of it at right = (dx, dy). Across the
-    area (xs = (x0, x1)) the texture moves from the left source to the right
-    one along a wavy line, so neither edge shows a straight change of
-    texture."""
-    import cv2
-    from PIL import ImageDraw
-    a_l = np.asarray(im.transform(im.size, Image.AFFINE, (1, 0, left[0], 0, 1, left[1]))).astype(np.float32)
-    a_r = np.asarray(im.transform(im.size, Image.AFFINE, (1, 0, right[0], 0, 1, right[1]))).astype(np.float32)
-    h, w = im.size[1], im.size[0]
-    ramp = np.clip((np.arange(w, dtype=np.float32) - xs[0]) / (xs[1] - xs[0]), 0, 1)[None, :]
-    noise = cv2.GaussianBlur(np.random.default_rng(seed).standard_normal((h, w)).astype(np.float32), (0, 0), 7)
-    noise /= noise.std()
-    t = np.clip(ramp + 0.25 * noise, 0, 1)[..., None]
-    mix = a_l * (1 - t) + a_r * t
-    mask = Image.new('L', im.size, 0)
-    ImageDraw.Draw(mask).polygon(pts, fill=255)
-    if f:
-        mask = mask.filter(ImageFilter.GaussianBlur(f / 2))
-    im.paste(Image.fromarray(np.clip(mix, 0, 255).astype(np.uint8)), (0, 0), mask)
-
-
-def even_tone(im, pts, box, left, right, dark=150, sigma=8):
-    """Give a patched polygon the light and colour of the wall either side of
-    it, keeping its texture: per row, a straight ramp from the mean colour of
-    the columns left = (x0, x1) to that of right = (x0, x1) replaces the
-    patch's own smoothed colour. box (x0, y0, x1, y1) holds the polygon.
-    Pixels darker than dark (mean of R, G, B) don't count (pipes, machines);
-    a row with no such wall on one side takes that side's colour from the
-    nearest rows."""
-    import cv2
-    from PIL import ImageDraw
-    x0, y0, x1, y1 = box
-    a = np.asarray(im).astype(np.float32)
-    rows = np.arange(y1 - y0)
-
-    def side(c0, c1):
-        s = a[y0:y1, c0:c1]
-        ok = s.mean(2) > dark
-        n = ok.sum(1)
-        val = (s * ok[..., None]).sum(1) / np.maximum(n, 1)[:, None]
-        good = n > 0
-        for c in range(3):
-            val[:, c] = np.interp(rows, rows[good], val[good, c])
-        return cv2.GaussianBlur(val[:, None, :], (0, 0), sigma)[:, 0, :]
-
-    lv, rv = side(*left), side(*right)
-    lx, rx = (left[0] + left[1] - 1) / 2, (right[0] + right[1] - 1) / 2
-    t = np.clip((np.arange(x0, x1) - lx) / (rx - lx), 0, 1)
-    target = lv[:, None, :] + (rv - lv)[:, None, :] * t[None, :, None]
-    mask = Image.new('L', im.size, 0)
-    ImageDraw.Draw(mask).polygon(pts, fill=255)
-    m = (np.asarray(mask)[y0:y1, x0:x1] > 0).astype(np.float32)
-    crop = a[y0:y1, x0:x1]
-    # The patch's own smoothed colour, from patch pixels only.
-    own = cv2.GaussianBlur(crop * m[..., None], (0, 0), sigma) / np.maximum(cv2.GaussianBlur(m, (0, 0), sigma), 1e-3)[..., None]
-    out = crop + (target - own) * m[..., None]
-    b = a.copy()
-    b[y0:y1, x0:x1] = out
-    im.paste(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)))
 
 
 def img_0035():
@@ -291,64 +183,6 @@ def img_9228():
     im.save(SRC + 'IMG_9228-retouched.png')
 
 
-def img_0032():
-    """Plate shear and press brake (one original). Things that must not show
-    near the shear are painted out so the whole machine fits in the crop."""
-    im = load('IMG_0032.jpeg')
-    # Punched perforated strip on the wall above the shear (x 664-722,
-    # y 349-888) and the thin gray conduit left of it (x 657-663). The black
-    # pipe right of the strip rises slightly to the left (y 852-863 at x 745,
-    # 858-868 at x 826) and bends down into the shear at x 719-733; it stays
-    # as it is in the original. The patch stops at x 730 above the bend (the
-    # strip's light edge reaches x 724) and follows the bend below it (edge).
-    # Its texture comes from both sides (blend_clone): the mottled wall left
-    # of the strip (80 px to the left, x 566-650, clear of the hanging cable
-    # at x 545-560 and the motor below y 837) and the cleaner wall right of
-    # it (260 px to the right; the wall just beside the strip has a crack and
-    # a dot that would show twice side by side). Every source is free of the
-    # pipe: for the rows beside the pipe the sources are 40 px higher, for
-    # the light band under it (down to the shear's top edge, y 888) the band
-    # 90 px to the right and the wall 70 px higher on the left. even_tone
-    # then gives the patch, row by row, the light and colour of the wall on
-    # both sides (x 622-636 and x 744-757; the pipe, the motor, the bracket
-    # and the shear are left out).
-    # Right edge beside the bend: the strip's yellow frame reaches x 723 at
-    # y 855-858 and x 722 down to y 865; from y 866 the pipe starts at x 719.
-    edge = [(725, 855), (723, 855), (723, 859), (722, 859), (722, 866), (718, 866)]
-    blend_clone(im, [(646, 600), (730, 600), (730, 834), (646, 834)], (646, 730), (-80, 0), (260, 0), 6)
-    blend_clone(im, [(646, 830), (725, 830)] + edge + [(718, 872), (646, 872)], (646, 725), (-80, -40), (260, -40), 2, 2)
-    blend_clone(im, [(646, 868), (718, 868), (718, 888), (646, 888)], (646, 718), (-80, -70), (90, 1), 2, 3)
-    even_tone(im, [(639, 640), (740, 640), (740, 846), (725, 846)] + edge + [(718, 887), (639, 887)],
-              (639, 640, 741, 888), (622, 637), (744, 758))
-    # Wire mesh panel on top of the shear, beside the right cylinder: left of
-    # the cylinder (above the pipe) the wall 76 px higher covers it, right of
-    # it the wall 60 px further right.
-    clone_poly(im, [(1132, 812), (1233, 812), (1233, 892), (1132, 892)], 0, -80, 4)
-    clone_poly(im, [(1319, 812), (1366, 812), (1366, 904), (1319, 904)], 60, 0, 5)
-    clone_poly(im, [(1334, 896), (1362, 896), (1362, 924), (1334, 924)], 45, 0, 3)
-    # Rack of punched parts beside the shear's left end (x 205-300,
-    # y 1125-1500): the leaning steel sheets and the floor 95 px to the left
-    # continue over it.
-    clone_poly(im, [(203, 1122), (256, 1122), (256, 1158), (296, 1158), (296, 1502), (203, 1502)], -95, 0, 6)
-    # Wire mesh cage in front of the shear's right end (x 1290-1440,
-    # y 1295-1680): the blue body, the dark base and the floor from a plain
-    # stretch further left continue over it.
-    clone_poly(im, [(1270, 1560), (1460, 1560), (1460, 1700), (1270, 1700)], -230, -4, 24)
-    clone_poly(im, [(1348, 1290), (1460, 1290), (1460, 1450), (1348, 1450)], -75, 0, 12)
-    clone_poly(im, [(1300, 1446), (1460, 1446), (1460, 1600), (1300, 1600)], -100, 0, 6)
-    clone_poly(im, [(1400, 1446), (1460, 1446), (1460, 1600), (1400, 1600)], -60, 0, 4)
-    # Papers on the cabinet just right of the shear (x 1406-1440,
-    # y 1036-1135): the wall above continues down.
-    clone_poly(im, [(1408, 1034), (1442, 1034), (1442, 1134), (1408, 1134)], 0, -96, 4)
-    # Press brake: the corner of a computer case (x 1540-1625, y 1090-1160)
-    # in front of the blue side frame, and the tip of a galvanized frame
-    # leaning on the bed (x 2066-2092, y 1122-1140). The wall and frame above
-    # and the beam beside them cover them. Its lower half stays hidden behind
-    # the cage, a stack of steel plate and the frames, so the crop stops at the
-    # bottom of the lower beam.
-    clone_poly(im, [(1548, 1086), (1628, 1086), (1628, 1142), (1548, 1142)], 0, -52, 5)
-    clone_poly(im, [(2062, 1118), (2096, 1118), (2096, 1142), (2062, 1142)], -40, 0, 3)
-    im.save(SRC + 'IMG_0032-retouched.png')
 
 
 def img_0031():
@@ -369,33 +203,8 @@ def img_0031():
     im.save(SRC + 'IMG_0031-retouched.png')
 
 
-def img_0030():
-    """Spot welder and its water chiller: a woven sack with printed labels on
-    the floor beside them is painted out; the red air hose coiled in front of
-    it stays."""
-    im = load('IMG_0030.jpeg')
-    sack = [(1118, 1925), (1146, 1840), (1218, 1806), (1358, 1798), (1446, 1806),
-            (1500, 1840), (1544, 1898), (1552, 1990), (1515, 2062), (1426, 2100),
-            (1306, 2108), (1206, 2088), (1140, 2034)]
-    red = lambda R, G, B: (R > 110) & (R > G * 1.5) & (R > B * 1.5)
-    # The texture of plain floor 400 px lower (below the hose) fills it, in
-    # the tone of the floor round it.
-    clone_tone(im, sack, 0, 400, red, min_keep=400, grow=1, f=16)
-    im.save(SRC + 'IMG_0030-retouched.png')
 
 
-def mig():
-    """Manual MIG welder on its cart (the owner's straightened copy, 800 x
-    1066): a paper tag on the wire spool and the ladder-like poles at the top
-    left corner, so the whole cart fits in the crop."""
-    im = load('manual-mig-welder-720-straightened.jpg')
-    # Paper tag on the wound wire (x 285-342, y 55-112): the wire further
-    # round the spool covers it.
-    clone_poly(im, [(282, 42), (354, 42), (354, 116), (282, 116)], -44, 50, 4)
-    # Poles against the wall at the top left (x 0-82, y 0-165): plain wall
-    # from the right of the picture.
-    clone_poly(im, [(0, 0), (92, 0), (92, 98), (96, 168), (0, 168)], 600, 0, 8)
-    im.save(SRC + 'manual-mig-welder-retouched.png')
 
 
 def img_0034():
@@ -420,7 +229,316 @@ def img_0034():
     im.save(SRC + 'IMG_0034-retouched.png')
 
 
-JOBS = {'IMG_0035': img_0035, 'IMG_9228': img_9228, 'IMG_0032': img_0032, 'IMG_0031': img_0031, 'IMG_0030': img_0030, 'mig': mig, 'IMG_0034': img_0034}
+def fill_v(im, box, rows=4, smooth=9, grain=1.5, seed=1, bottom_k=None):
+    """Paint a flat surface (a machine's painted plate) over box: per column,
+    a straight blend from the colour just above box to the colour just below
+    it, or, with bottom_k (r, g, b), to the colour above times bottom_k (when
+    what is below is not the same surface). Each edge is the mean of a few
+    rows, smoothed along x, so one noisy row leaves no streaks; a little grain
+    keeps it from looking flat."""
+    import cv2
+    x0, y0, x1, y1 = box
+    a = np.asarray(im).astype(np.float32)
+    top = cv2.GaussianBlur(a[y0 - rows:y0, x0:x1].mean(0)[None], (0, 0), smooth)[0]
+    bot = cv2.GaussianBlur(a[y1:y1 + rows, x0:x1].mean(0)[None], (0, 0), smooth)[0]
+    if bottom_k is not None:
+        bot = top * np.array(bottom_k, np.float32)
+    t = ((np.arange(y1 - y0, dtype=np.float32) + 0.5) / (y1 - y0))[:, None, None]
+    patch = top[None] * (1 - t) + bot[None] * t
+    patch += np.random.default_rng(seed).normal(0, grain, patch.shape[:2])[..., None]
+    b = a.copy()
+    b[y0:y1, x0:x1] = patch
+    im.paste(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)))
+
+
+def fill_cols(im, box, rows, k_bottom=1.0, smooth=2, grain=2.0, seed=2, colour=None):
+    """Carry each column down through box from the median colour of rows
+    (y0, y1) above it (or one colour for all), fading to k_bottom times that
+    colour at the bottom: plates or a dark gap standing behind something that
+    is painted out. A faint vertical grain per column, like rolled plate."""
+    import cv2
+    x0, y0, x1, y1 = box
+    a = np.asarray(im).astype(np.float32)
+    if colour is None:
+        top = np.median(a[rows[0]:rows[1], x0:x1], axis=0)
+        top = cv2.GaussianBlur(top[None], (0, 0), smooth)[0]
+    else:
+        top = np.tile(np.asarray(colour, np.float32), (x1 - x0, 1))
+    k = np.linspace(1.0, k_bottom, y1 - y0, dtype=np.float32)[:, None, None]
+    patch = top[None] * k
+    rng = np.random.default_rng(seed)
+    streak = cv2.GaussianBlur(rng.normal(0, 1, (1, x1 - x0)).astype(np.float32), (0, 0), 1.2)[0]
+    patch += (grain * 0.8 * streak)[None, :, None]
+    patch += rng.normal(0, grain, patch.shape[:2])[..., None]
+    b = a.copy()
+    b[y0:y1, x0:x1] = patch
+    im.paste(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)))
+
+
+def poisson_clone(im, pts, dx, dy):
+    """Cover a polygon with the texture at (x + dx, y + dy), its light and
+    colour blended into the pixels round the polygon (OpenCV seamlessClone),
+    so no edge shows."""
+    import cv2
+    from PIL import ImageDraw
+    a = np.array(im)
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    x0, y0, x1, y1 = min(xs) - 2, min(ys) - 2, max(xs) + 3, max(ys) + 3
+    src = np.ascontiguousarray(a[y0 + dy:y1 + dy, x0 + dx:x1 + dx])
+    mask = Image.new('L', (x1 - x0, y1 - y0), 0)
+    ImageDraw.Draw(mask).polygon([(x - x0, y - y0) for x, y in pts], fill=255)
+    out = cv2.seamlessClone(src, a, np.asarray(mask), ((x0 + x1) // 2, (y0 + y1) // 2), cv2.NORMAL_CLONE)
+    im.paste(Image.fromarray(out))
+
+
+
+
+def clone_floor(im, pts, dx, dy, keep, min_keep=0, grow=2, sigma=30, f=12):
+    """Cover a polygon on a floor with the floor texture at (x + dx, y + dy).
+    Its light and colour come from the floor round it: an average of the
+    floor pixels near each point, weighted by distance (normalized Gaussian),
+    leaving out the polygon and whatever passes keep(R, G, B) in blobs of at
+    least min_keep pixels (hoses, cables), so they don't tint the patch;
+    those kept pixels stay in front."""
+    import cv2
+    from PIL import ImageDraw
+    a = np.asarray(im).astype(np.float32)
+    ai = a.astype(np.int16)
+    k = keep(ai[..., 0], ai[..., 1], ai[..., 2]).astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(k, 8)
+    big = np.zeros(n, np.uint8)
+    big[1:] = stats[1:, cv2.CC_STAT_AREA] >= min_keep
+    k = big[lab]
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).polygon(pts, fill=255)
+    poly = np.asarray(m) > 0
+    bad = cv2.dilate(k, np.ones((9, 9), np.uint8)).astype(bool)
+    def tone(img, valid):
+        # Several widths mixed: the narrow one rules near the edge, the wider
+        # ones reach the middle of a large area.
+        v = valid.astype(np.float32)
+        num = np.zeros_like(img); den = np.zeros(v.shape, np.float32)
+        for sg, wt in ((sigma, 1.0), (sigma * 3, 0.2), (sigma * 8, 0.05)):
+            num += wt * cv2.GaussianBlur(img * v[..., None], (0, 0), sg)
+            den += wt * cv2.GaussianBlur(v, (0, 0), sg)
+        return num / np.maximum(den, 1e-6)[..., None]
+    M = np.float32([[1, 0, -dx], [0, 1, -dy]])
+    shift = lambda x, flags=cv2.INTER_NEAREST: cv2.warpAffine(x, M, im.size, flags=flags, borderMode=cv2.BORDER_REFLECT)
+    src = shift(a)
+    src_ok = shift((~bad).astype(np.uint8)).astype(bool)
+    dst_tone = tone(a, ~poly & ~bad)
+    src_tone = tone(src, src_ok)
+    patch = src - src_tone + dst_tone
+    w = np.asarray(m.filter(ImageFilter.GaussianBlur(f / 2)), np.float32)[..., None] / 255
+    front = cv2.GaussianBlur(cv2.dilate(k, np.ones((2 * grow + 1, 2 * grow + 1), np.uint8)).astype(np.float32), (0, 0), 1.0)[..., None]
+    w = w * (1 - front)
+    out = a * (1 - w) + patch * w
+    im.paste(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)))
+
+
+def cable(im, pts, width, colour=(22, 22, 22)):
+    """Draw a cable (anti-aliased polyline) back where painting out cut it."""
+    import cv2
+    a = np.array(im)
+    cv2.polylines(a, [np.array(pts, np.int32)], False, colour, width, cv2.LINE_AA)
+    im.paste(Image.fromarray(a))
+def even_tone(im, pts, box, left, right, dark=150, sigma=8):
+    """Give a patched polygon the light and colour of the wall either side of
+    it, keeping its texture: per row, a straight ramp from the mean colour of
+    the columns left = (x0, x1) to that of right = (x0, x1) replaces the
+    patch's own smoothed colour. box (x0, y0, x1, y1) holds the polygon.
+    Pixels darker than dark (mean of R, G, B) don't count (pipes, machines);
+    a row with no such wall on one side takes that side's colour from the
+    nearest rows."""
+    import cv2
+    from PIL import ImageDraw
+    x0, y0, x1, y1 = box
+    a = np.asarray(im).astype(np.float32)
+    rows = np.arange(y1 - y0)
+
+    def side(c0, c1):
+        s = a[y0:y1, c0:c1]
+        ok = s.mean(2) > dark
+        n = ok.sum(1)
+        val = (s * ok[..., None]).sum(1) / np.maximum(n, 1)[:, None]
+        good = n > 0
+        for c in range(3):
+            val[:, c] = np.interp(rows, rows[good], val[good, c])
+        return cv2.GaussianBlur(val[:, None, :], (0, 0), sigma)[:, 0, :]
+
+    lv, rv = side(*left), side(*right)
+    lx, rx = (left[0] + left[1] - 1) / 2, (right[0] + right[1] - 1) / 2
+    t = np.clip((np.arange(x0, x1) - lx) / (rx - lx), 0, 1)
+    target = lv[:, None, :] + (rv - lv)[:, None, :] * t[None, :, None]
+    mask = Image.new('L', im.size, 0)
+    ImageDraw.Draw(mask).polygon(pts, fill=255)
+    m = (np.asarray(mask)[y0:y1, x0:x1] > 0).astype(np.float32)
+    crop = a[y0:y1, x0:x1]
+    # The patch's own smoothed colour, from patch pixels only.
+    own = cv2.GaussianBlur(crop * m[..., None], (0, 0), sigma) / np.maximum(cv2.GaussianBlur(m, (0, 0), sigma), 1e-3)[..., None]
+    out = crop + (target - own) * m[..., None]
+    b = a.copy()
+    b[y0:y1, x0:x1] = out
+    im.paste(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)))
+
+
+def shear_brake_gemini():
+    """Plate shear and press brake, the owner's AI-retouched copy of IMG_0032
+    (Gemini, 2302 x 1728, owner 20 Dec 2026). Each machine is cropped on its
+    own (tools/photos.config.json); this paints out what would show at the
+    crop edges."""
+    im = load('shear-press-brake-gemini.jpg')
+    # Plate shear, left end: a rack of punched parts (x 183-296, y 1033-1340)
+    # in front of the shear's electrical cabinet; the shear's blue bed starts
+    # at x 293. Behind the rack the gap under the cabinet is dark: the dark
+    # plates above it (y 990-1012) carry on down to the floor (fill_cols),
+    # getting darker; the floor 118 px to the left continues in front, blended
+    # into the floor round it (poisson_clone). The cable that ran down behind
+    # the rack's right post is drawn again, joining the part still on the
+    # floor.
+    fill_cols(im, (183, 1036, 239, 1256), (1016, 1032), 0.75)
+    dark = np.asarray(im)[1016:1032, 200:236].reshape(-1, 3).mean(0)
+    fill_cols(im, (239, 1044, 293, 1256), None, 0.75, colour=dark)
+    poisson_clone(im, [(178, 1248), (293, 1248), (293, 1338), (262, 1338), (262, 1360), (178, 1360)], -118, 0)
+    cable(im, [(218, 1050), (228, 1130), (242, 1210), (255, 1280), (266, 1344)], 4)
+    # Plate shear, top: a punched perforated strip on the wall (x 586-644,
+    # down to the top panel at y 792) and a wire mesh panel beside the right
+    # cylinder (x 1002-1101 and 1178-1212, y 735-830), both things the crops
+    # keep out (AGENTS.md 5c). The strip (and its edge to x 647 above the
+    # pipe's bend): wall 70 px right down to the blue
+    # pipe (y 764), below it the wall just painted, 60 px higher; then the
+    # light and colour of the wall either side, row by row. The mesh:
+    # wall 60 px higher left of the cylinder (above the bracket and pipes),
+    # wall 42 px right beside it (above the cylinder's base plate).
+    clone_poly(im, [(582, 590), (650, 590), (650, 758), (641, 758), (641, 766), (582, 766)], 70, 0, 3)
+    clone_poly(im, [(582, 760), (641, 760), (641, 793), (582, 793)], 0, -60, 3)
+    even_tone(im, [(578, 600), (654, 600), (654, 758), (578, 758)], (578, 600, 655, 759), (562, 577), (656, 671))
+    clone_poly(im, [(640, 750), (650, 750), (650, 765), (640, 765)], 0, -40, 2)  # strip edge above the pipe end
+    clone_poly(im, [(998, 730), (1102, 730), (1102, 797), (1002, 797), (1002, 765), (998, 765)], 0, -60, 3)
+    clone_poly(im, [(1177, 730), (1214, 730), (1214, 832), (1196, 832), (1196, 806), (1177, 806)], 42, 0, 3)
+    # Plate shear, a small open white carton on the table (x 952-1020,
+    # y 1120-1158): the blade-slot row behind it repeats every 61-63 px, so
+    # its left half comes from one slot to the left, its right half from one
+    # slot to the right above the table (a flat plate lies further right on
+    # the table) and from the cleaned table to the left below.
+    clone_poly(im, [(949, 1116), (987, 1116), (987, 1163), (949, 1163)], -63, 0, 3)
+    clone_poly(im, [(985, 1116), (1024, 1116), (1024, 1138), (985, 1138)], 61, 0, 3)
+    clone_poly(im, [(985, 1136), (1024, 1136), (1024, 1163), (985, 1163)], -70, 0, 3)
+    # Plate shear, right end (crop edge at x 1312): a plank, papers, a cloth,
+    # dark clutter and the edge of a blue sheet beside the machine. The shear's
+    # top panel ends at x 1253 (down to y 1113), its bed top plate at x 1294
+    # (y 1173-1198); below that the bed's front face slants in (x 1283 at
+    # y 1200, 1263 at y 1350). Wall from 400 px higher fills the space down to the
+    # floor line (y 1266), the floor 60 px right and 110 px lower (clear of
+    # the shear's foot screws) the rest.
+    leg = lambda y: round(1283 - (y - 1200) * 0.133)
+    clone_poly(im, [(1256, 850), (1332, 850), (1332, 1268), (leg(1268), 1268), (leg(1199), 1199),
+                    (1295, 1199), (1295, 1172), (1256, 1172)], 0, -400, 3)
+    clone_poly(im, [(leg(1262), 1262), (1332, 1262), (1332, 1346), (leg(1346), 1346)], 60, 110, 4)
+    # Press brake, left end (crop edge at x 1395): a controller box with a
+    # screen, a cloth, a wire basket and a pallet against the left frame
+    # (x 1420-1477, which runs straight down to y 1312) and the blue sheet
+    # beside it. The frame face becomes plain blue again (fill_v, from its
+    # clean face at y 980 to its bottom), the space left of it wall from 400
+    # px higher and floor from 70 px lower.
+    fill_v(im, (1421, 984, 1477, 1306), bottom_k=(0.5, 0.8, 0.83))
+    clone_poly(im, [(1380, 955), (1421, 955), (1421, 1268), (1380, 1268)], 0, -400, 3)
+    clone_poly(im, [(1380, 1262), (1421, 1262), (1421, 1340), (1380, 1340)], 0, 70, 4)
+    im.save(SRC + 'shear-press-brake-gemini-retouched.png')
+
+
+def spot_gemini():
+    """Spot welder, the owner's AI-retouched copy of IMG_0030 (Gemini, 1728
+    x 2302, owner 20 Dec 2026): the woven sack with a barcode label on the
+    floor behind the coiled red hose. The garbled writing on the controller
+    is a 'fill' clean box in tools/photos.config.json."""
+    im = load('spot-welder-gemini.jpg')
+    # Outline with 15-25 px of floor round the sack and its shadow, down to
+    # y 1888 between the hose coils.
+    sack = [(1012, 1676), (1036, 1628), (1106, 1588), (1192, 1580), (1272, 1590),
+            (1336, 1660), (1384, 1686), (1412, 1724), (1404, 1766), (1364, 1812),
+            (1314, 1858), (1240, 1888), (1140, 1888), (1080, 1862), (1030, 1830),
+            (996, 1752)]
+    # Kept in front: the hoses (saturated red only, so the sack's brown
+    # fringe between the coils goes) and the black cable at the left (x < 1000,
+    # left of the sack's dark opening).
+    left = np.arange(im.size[0])[None, :] < 1000
+    front = lambda R, G, B: ((R > 120) & (R > G * 1.9) & (R > B * 1.9)) | (((R + G + B) < 150) & left)
+    # Floor texture from 365 px lower (clear of the hose), blended into the
+    # floor round the sack.
+    clone_floor(im, sack, 0, 365, front, min_keep=400)
+    im.save(SRC + 'spot-welder-gemini-retouched.png')
+
+
+def bar_fill(im, pts, width, grain=2.0, seed=6):
+    """Paint out one thin straight or bent bar (a ladder rail or rung): each
+    pixel on it takes the blend of the two pixels just beside the bar,
+    across it, so lines behind the bar (door frames, wall streaks) carry on
+    through it; then a little noise gives back the photo's grain."""
+    a = np.asarray(im).astype(np.float32)
+    out = a.copy()
+    r, edge = width / 2, width / 2 + 2
+    rng = np.random.default_rng(seed)
+    pts = np.float32(pts)
+    for k, (p0, p1) in enumerate(zip(pts[:-1], pts[1:])):
+        seg = p1 - p0
+        length = np.hypot(*seg)
+        u = seg / length
+        n = np.float32([-u[1], u[0]])
+        lo, hi = np.floor(np.minimum(p0, p1) - edge), np.ceil(np.maximum(p0, p1) + edge)
+        yy, xx = np.mgrid[int(lo[1]):int(hi[1]) + 1, int(lo[0]):int(hi[0]) + 1].astype(np.float32)
+        s = (xx - p0[0]) * u[0] + (yy - p0[1]) * u[1]
+        t = (xx - p0[0]) * n[0] + (yy - p0[1]) * n[1]
+        s_lo = -r if k == 0 else 0
+        s_hi = length + (r if k == len(pts) - 2 else 0)
+        sel = (np.abs(t) <= r) & (s >= s_lo) & (s <= s_hi)
+        x, y, t = xx[sel], yy[sel], t[sel]
+
+        def sample(px, py):
+            x0, y0 = np.floor(px).astype(int), np.floor(py).astype(int)
+            fx, fy = (px - x0)[:, None], (py - y0)[:, None]
+            return (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy)
+                    + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
+        lo_v = sample(x - (t + edge) * n[0], y - (t + edge) * n[1])
+        hi_v = sample(x + (edge - t) * n[0], y + (edge - t) * n[1])
+        f = ((t + edge) / (2 * edge))[:, None]
+        out[y.astype(int), x.astype(int)] = lo_v * (1 - f) + hi_v * f \
+            + rng.normal(0, grain, (len(x), 1))
+    im.paste(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)))
+
+
+def mig_gemini():
+    """Manual MIG welder, the owner's AI-retouched copy (Gemini, 1726 x 2304,
+    owner 20 Dec 2026): a step ladder in the background left of the wire
+    feeder (AGENTS.md red line 2: ladders never show). Its front rail
+    (x 488 at y 300 to x 634 at y 621, then behind the feeder), back rail
+    (x 463 at y 300 to x 594 at the bench top, y 638; both measured row by
+    row, they bend a little), left legs (x 405 at y 589 to
+    x 486 at y 844, and the dark one behind it at the crop edge) and three rungs are painted out from the wall, doorway,
+    bench and hoses beside them; the bench's own leg stays. The person at
+    the left is outside the crop."""
+    im = load('manual-mig-welder-gemini.jpg')
+    for pts, width in [
+            ([(479, 280), (488, 300), (501, 340), (529, 400), (548, 440), (568, 480),
+              (595, 540), (614, 580), (634, 621)], 17),                 # front rail
+            ([(455, 280), (479, 340), (496, 380), (534, 480), (570, 560), (578, 580),
+              (586, 610), (594, 640)], 15),                             # back rail
+            ([(402, 580), (486, 846)], 18),               # left leg
+            ([(400, 660), (418, 720), (442, 822)], 11),   # its back leg
+            ([(398, 414), (520, 383)], 20),               # rungs, with
+            ([(398, 561), (550, 516)], 19),               # their brackets
+            ([(398, 582), (590, 525)], 20),
+            ([(510, 380), (522, 396)], 14),
+            ([(580, 522), (590, 546)], 14)]:
+        bar_fill(im, pts, width)
+    im.save(SRC + 'manual-mig-welder-gemini-retouched.png')
+
+
+# The plate shear and press brake (IMG_0032), spot welder (IMG_0030) and
+# manual MIG welder jobs were replaced on 20 Dec 2026 by the owner's
+# AI-retouched copies (see git history for the old jobs).
+JOBS = {'IMG_0035': img_0035, 'IMG_9228': img_9228, 'IMG_0031': img_0031, 'IMG_0034': img_0034,
+        'shear-brake-gemini': shear_brake_gemini, 'spot-gemini': spot_gemini, 'mig-gemini': mig_gemini}
 for n in sys.argv[1:] or JOBS:
     JOBS[n]()
     print('done', n)
