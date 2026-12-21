@@ -51,11 +51,14 @@ const photo = (name: string, width: number, height: number, small: number, alt: 
 /**
  * Photos of our factory, supplied by the owner and listed in
  * compliance/photos.json. Crops keep goods made for other customers,
- * the factory name sign and screens out of frame.
+ * the factory name sign and screens out of frame. Since 21 Dec 2026 the
+ * photos are cropped only, never painted out or filled (owner).
  */
 export const photos = {
   /* Home page. IMG_0026 is here (robotArc) and, as the owner's AI-retouched
-     copy, on the factory page (robot): owner's decision, 20 Dec 2026. */
+     copy, on the factory page (robot): owner's decision, 20 Dec 2026.
+     IMG_6947 is here (laserPlate) and on the factory page (laser): owner's
+     decision, 21 Dec 2026. */
   yard: photo(
     'factory-yard-crane',
     1200,
@@ -80,15 +83,16 @@ export const photos = {
     'City skyline and a footbridge seen from the window of our office in Nanjing',
   ),
   /* Factory page. */
-  exterior: photo('factory-building', 1200, 1200, 800, 'Our factory building and its overhead crane under a blue sky'),
-  interior: photo('workshop-roof-trusses', 1100, 1660, 600, 'Steel roof trusses over our workshop floor'),
-  laser: photo('laser-tube-cutter-side', 896, 672, 600, 'Cutting head of our laser tube cutter above a square tube held in the chuck'),
+  /* Building, workshop, plate shear, press brake, tube bender, welding robot,
+     spot welder and MIG welder: AI-retouched by Gemini, owner-provided
+     (compliance/photos.json). */
+  exterior: photo('factory-building', 1200, 1599, 800, 'Our factory building: the open hall with its overhead crane and steel stock under a blue sky'),
+  interior: photo('workshop-inside', 1200, 1599, 800, 'Inside our workshop: steel roof trusses over the shop floor'),
+  laser: photo('laser-tube-cutter-machine', 900, 1500, 560, 'Our laser tube cutter: cutting head, chuck and support plate with a square tube'),
   loader: photo('laser-tube-loader', 960, 720, 480, 'Tube loading rack of our laser tube cutter'),
-  /* Plate shear, press brake, welding robot, spot welder and MIG welder:
-     AI-retouched by Gemini, owner-provided 20 Dec 2026 (compliance/photos.json). */
-  shear: photo('plate-shear', 1000, 769, 600, 'Hydraulic plate shear in our factory'),
-  brake: photo('press-brake', 700, 735, 480, 'Press brake in our factory'),
-  bender: photo('tube-bender', 1600, 608, 800, 'Hydraulic tube bender in our factory'),
+  shear: photo('plate-shear', 1000, 786, 600, 'Hydraulic plate shear in our factory'),
+  brake: photo('press-brake', 700, 755, 480, 'Press brake in our factory'),
+  bender: photo('tube-bender', 1600, 650, 800, 'Hydraulic tube bender in our factory'),
   robot: photo('welding-robot', 1000, 1620, 520, 'Welding robot and its positioner in our factory'),
   spot: photo('spot-welder', 775, 1570, 540, 'Resistance spot welder with its controller and water chiller in our factory'),
   mig: photo('manual-mig-welder', 750, 931, 480, 'Manual MIG welder with its wire feeder on a steel cart in our factory'),

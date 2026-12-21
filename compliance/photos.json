@@ -32,10 +32,10 @@
       ],
       "shows": "Welding robot with its two positioners and the welding power source, the whole cell base",
       "place": "Our factory, Nanjing",
-      "source": "AI-retouched by Gemini, owner-provided 2026-12-20: welding-robot-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of IMG_0026). IMG_0026 itself stays on the home page (welding-robot-arc); the owner decided on 2026-12-20 that this copy goes on the factory page.",
-      "taken": "Before 2026-12-20 (no date in the file; the AI copy keeps the original's scene)",
-      "crop": "Box [285, 490, 1316, 2160] on the 1728 × 2302 copy (boxBasis 2302): the robot, the left positioner with its yellow frame, the white pedestal and the base frame with its feet. The yellow cabinet printed with the factory name starts at about x 1310 and its lettering at x 1323, so the right edge stays at 1316 and the right positioner is cut by about 10 px; the fire extinguisher (x < 272) stays outside. 1031 px exported at 1000 and 520. CLEANED (clean boxes in tools/photos.config.json): the AI lettering 'ΛIB ΛhI' on the welding power source panel ([748, 998, 812, 1016], 'fillh'), and the AI characters on the green gas cylinder ([372, 878, 448, 984], 'fillv'). Checked at 2× and 3×: no seam.",
-      "checked": "Checked at full size on 2026-12-20: no people, factory name, customer labels, customer goods, part-made goods or QR codes; the positioners' yellow frames hold no parts. The small warning label on the pedestal, the lettering on the robot arm and a beam outside the window are small or far and not readable at the published size (owner, 20 Dec 2026: small labels and far lettering need no work). Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: welding-robot-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of IMG_0026). IMG_0026 itself stays on the home page (welding-robot-arc) (owner, 2026-12-20).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [285, 490, 1316, 2160] on the 1728 × 2302 copy (boxBasis 2302): the robot, the left positioner with its yellow frame, the white pedestal and the base frame with its feet. The yellow cabinet printed with the factory name starts at about x 1310 and its lettering at x 1323, so the right edge stays at 1316 and the right positioner is cut by about 10 px; the fire extinguisher and the gas cylinders at the far left (x < 272) stay outside. 1031 px exported at 1000 and 520 (not enlarged). Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods, part-made goods or QR codes; the positioners' yellow frames hold no parts. AI lettering ('ΛIB ΛhI' on the power source panel, characters on the green gas cylinder) and small labels stay. The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -44,10 +44,10 @@
       ],
       "shows": "Inside the factory hall: orange 2 t overhead crane, steel tube stock and the floor, looking to the far door",
       "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_0035.jpeg, sent 2026-12-19; retouched copy IMG_0035-retouched.png (made with a local script, kept with the originals)",
+      "source": "Owner's photo IMG_0035.jpeg, sent 2026-12-19 (the original, no retouching since 2026-12-21)",
       "taken": "Before 2026-12-19",
-      "crop": "Home hero. Box [0, 180, 1390, 1917] (4:5) on the upright original (1932 × 2576). Right edge at 1390 keeps out a roof-box carton (about 1415 onward) and an iron stand beside it. RETOUCHED: two red scissor lifts in front of the far wall (x 700–890, y 1264–1332) are painted out: the steel bar stack behind is continued down by copying its layers from 36 px above (y 1264–1300), the floor below is copied from clean floor 100 px right and 40 px lower (y 1296–1332), toned to the floor beside it, with a soft contact shadow under the bars. Checked at 2× and 3×: no seam. To be replaced by a reshoot with the lifts moved away. Crane maker's name (三韵重工), load mark and lifting warning, and the wall slogans 安全生产 / 质量第一 are allowed.",
-      "checked": "Checked frame by frame at full size on 2026-12-19: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Machine makers' names, safety labels and wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+      "crop": "Home hero. Box [0, 180, 1390, 1917] (4:5) on the upright original (1932 × 2576). Right edge at 1390 keeps out a roof-box carton (about 1415 onward) and an iron stand beside it. Cropped only, nothing painted out or filled (owner, 2026-12-21). The retouched copy with the two scissor lifts painted out is no longer used.",
+      "checked": "Checked at full size on 2026-12-21: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods or part-made goods. Two red scissor lifts stand in front of the far wall (x 700–890, y 1264–1332): lifting platforms are on the red-zone list; the owner chose on 2026-12-21, told that they show, to use the original. Crane maker's name (三韵重工), load mark, lifting warning and the wall slogans 安全生产 / 质量第一 are allowed. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -63,39 +63,39 @@
     },
     {
       "files": [
-        "public/images/factory/laser-tube-cutter-side-896.webp",
-        "public/images/factory/laser-tube-cutter-side-600.webp"
+        "public/images/factory/laser-tube-cutter-machine-900.webp",
+        "public/images/factory/laser-tube-cutter-machine-560.webp"
       ],
-      "shows": "Laser tube cutter: the cutting head above a square tube held in the chuck, and the support table",
+      "shows": "Laser tube cutter: cutting head, chuck, support plate with a square tube, drag chain, frame and feet",
       "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_7536.jpeg, sent 2026-12-19 (the original, no retouching)",
-      "taken": "Before 2026-12-19",
-      "crop": "Factory page, \"Laser tube cutter\" card (owner, 20 Dec 2026: swapped with the home photo so no original is on both pages). Box [1680, 600, 2576, 1272] (4:3): the right part of the original only. Left edge right of the white housing of the control screen, so no screen is in frame and nothing is blurred. Bottom above a paint bucket with a brand name (about y 1600 on). Replaces the 16:9 home crop laser-tube-cutter-head [1640, 660, 2576, 1187], dropped on 20 Dec 2026.",
-      "checked": "Checked at full size on 2026-12-20: no screens, people, vehicle plates, phone numbers, factory name, customer labels, customer goods or red-zone items. The square tube is shown as the machine's work, without any marking. Machine makers' names (BOCHU) and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "Owner's photo IMG_6947.jpeg, sent 2026-12-14 (the original, no retouching). IMG_6947 is also on the home page (laser-tube-cutter-plate): owner's decision, 2026-12-21.",
+      "taken": "Before 2026-12-14 (no date in the file)",
+      "crop": "Factory page laser card. Box [450, 0, 1932, 2470] on the upright original (1932 × 2576): the operator screen (to about x 380, with screen content and the reflection of a hand) and its white bezel, buttons, keyboard and mouse at the left stay outside; the machine stands from the top beam to its feet. 1482 px exported at 900 and 560. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, readable screen content (the dark panel in the top beam shows nothing), factory name, customer labels or customer goods. TDIM and BOCHU are the makers' names (allowed). Cut-off square tube rings on the floor are offcuts (clutter, accepted by the owner on 2026-12-21). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
         "public/images/factory/factory-building-1200.webp",
         "public/images/factory/factory-building-800.webp"
       ],
-      "shows": "Factory building from the yard at an angle: the whole roof underside, steel frame, the overhead crane end to end, the floor into the hall and steel tube stock, blue sky",
+      "shows": "Factory building from the yard at an angle: the whole roof underside, steel frame, the overhead crane, the floor into the hall and steel tube stock, blue sky",
       "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_0034.jpeg, sent 2026-12-19; retouched copy IMG_0034-retouched.png (made with photos-original/retouch.py, kept with the originals)",
-      "taken": "Before 2026-12-19",
-      "crop": "Factory page head. Box [0, 0, 1600, 1600] (1:1) on the upright original (1932 × 2576); earlier [0, 230, 1580, 1415], which cut the roof and the floor (owner, 20 Dec 2026: show the whole roof, crane and floor). Right edge at 1600 keeps out the ladder on the outer wall (its rail from about x 1610); bottom at 1600 keeps out a roof-box carton with a QR code, an iron stand and an old machine beside the column (from about y 1605), which are too large to paint out on this floor. RETOUCHED: electric scooters with plates in a shed at the lower left (x 193-367, y 1452-1562) are covered by repeating the stillage of black tube beside them (x 264-374, from 108 and 216 px right), so three stillages stand in a row; two red scissor lifts at the far wall (x 1188-1372, y 1453-1511): the lower layers of the steel beam stack behind are continued down (from 26 px above, twice) and the floor below copied from 24 px lower; a stack of dark grating and part of an old machine on the floor left of the column (x 1376-1604, y 1526-1608) are covered with clean floor from x 1240-1358 on the same rows. Checked at 2× and 3×: no seam. Crane maker's name (三韵重工), load mark and lifting warning are allowed.",
-      "checked": "Checked frame by frame at full size on 2026-12-20: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Crane maker's name and safety labels visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: factory-building-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of the factory building photo).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Factory page head. The whole picture, not cropped (owner, 2026-12-21: keep the original's proportions and whole frame), scaled to 1200 and 800 px wide. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name or readable screen content. Electric scooters in a shed at the lower left (no plate readable), stillages of black tube, a carton and iron stands by the column stay (The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show). Two red scissor lifts stand at the far wall (lifting platforms, on the red-zone list): they stay because the owner asked for this picture whole. Crane maker's name and safety labels are allowed. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
-        "public/images/factory/workshop-roof-trusses-1100.webp",
-        "public/images/factory/workshop-roof-trusses-600.webp"
+        "public/images/factory/workshop-inside-1200.webp",
+        "public/images/factory/workshop-inside-800.webp"
       ],
-      "shows": "Workshop interior with steel roof trusses, raw steel stock along the left wall and the long floor",
+      "shows": "Inside the workshop: steel roof trusses, roof lights, the shop floor with steel stock, a blue shelf and roller stands",
       "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_0033.jpeg, sent 2026-12-19",
-      "taken": "Before 2026-12-19",
-      "crop": "Factory page. Box [0, 0, 1100, 1660] on the upright original (1932 × 2576); earlier [0, 288, 1090, 1650]. Top at 0 shows the roof trusses from the top of the picture. Bottom at 1660 keeps out the roller stand, the screw-jack base and steel plates in the foreground (from about 1680). Right edge at 1100 keeps out a blue shelf with a mesh basket and a carton (from about x 1198), too large to paint out, so the trusses on its side can't be shown. Two galvanized frames lie on the floor at x 1105-1195, between them and the shelf; painting them out was tried and left a visible patch (sunlit floor with a streak of light on one side, the shelf's shadow on the other), so the right edge stays at 1100 instead. Stillage racks far in the background are too small to read. No retouching.",
-      "checked": "Checked frame by frame at full size on 2026-12-20: no people, vehicle plates, container numbers, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods or red-zone items. Wall slogans visible (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: workshop-inside-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of the workshop photo).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Factory page head. The whole picture, not cropped (owner, 2026-12-21: keep the original's proportions and whole frame), scaled to 1200 and 800 px wide. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, readable screens or customer labels. Racks, a mesh cage, sacks, drums and steel stock on the floor stay. The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -116,10 +116,10 @@
       ],
       "shows": "Hydraulic plate shear, the whole machine",
       "place": "Our factory, Nanjing",
-      "source": "AI-retouched by Gemini, owner-provided 2026-12-20: shear-press-brake-gemini.jpg (2302 × 1728, the owner's AI-retouched copy of IMG_0032, shared with the press brake); painted copy shear-press-brake-gemini-retouched.png (photos-original/retouch.py, job shear-brake-gemini). Replaces the photo from IMG_0032-retouched.png and its wall patch.",
-      "taken": "Before 2026-12-20 (no date in the file; the AI copy keeps the original's scene)",
-      "crop": "Box [200, 625, 1312, 1480] on the 2302 × 1728 copy (boxBasis 2302): the whole machine (x 237-1294, y 663-1443) with a little room, 1112 px exported at 1000 and 600 (not enlarged). PAINTED OUT (retouch.py): a rack of punched parts at the left end (x 183-296, y 1033-1340): the dark plates above it carried down to the floor, the floor 118 px left blended in (Poisson), the cable behind the rack drawn again; at the right end a plank, papers, a cloth, dark clutter and the edge of a blue sheet (x 1256-1332, y 850-1346, following the bed's slanted face): wall from 400 px above, floor from 60 px right and 110 px below; on top, a punched perforated strip on the wall (x 582-650, y 590-793: wall from 70 px right, then toned to the wall either side) and a wire mesh panel beside the right cylinder (x 998-1214, y 730-832: wall from 60 px above and 42 px right); on the table, a small open white carton (x 949-1024, y 1116-1163: the blade-slot row and table from one slot left and right). Checked at 2× and 3×: no seam.",
-      "checked": "Checked at full size on 2026-12-20: no people, factory name, customer labels, customer goods, part-made goods, cartons, perforated strip, mesh panels, readable screen content or QR codes. 'ZWM' and 'QC11Y-12×2500' are the machine maker's name and model (allowed). AI lettering: none left that reads as garbled at the published size; the control panel display is dark. Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: shear-press-brake-gemini-v2.jpg (2302 × 1728, the owner's new AI-retouched copy, nameplate QC11Y; shared with the press brake).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [180, 600, 1350, 1520] on the 2302 × 1728 copy (boxBasis 2302): the whole machine (x 233-1298, y 667-1452) with its side cabinet and a little room; the press brake (from x 1405) stays outside. 1170 px exported at 1000 and 600. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods, readable screen content or QR codes. 'ZWM' and 'QC11Y-12×2500' are the machine maker's name and model (allowed). Hand tools on the table stay. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -128,10 +128,10 @@
       ],
       "shows": "Press brake, the whole machine",
       "place": "Our factory, Nanjing",
-      "source": "AI-retouched by Gemini, owner-provided 2026-12-20: shear-press-brake-gemini.jpg (2302 × 1728, the owner's AI-retouched copy of IMG_0032, shared with the plate shear); painted copy shear-press-brake-gemini-retouched.png (photos-original/retouch.py, job shear-brake-gemini). Replaces the upper-part photo from IMG_0032-retouched.png.",
-      "taken": "Before 2026-12-20 (no date in the file; the AI copy keeps the original's scene)",
-      "crop": "Box [1395, 610, 2100, 1350] on the 2302 × 1728 copy (boxBasis 2302): the whole machine (x 1420-2070, y 643-1316) with a little room; the window right of it stays outside. 705 px exported at 700 and 480 (not enlarged). PAINTED OUT (retouch.py): a controller box with a screen, a cloth, a wire basket and a pallet against the left frame: the frame face (x 1421-1477, y 984-1306) painted plain blue again from its clean face above, darkening slightly towards the floor; left of it wall from 400 px above and floor from 70 px below (x 1380-1421, y 955-1340). Checked at 2× and 3×: no seam.",
-      "checked": "Checked at full size on 2026-12-20: no people, factory name, customer labels, customer goods, part-made goods, readable screen content or QR codes. '中压重工' with its logo is the machine maker's nameplate (allowed); the small labels on the left frame are not readable at the published size. Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: shear-press-brake-gemini-v2.jpg (2302 × 1728, shared with the plate shear).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [1360, 570, 2120, 1390] on the 2302 × 1728 copy (boxBasis 2302): the whole machine (x 1405-2071, y 638-1317) with a little room; the plate shear (to x 1298) and the window (from x 2143) stay outside. 760 px exported at 700 and 480. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods, readable screen content or QR codes. 'ZYZG 中压重工' is the machine maker's nameplate (allowed). Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -140,10 +140,10 @@
       ],
       "shows": "Hydraulic tube bender, the whole machine",
       "place": "Our factory, Nanjing",
-      "source": "Owner's photo IMG_0031.jpeg, sent 2026-12-14; retouched copy IMG_0031-retouched.png (made with photos-original/retouch.py, kept with the originals)",
-      "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Box [40, 660, 2540, 1610] on the upright original (2576 × 1932), the whole machine (x 80-2486, y 725-1515) with a little room round it; earlier [100, 400, 2500, 1750], which cut its ends at the sides. Floor writing painted out (clean box [820, 1505, 1330, 1590] in tools/photos.config.json). RETOUCHED (in IMG_0031-retouched.png): at the left edge a rag (x 56-170, y 1374-1446, from 120 px right) and a wire mesh panel and post (x 34-82, y 925-1670), covered from the wall and floor beside them in four parts. The perforated strip painted out on 2026-12-19 is now above the crop. Checked at 2× and 3×: no seam.",
-      "checked": "No goods made for other customers in frame. Location data stripped. Machine maker's nameplate visible (allowed); its small print is not readable at the published size. Control panel display shows no readable content. Re-checked at full size on 2026-12-20 after the new crop: no mesh panel, rag, floor writing, factory name or customer labels. Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: tube-bender-gemini.jpg (2302 × 1728, the owner's AI-retouched copy of the tube bender photo).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [40, 560, 2280, 1470] on the 2302 × 1728 copy (boxBasis 2302): the whole machine (x 60-2226, y 643-1381) from the bending head to the end cylinder, with its motor and foot switch; the tube racks above are cut at the top. 2240 px exported at 1600 and 800. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods or QR codes. The control screen shows AI lettering that can't be read; the nameplates are small. The racks of steel bar behind, a mesh panel at the left edge and the wall shed at the right stay. The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -152,10 +152,10 @@
       ],
       "shows": "Resistance spot welder with its controller and water chiller, the whole machine",
       "place": "Our factory, Nanjing",
-      "source": "AI-retouched by Gemini, owner-provided 2026-12-20: spot-welder-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of IMG_0030); painted copy spot-welder-gemini-retouched.png (photos-original/retouch.py, job spot-gemini). Replaces the photo from IMG_0030-retouched.png.",
-      "taken": "Before 2026-12-20 (no date in the file; the AI copy keeps the original's scene)",
-      "crop": "Box [560, 440, 1335, 2010] on the 1728 × 2302 copy (boxBasis 2302): the whole welder from its cylinder to the floor, the controller, the chiller and the coiled air hose, with a little room. Cartons, oil drums and a stool on the left (x < 560) and the air compressor with its AI lettering on the right (from x 1350) stay outside. 775 px exported at 775 and 540 (not enlarged). PAINTED OUT: a woven sack with a barcode label on the floor behind the hose (x 996-1412, y 1580-1888; retouch.py): floor texture from 365 px lower, toned from the floor round it, the hoses and the black cable in front kept; the AI lettering on the orange controller (clean boxes 'fillh' [956, 762, 1032, 796] and [912, 797, 958, 810] in tools/photos.config.json), its logo mark kept. Checked at 2× and 3×: no seam.",
-      "checked": "Checked at full size on 2026-12-20: no people, factory name, customer labels, customer goods, part-made goods, sacks, cartons, oil drums, readable screen content or QR codes. Controller and chiller displays are dark. AI lettering: the small labels on the welder head and the chiller are not readable at the published size and stay (owner, 20 Dec 2026: small labels need no work). Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: spot-welder-gemini.jpg (1728 × 2302, the owner's AI-retouched copy of IMG_0030).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [560, 440, 1335, 2010] on the 1728 × 2302 copy (boxBasis 2302): the whole welder from its cylinder to the floor, the controller, the chiller and the coiled air hose, with a little room. Cartons, oil drums and a stool on the left (x < 560) and the air compressor on the right (from x 1350) stay outside. 775 px exported at 775 and 540. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods or readable screen content. A woven sack with a label lies on the floor behind the hose; the AI lettering on the orange controller stays. The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -178,7 +178,7 @@
       "place": "Our factory, Nanjing",
       "source": "Owner's photo IMG_7534.jpeg (1932 x 2576 upright), sent 2026-12-14",
       "taken": "Before 2026-12-14 (no date in the file)",
-      "crop": "Box [320, 780, 980, 1275] in 2576 px basis: lower cutting head, nozzle and a short length of tube with the one hole being cut, so no hole spacing or pattern shows. Printed text on the sensor (POWER, LINK, TRIG TUNE) painted out first; the stained table below is out of frame. Not shown since 2026-12-19 (owner chose IMG_6947 for the laser card); files kept.",
+      "crop": "Box [320, 780, 980, 1275] in 2576 px basis: lower cutting head, nozzle and a short length of tube with the one hole being cut, so no hole spacing or pattern shows. The printed text on the sensor (POWER, LINK, TRIG TUNE) is above the crop; the stained table below is out of frame. Not shown since 2026-12-19 (owner chose IMG_6947 for the laser card); files kept.",
       "checked": "Checked frame by frame: no people, vehicle plates, container numbers, screen content, text, brands or name signs; no finished or part-made goods, customer tooling or fixtures; nothing in the red-zone categories. Output is sRGB WebP with no EXIF, XMP or location data. The tube is plain stock with no marking."
     },
     {
@@ -188,10 +188,10 @@
       ],
       "shows": "Manual MIG welder (power source) on its steel cart with the wire feeder and wire spool on top, the whole cart",
       "place": "Our factory, Nanjing",
-      "source": "AI-retouched by Gemini, owner-provided 2026-12-20: manual-mig-welder-gemini.jpg (1726 × 2304, the owner's AI-retouched copy of the manual MIG welder photo); painted copy manual-mig-welder-gemini-retouched.png (photos-original/retouch.py, job mig-gemini). Replaces the photo from manual-mig-welder-retouched.png.",
-      "taken": "Before 2026-12-20 (no date in the file; the AI copy keeps the original's scene)",
-      "crop": "Box [410, 310, 1635, 1830] on the 1726 × 2304 copy (boxBasis 2304): the whole cart from the wire spool to the wheels, with room round it. The person standing at the left (x < 380: legs, work clothes and boots) and a wire mesh rack at the bottom left stay outside; the edge of a gas cylinder is at the right. 1225 px exported at 750 and 480. PAINTED OUT (retouch.py): a step ladder in the background left of the wire feeder (red line 2): its two right rails (x 455-634, y 280-640, measured row by row), its left legs (x 400-486, y 580-846) and three rungs with their brackets (x 398-590, y 380-582), each filled across its width from the wall, doorway, bench and hoses on either side of it, with grain added. Checked at 2× and at the published size: no ladder left; the fill reads as wall and door frame.",
-      "checked": "Checked at full size on 2026-12-20: no people, vehicle plates, phone numbers, readable screen content, factory name, customer labels, customer goods, part-made goods, sacks, cartons, oil drums, ladders or QR codes. '未来之星' on the power source is the equipment maker's name (allowed). AI lettering: the paper tag on the wire spool and the bottle in the background are small and not readable at the published size. Output is sRGB WebP with no EXIF, XMP or location data."
+      "source": "AI-retouched by Gemini, owner-provided 2026-12-21: manual-mig-welder-gemini.jpg (1726 × 2304, the owner's AI-retouched copy of the manual MIG welder photo).",
+      "taken": "Before 2026-12-21 (no date in the file; the AI copy keeps the original's scene)",
+      "crop": "Box [410, 310, 1635, 1830] on the 1726 × 2304 copy (boxBasis 2304): the whole cart from the wire spool to the wheels, with the torch cable. The person standing at the left (x < 380: legs, work clothes and boots) and a wire mesh rack at the bottom left stay outside; the edge of a gas cylinder is at the right. 1225 px exported at 750 and 480. Cropped only, nothing painted out or filled (owner, 2026-12-21).",
+      "checked": "Checked at full size on 2026-12-21: no people, factory name, customer goods or QR codes. '未来之星' on the power source is the equipment maker's name (allowed). A step ladder stands in the background left of the wire feeder: ladders are on the red-zone list, and cropping it out would cut the cart; the owner chose on 2026-12-21 to keep the cart whole with the ladder in frame. The bench, bottle and hoses behind stay. The owner accepted on 2026-12-21 that AI lettering, cartons (with QR codes), woven sacks, electric scooters, racks and clutter may show. Output is sRGB WebP with no EXIF, XMP or location data."
     },
     {
       "files": [
@@ -212,10 +212,10 @@
       ],
       "shows": "City skyline and a footbridge, seen through the window of our office (the trading company JINCHEN) in Nanjing. None of the buildings shown is ours; the caption says only that this is the view from our office.",
       "place": "Our office, Nanjing (view from the window)",
-      "source": "Owner's photo IMG_9228.jpeg, sent 2026-12-20; retouched copy IMG_9228-retouched.png (made with photos-original/retouch.py, kept with the originals)",
+      "source": "Owner's photo IMG_9228.jpeg, sent 2026-12-20 (the original, no retouching since 2026-12-21)",
       "taken": "Before 2026-12-20",
-      "crop": "Home, beside \"Who you deal with\". Box [430, 680, 1450, 1955] (4:5) on the upright original (1932 × 2576): left edge right of the neighboring glass building (interior reflections, a light strip), right edge left of the dark building, bottom above a street sign with road names (about x 267-396, y 2300-2400). RETOUCHED (reflections only): a ceiling light strip reflected in the glass (x 430-775, y 787-827, kept off the sign at x 757-781, y 782-806; and a short one at x 432-494, y 950-970) is replaced with the facade and sky 45 (26) px lower; a blue screen reflected over the hoarding (x 1314-1356, y 1490-1534) is covered from 46 px left; three more reflections are copied over from beside them: a small oval light in the sky (x 596-652, y 716-746, from 64 px right), a round blue-gray shape on the tower (x 462-534, y 1342-1426, from 82 px above) and a dark arch over the trees and hoarding (x 806-874, y 1468-1552, from 66 px right). Signs and logos of other companies on far buildings, the building-site boards and banners and the street signs are left as they are (owner, 20 Dec 2026: no masking); none of them is ours or a customer's, and the caption doesn't suggest any of these buildings is ours. Checked at 2× and 3×.",
-      "checked": "Checked at full size on 2026-12-20: no people, no readable vehicle plates (cars on the street are a few pixels high), no screens, no factory name, no goods. Other companies' signs on far buildings and the building-site boards stay, by the owner's decision. Faint reflections of the office in the glass are left where nothing in them can be recognized. Output is sRGB WebP with no EXIF, XMP or location data."
+      "crop": "Home, beside \"Who you deal with\". Box [430, 680, 1450, 1955] (4:5) on the upright original (1932 × 2576): left edge right of the neighboring glass building (interior reflections), right edge left of the dark building, bottom above a street sign with road names (about x 267-396, y 2300-2400). Cropped only, nothing painted out or filled (owner, 2026-12-21). The reflections of the office in the glass (a ceiling light strip, a blue screen, an oval light and two shapes) stay; the retouched copy is no longer used. Signs and logos of other companies on far buildings, the building-site boards and banners and the street signs are left as they are (owner, 20 Dec 2026); none of them is ours or a customer's, and the caption doesn't suggest any of these buildings is ours.",
+      "checked": "Checked at full size on 2026-12-21: no people, no readable vehicle plates (cars on the street are a few pixels high), no factory name, no goods. The reflected blue screen shows nothing readable. Other companies' signs on far buildings and the building-site boards stay, by the owner's decision. Output is sRGB WebP with no EXIF, XMP or location data."
     }
   ]
 }

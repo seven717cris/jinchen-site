@@ -9,9 +9,10 @@ import { commitments, equipment, otherEquipment, photos } from '../data/site';
  * Machine cards in rows. In a row each card is as wide as its photo's
  * width-to-height ratio, so the photos in the row are the same height and
  * every photo shows at its own proportions. Rows follow the work: cutting
- * (three wide photos), forming (the long tube bender beside the press
- * brake, so neither row is very short) and welding (three upright photos;
- * the tallest row, about 590 px at full width). Machines past the last
+ * (the upright laser tube cutter beside the wide loading rack and plate
+ * shear), forming (the long tube bender beside the press brake, so neither
+ * row is very short) and welding (three upright photos; the tallest row,
+ * about 600 px at full width). Machines past the last
  * length go in one more row. Below 860 px the cards stand one under the
  * other.
  */
@@ -62,16 +63,16 @@ const alsoText =
       <Photo
         media={photos.exterior}
         title="Factory building"
-        ratio="1 / 1"
-        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 716px, 55vw"
+        ratio="1200 / 1599"
+        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 584px, 46vw"
         eager
         caption="Photo: our factory building in Nanjing"
       />
       <Photo
         media={photos.interior}
         title="Workshop"
-        ratio="1100 / 1660"
-        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 476px, 36vw"
+        ratio="1200 / 1599"
+        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 584px, 46vw"
         caption="Photo: inside our workshop"
       />
     </div>
@@ -186,13 +187,13 @@ const alsoText =
     padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 80px);
   }
   /*
-   * The building (1:1) and the workshop (1100:1660) side by side at the same
-   * height: each column is as wide as its photo's width-to-height ratio.
+   * The building and the workshop, both whole upright pictures (1200:1599),
+   * side by side in two equal columns, so they are the same height.
    * One under the other on phones.
    */
   .views {
     display: grid;
-    grid-template-columns: minmax(0, 1000fr) minmax(0, 663fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(12px, 1.6vw, 24px);
   }
   .machines-section {
