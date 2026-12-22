@@ -170,10 +170,10 @@
     {
       "id": "commitment-reply-time",
       "claim": "commitment",
-      "text": "An engineer reviews your drawing and replies with a quote within 48 hours.",
+      "text": "Our engineering or sales team will reply and follow up within 1–2 business days.",
       "basis": "owner-confirmation",
       "confirmedBy": "owner",
-      "confirmedOn": "2026-12-15",
+      "confirmedOn": "2026-12-21",
       "document": null,
       "files": [
         "src/data/site.ts",
@@ -183,7 +183,7 @@
         "src/pages/inquiry/failed.astro",
         "src/pages/how-we-work.astro"
       ],
-      "summary": "Reply time for inquiries with a drawing. No automatic prices on the site."
+      "summary": "The team replies and follows up in this window. No deadline for a completed quote."
     },
     {
       "id": "commitment-drawing-privacy",

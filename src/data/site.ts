@@ -302,13 +302,11 @@ export const commitments = {
   documents: ['Material test reports', 'Inspection reports'],
 };
 
-/**
- * Two sentences used wherever the site talks about sending a drawing (owner's
- * wording, 15 Dec 2026, registered in compliance/evidence.json). The site
- * never shows an automatic price.
- */
+/** The response window covers follow-up, not a finished quote (owner, 21 Dec 2026). */
 export const replyPromise =
-  'An engineer reviews your drawing and replies with a quote within 48 hours.';
+  'Our engineering or sales team will reply and follow up within 1–2 business days.';
+const replyStep = { icon: 'quote', title: 'We review your inquiry', text: replyPromise };
+
 /**
  * Owner, 19 Dec 2026: the 90-day deletion covers files uploaded through the
  * form only. `drawingPrivacyForm` sits under the file field ("this form");
@@ -485,7 +483,7 @@ export const homeOrderSteps: { icon: string; title: string; text: string }[] = [
     title: 'Send your drawing',
     text: 'Upload it with the inquiry form on this site, or send it by email.',
   },
-  { icon: 'quote', title: 'Quote within 48 hours', text: replyPromise },
+  replyStep,
   { icon: 'sample', title: 'Free sample, shipping included', text: commitments.approval },
   {
     icon: 'production',
@@ -506,7 +504,7 @@ export const orderSteps: { icon: string; title: string; text: string }[] = [
     title: 'Send your drawing',
     text: 'Upload it with the inquiry form on this site, or send it by email.',
   },
-  { icon: 'quote', title: 'Quote within 48 hours', text: replyPromise },
+  replyStep,
   {
     icon: 'sample',
     title: commitments.samples,
