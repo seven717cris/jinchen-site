@@ -23,7 +23,7 @@ Read this file before changing anything in the repository. It is the only place 
 - Audience: overseas buyers of construction hardware: distributors, contractors' purchasing teams, solar and fencing installers.
 - Job of the site: show that we can make the product to the buyer's drawing, and turn visits into quote requests.
 - Product lines (owner, 15 Dec 2026): medium and large welded steel structures made to the buyer's drawing. /what-we-make/ shows six kinds as examples (solar ground-mount structures; pipe supports and pipe racks; rooftop equipment supports; anchor bolt cages and foundation templates; column base plates and embedded plates; custom welded fabrications), with pictures and no sizes; five of them are shown with 3D renderings, custom welded fabrications with an illustration. Later batches and the exclusions: [docs/background.md](docs/background.md) section 3. The 8 old example products (formwork accessories, ground screws) were never made by us and are offline: they stay in `src/content/products/` as `draft: true`, and their old URLs redirect to /what-we-make/.
-- Status: v2 preview, not online yet. Where work stands, what is next and the launch checklist: [docs/handoff.md](docs/handoff.md).
+- Status: v2 is live at https://www.jinchenindustrial.com/. End-to-end inquiry acceptance is pending. Where work stands, what is next and the launch checklist: [docs/handoff.md](docs/handoff.md).
 - Background (the friend's site we took structure from, the owner's requirements, candidate product lines, machines): [docs/background.md](docs/background.md).
 
 ## 2. Red lines (do not cross)

@@ -6,6 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [{ "pattern": "www.jinchenindustrial.com", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -20,6 +21,6 @@
     }
   ],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "jinchen-inquiries" }],
-  "vars": { "NOTIFIER": "console", "SITE_URL": "https://www.jinchenindustrial.com" },
+  "vars": { "NOTIFIER": "graph", "SITE_URL": "https://www.jinchenindustrial.com" },
   "triggers": { "crons": ["12 * * * *", "30 0 * * *"] }
 }

@@ -1,6 +1,6 @@
 # JINCHEN website
 
-Static Astro site for JINCHEN (welded steel structures made to the buyer's drawing, Nanjing), hosted on Cloudflare. Not online yet.
+Static Astro site for JINCHEN (welded steel structures made to the buyer's drawing, Nanjing), [live on Cloudflare](https://www.jinchenindustrial.com/). End-to-end inquiry acceptance is pending.
 
 Start with [AGENTS.md](AGENTS.md) (rules) and [docs/handoff.md](docs/handoff.md) (where work stands). Both apply to people and to every AI tool.
 
