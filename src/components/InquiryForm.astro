@@ -136,7 +136,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     site.turnstileSiteKey && (
       <div class="field">
         <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} />
-        <p class="error" id="e-turnstile" hidden />
+        <p class="error" id="e-turnstile" aria-live="assertive" data-live></p>
       </div>
     )
   }
@@ -252,11 +252,26 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     // A spam check token works once. The Worker may already have used it even
     // when the inquiry then fails, so every send that doesn't succeed gets a new one.
     const challenge = form.querySelector('.cf-turnstile');
-    const resetChallenge = () => (window as any).turnstile?.reset?.();
     const orEmail = fallbackEmail ? `, or email ${fallbackEmail}` : '';
+    const retryCheck = `If the check doesn't appear or won't start, reload the page${orEmail}.`;
+    const resetChallenge = () => {
+      // A missing or broken widget can leave its used response in the form.
+      const response = form.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
+      if (response) response.value = '';
+      try {
+        (window as any).turnstile?.reset?.();
+      } catch {
+        // Keep the original submission error visible if the widget has stopped working.
+        const error = form.querySelector<HTMLElement>('#e-turnstile');
+        if (error) error.textContent = `The spam check couldn't restart. Reload the page${orEmail}.`;
+      }
+    };
 
+    // Keep the lock through navigation. Disabling the button alone doesn't stop requestSubmit().
+    let state: 'idle' | 'sending' | 'sent' = 'idle';
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (state !== 'idle') return;
       const data = new FormData(form);
       const errors = validate(data);
       if (Object.keys(errors).length) {
@@ -266,13 +281,11 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       }
       // Don't upload drawings the Worker would refuse for a missing token.
       if (challenge && !data.get('cf-turnstile-response')) {
-        if ((window as any).turnstile) {
-          showErrors({ turnstile: 'Complete the spam check, then send.' });
-          status.textContent = 'Check the highlighted fields.';
-        } else {
-          showErrors({});
-          status.textContent = `The spam check hasn't loaded. Wait a moment or reload the page${orEmail}.`;
-        }
+        const message = (window as any).turnstile
+          ? 'Complete the spam check and try again.'
+          : "The spam check hasn't loaded. Wait a moment and try again.";
+        showErrors({ turnstile: `${message} ${retryCheck}` });
+        status.textContent = '';
         return;
       }
       showErrors({});
@@ -287,9 +300,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       data.delete('files');
       for (const file of files) data.append('files', file);
 
+      state = 'sending';
       button.disabled = true;
       status.textContent = 'Sending…';
-      let sent = false;
       try {
         const res = await post(form.action, data, (share) => {
           if (files.length) {
@@ -298,7 +311,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         });
         const json = res.json;
         if (res.ok && json.ok) {
-          sent = true;
+          state = 'sent';
+          status.textContent = 'Inquiry sent.';
           location.assign('/inquiry/sent/');
           return;
         }
@@ -306,7 +320,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
           showErrors(json.fields);
           status.textContent = 'Check the highlighted fields.';
         } else if (res.status === 400 && json.error === 'turnstile') {
-          status.textContent = `The spam check expired. Tick it again, then send${orEmail}.`;
+          showErrors({ turnstile: `The spam check expired. Complete it again and retry. ${retryCheck}` });
+          status.textContent = '';
         } else if (res.status === 413) {
           showErrors({ files: 'Your files are too large to send. Remove one, then send again.' });
           status.textContent = 'Check the highlighted fields.';
@@ -318,12 +333,16 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
           throw new Error(`HTTP ${res.status}`);
         }
       } catch {
+        if (state === 'sent') return;
         status.textContent = fallbackEmail
           ? `Your inquiry was not sent. Try again, or email ${fallbackEmail}.`
           : 'Your inquiry was not sent. Check your connection and try again.';
       } finally {
-        button.disabled = false;
-        if (!sent) resetChallenge();
+        if (state !== 'sent') {
+          state = 'idle';
+          button.disabled = false;
+          resetChallenge();
+        }
       }
     });
   }
@@ -424,6 +443,16 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   }
   .status {
     color: var(--fg-2);
+  }
+  .status,
+  .error {
+    overflow-wrap: anywhere;
+  }
+  /* The standard spam check is 300px wide. Use part of the 20px gutters on small phones. */
+  @media (max-width: 339px) {
+    .cf-turnstile {
+      margin-inline: -10px;
+    }
   }
   .noscript-note {
     padding: 14px 18px;
