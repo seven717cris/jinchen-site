@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { localizedPages } from './scripts/localize.mjs';
 import sitemap from '@astrojs/sitemap';
@@ -20,6 +21,20 @@ const redirects = {
   '/thank-you': '/inquiry/sent/',
 };
 
+// The old animation exports remain available to the rendering tools only.
+// Exclude exactly these copies from the build, including custom output folders.
+const excludeLegacyExports = {
+  name: 'exclude-legacy-exports',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      if (dir.href === new URL('./public/', import.meta.url).href) throw Error('Invalid build directory');
+      for (const file of ['column/cage.mp4', 'column/cage.webm', 'column/cage.webp', 'studio/stack.webp']) {
+        rmSync(new URL('images/' + file, dir), { force: true });
+      }
+    },
+  },
+};
+
 const localizedUrls = [];
 
 export default defineConfig({
@@ -37,6 +52,7 @@ export default defineConfig({
     },
   },
   integrations: [
+    excludeLegacyExports,
     localizedPages(site, localizedUrls),
     sitemap({
       customPages: localizedUrls,

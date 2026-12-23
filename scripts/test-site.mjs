@@ -17,6 +17,56 @@ function elements(root) {
 const news = fs.readdirSync(path.join(out,'news'), { withFileTypes:true }).filter(e => e.isDirectory()).map(e => '/news/' + e.name + '/');
 const routes = ['/', '/what-we-make/', '/factory/', '/how-we-work/', '/contact/', '/privacy/', '/news/', ...news, '/inquiry/sent/', '/inquiry/failed/'];
 test('Each guide has its own URL', () => assert.ok(news.length >= 4));
+test('Obsolete animation exports are excluded without removing the active cage', () => {
+  for (const file of ['column/cage.mp4', 'column/cage.webm', 'column/cage.webp', 'studio/stack.webp']) {
+    assert.equal(fs.existsSync(path.join(out,'images',file)), false, file);
+  }
+  assert.ok(fs.existsSync(path.join(out,'images/studio/cage.webp')));
+});
+
+test('The approved welding robot photo stays on both the factory cover and home page', () => {
+  const photos = JSON.parse(fs.readFileSync('compliance/photos.json', 'utf8')).entries;
+  const cover = elements(parse(load('factory/index.html'))).find(n => attr(n,'fetchpriority') === 'high' && attr(n,'data-kind') === 'photo');
+  const src = attr(cover, 'src');
+  assert.ok(photos.some(p => p.files.includes('public' + src)));
+  assert.equal(src, '/images/factory/welding-robot-arc-1200.webp');
+  assert.ok(load('index.html').includes(src));
+  assert.ok(load('factory/index.html').includes('welding-robot-1000.webp'));
+});
+
+test('The inquiry confirmation URL is local to the form and independent of browser translation', () => {
+  for (const lang of languages) {
+    const form = elements(parse(load(base(lang) + '/contact/index.html'))).find(n => n.tagName === 'form' && attr(n,'class') === 'inquiry');
+    assert.equal(attr(form,'data-sent'), base(lang) + '/inquiry/sent/');
+    assert.ok(load(attr(form,'data-sent') + 'index.html'));
+  }
+});
+
+test('News list and detail identify the solar example in every language', () => {
+  for (const lang of languages) {
+    const key = 'Solar panels shown for context only';
+    const expected = lang === 'en' ? key : JSON.parse(fs.readFileSync('src/i18n/' + lang + '.json','utf8'))[key];
+    for (const page of ['/news/', '/news/solar-steel-parts-list/']) {
+      const nodes = elements(parse(load(base(lang) + page + 'index.html')));
+      const frame = nodes.find(n => n.tagName === 'figure' && elements(n).some(i => attr(i,'src')?.includes('solar-ground-mount-')));
+      assert.ok(frame && elements(frame).some(n => n.tagName === 'figcaption' && text(n).includes(expected)), lang + page);
+    }
+  }
+});
+
+test('Organization description is localized on every language page', () => {
+  const english = 'Construction steel parts made to your drawing in our factory in Nanjing, China.';
+  for (const lang of languages) {
+    const expected = lang === 'en' ? english : JSON.parse(fs.readFileSync('src/i18n/' + lang + '.json','utf8'))[english];
+    for (const file of [...routes.map(p => p + 'index.html'), '/404.html']) {
+      const scripts = elements(parse(load(base(lang) + file))).filter(n => attr(n,'type') === 'application/ld+json');
+      const organization = scripts.map(n => JSON.parse(text(n))).find(o => o['@type'] === 'Organization');
+      assert.equal(organization.description, expected, lang + file);
+      if (lang !== 'en') assert.notEqual(organization.description, english);
+    }
+  }
+});
+
 for (const lang of languages) {
   test(lang + ' static pages, links, metadata and quote path', () => {
     const urls = new Set();

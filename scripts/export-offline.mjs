@@ -31,7 +31,6 @@ function bundle(name){
 for(const file of fs.readdirSync(source,{recursive:true})){
   const src=path.join(source,file),dest=path.join(output,file);
   if(!fs.statSync(src).isFile()||!approved.includes(path.extname(file)))continue;
-  if(/(^|[\\/])column[\\/]cage\.(webm|webp|mp4)$/.test(file)||file.endsWith('stack.webp'))continue;
   if(file.endsWith('.js')||file.endsWith('.woff2'))continue;
   const depth=file.split(path.sep).length-1;
   const base='../'.repeat(depth)||'./';

@@ -18,6 +18,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
 
 <form
   class="inquiry"
+  data-sent="/inquiry/sent/"
   action={site.preview ? undefined : site.inquiryEndpoint}
   method="post"
   enctype="multipart/form-data"
@@ -315,8 +316,8 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
         if (res.ok && json.ok) {
           state = 'sent';
           status.textContent = msg('Inquiry sent.');
-          const lang = document.documentElement.lang;
-          location.assign((lang === 'en' ? '' : '/' + lang) + '/inquiry/sent/');
+          // Browser translation can change html[lang] without changing the site's routes.
+          location.assign(form.dataset.sent || '/inquiry/sent/');
           return;
         }
         if (res.status === 400 && json.error === 'validation' && json.fields) {

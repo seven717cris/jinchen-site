@@ -24,7 +24,7 @@ export const news = Object.entries(sources).map(([file, source]) => {
   const data = article.parse(source);
   const product = partTypes.find(p => p.id === data.part);
   if (!product) throw Error('Unknown article product ' + data.part);
-  const image = data.image ? { ...data.image, srcset: undefined } : product.image;
+  const image = data.image ? { ...data.image, kind: 'render' as const, srcset: undefined } : product.image;
   return { ...data, image, product, slug, href: '/news/' + slug + '/' };
 }).sort((a,b) => b.updated.localeCompare(a.updated) || a.slug.localeCompare(b.slug));
 

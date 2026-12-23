@@ -91,15 +91,14 @@
     "allowedBy": "evidence entries with claim 'dimension'"
   },
   "images": {
-    "$comment": "Every <img data-kind=\"render\"> in dist must sit in a <figure> whose <figcaption> starts with '3D rendering'. Every <img data-kind=\"drawing\"> caption must contain 'not to scale'. Images with data-kind=\"photo\" must be listed in compliance/photos.json with what they show and when they were taken (proof that they are our own product or factory).",
-    "renderCaption": "^3D rendering",
+    "$comment": "Renders retain their data-kind and registration. The owner approved removing the generic 3D label. Solar images require the context note in the page language. Every <img data-kind=\"drawing\"> caption must contain 'not to scale'. Images with data-kind=\"photo\" must be listed in compliance/photos.json with what they show and when they were taken (proof that they are our own product or factory).",
+    "solarCaption": "Solar panels shown for context only",
     "drawingCaption": "not to scale"
   },
   "renders": {
-    "$comment": "Added 15 Dec 2026. Every file in public/images/renders must be listed in compliance/renders.json, with its script, parameters, own-design statement and date. On a page its caption must hold the text in 'caption' (AGENTS.md section 5d).",
+    "$comment": "Added 15 Dec 2026. Every file in public/images/renders must be listed in compliance/renders.json, with its script, parameters, own-design statement and date. Product-specific notes must appear in the page language.",
     "folder": "public/images/renders",
     "register": "compliance/renders.json",
-    "caption": "3D rendering — example design",
     "requiredFields": ["files", "script", "parameters", "ownDesign", "renderedOn"]
   },
   "spelling": {

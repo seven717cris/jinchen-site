@@ -62,7 +62,7 @@ export function localize(source, code, dict, site) {
         if (['url','item','mainEntityOfPage'].includes(k)) obj[k] = link(v);
         else if (k === 'inLanguage') obj[k] = code;
         else if (['headline','name','text','description'].includes(k)) {
-          obj[k] = dict[normalized(v)] ?? v;
+          obj[k] = translate(v);
         }
       }
     }
@@ -112,6 +112,7 @@ export function localize(source, code, dict, site) {
       set(node,'data-drawing',translate('Drawing'));
     }
     if (tag === 'form' && attr(node,'class') === 'inquiry') {
+      set(node, 'data-sent', localPath(code, attr(node, 'data-sent')));
       const messages = Object.fromEntries(formMessages.map(k => [k,translate(k)]));
       set(node,'data-messages',JSON.stringify(messages));
     }

@@ -1,4 +1,5 @@
 ---
+import ProductImage from '../../components/ProductImage.astro';
 import Base from '../../layouts/Base.astro';
 import Direction from '../../components/Direction.astro';
 import { news, topics } from '../../data/news';
@@ -17,12 +18,12 @@ const description = 'Buyer guides to steel fabrication drawings, part lists and 
           ))}
         </nav>
         <ul id="articles">
-          {news.map(({ href, title, image, topic, updated }, i) => (
+          {news.map(({ href, title, image, product, topic, updated }, i) => (
             <li data-category={topic}>
               <a href={href}>
                 <div class="image">
-                  <img src={image.src} srcset={image.srcset} sizes="(max-width: 680px) 90vw, 36vw"
-                    alt="" width={image.width} height={image.height} loading={i < 2 ? 'eager' : 'lazy'} />
+                  <ProductImage image={{ ...image, sizes: '(max-width: 680px) 90vw, 36vw', alt: '' }}
+                    caption={product.caption} eager={i < 2} />
                 </div>
                 <div class="meta"><span>{topic}</span><time datetime={updated}>{updated}</time></div>
                 <h2>{title} <Direction diagonal /></h2>
@@ -64,8 +65,8 @@ const description = 'Buyer guides to steel fabrication drawings, part lists and 
   ul { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap: clamp(40px,5vw,90px) 2.5vw; }
   a { display:block; text-decoration:none; color:var(--ink); }
   .image { border-radius:var(--curve); overflow:hidden; background:#dfe3e7; }
-  img { width:100%; aspect-ratio:1.68; object-fit:cover; transition:transform .6s var(--ease); }
-  @media(prefers-reduced-motion:no-preference) { a:is(:hover,:focus-visible) img { transform:scale(1.045); } }
+  .image :global(img) { width:100%; aspect-ratio:1.68; object-fit:cover; transition:transform .6s var(--ease); }
+  @media(prefers-reduced-motion:no-preference) { a:is(:hover,:focus-visible) :global(img) { transform:scale(1.045); } }
   .meta { display:flex; justify-content:space-between; color:var(--ink-2); font-size:.84rem; margin:1.3em 0 .75em; }
   h2 { font-size:clamp(1.36rem,2.06vw,2.65rem); line-height:1.14; letter-spacing:-.035em; }
   h2 :global(svg) { display:inline-block; vertical-align:baseline; width:.78em; }
