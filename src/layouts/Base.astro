@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/edition.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import JsonLd from '../components/JsonLd.astro';
@@ -20,7 +21,7 @@ const { title, description, jsonLd = [], noindex = false } = Astro.props;
 const canonicalPath = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname;
 const canonical = new URL(canonicalPath, Astro.site).href;
 const fullTitle = title.includes(site.brand) ? title : `${title} | ${site.brand}`;
-const themeColor = '#e9ecee'; // --bg in src/styles/global.css
+const themeColor = Astro.url.pathname === '/' ? '#788697' : '#ffffff';
 
 const organization = {
   '@context': 'https://schema.org',
@@ -46,6 +47,12 @@ const organization = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Opt in before the external stylesheet arrives, even on a cold page load. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -73,33 +80,51 @@ const organization = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
-      // Runs before first paint: restores the visitor's motion choice.
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        try {
-          if (localStorage.getItem('jc-motion') === 'paused') d.dataset.motion = 'paused';
-        } catch (e) {}
-      })();
+      document.documentElement.classList.add('js');
     </script>
     <JsonLd data={[organization, ...jsonLd]} />
     {site.preview && <style is:inline set:html={previewCss} />}
   </head>
-  <body id="top">
+  <body id="top" class:list={{ interior: Astro.url.pathname !== '/' }}>
     <a class="skip-link" href="#main">Skip to content</a>
-    {
-      site.preview && (
-        <div class="preview-banner" role="note">
-          <div class="wrap">
-            Preview build. Contact details are placeholders, and the inquiry form can't be sent.
-          </div>
-        </div>
-      )
-    }
     <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    {
+      site.preview && (
+        <div class="preview-banner" role="note">
+          <div class="wrap">Preview only. The inquiry form is disabled.</div>
+        </div>
+      )
+    }
+    <script>
+      import { enableWheelDamping, reduce } from '../scripts/scroll';
+      enableWheelDamping();
+      // Render a complete page first. Motion is an optional enhancement.
+      if ('IntersectionObserver' in window && !reduce.matches) {
+        const observer = new IntersectionObserver(entries => {
+          for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            target.classList.remove('reveal-pending');
+            if (!target.matches(':focus-within')) target.classList.add('arrived');
+            observer.unobserve(target);
+          }
+        }, { rootMargin: '0px 0px 1% 0px' });
+        document.querySelectorAll('[data-enter], [data-photo], .interior .section-head, .interior .split > h2, .interior .machine-row > li, .interior .type, .interior .page-head h1').forEach(el => {
+          // Mark the starting state before the element can enter the viewport.
+          // Otherwise the first visible frame appears, vanishes, then fades in.
+          el.classList.add('reveal-pending');
+          observer.observe(el);
+        });
+        reduce.addEventListener('change', () => {
+          observer.disconnect();
+          document.querySelectorAll('.reveal-pending, .arrived').forEach(el => {
+            el.classList.remove('reveal-pending', 'arrived');
+          });
+        }, { once: true });
+      }
+    </script>
   </body>
 </html>

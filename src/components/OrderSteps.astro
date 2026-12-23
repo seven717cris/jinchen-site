@@ -18,7 +18,7 @@ const { steps, cols = 4 } = Astro.props;
 <ol class="order-steps" style={`--cols: ${cols}`}>
   {
     steps.map((s, i) => (
-      <li>
+      <li data-enter style={`--delay:${(i%cols) * 55}ms`}>
         <OrderIcon name={s.icon} />
         <span class="o-num">{String(i + 1).padStart(2, '0')}</span>
         <h3>{s.title}</h3>
@@ -32,7 +32,7 @@ const { steps, cols = 4 } = Astro.props;
   .order-steps {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: 0 clamp(20px, 2.4vw, 32px);
+    gap: clamp(16px,1.5vw,30px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -42,8 +42,9 @@ const { steps, cols = 4 } = Astro.props;
     grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
     gap: 10px 14px;
-    padding: 24px 0 32px;
-    border-top: 1px solid var(--rule);
+    padding: clamp(24px,2.35vw,42px);
+    border-radius: var(--curve);
+    background:var(--bg);
   }
   .order-steps :global(.order-icon) {
     color: var(--accent);
@@ -60,10 +61,11 @@ const { steps, cols = 4 } = Astro.props;
     grid-column: 1 / -1;
   }
   .order-steps h3 {
-    font-size: 1.15rem;
+    margin-top:1rem;
+    font-size: clamp(1.36rem,1.75vw,2.2rem);
   }
   .order-steps .muted {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
   @media (max-width: 1100px) {
     .order-steps {
@@ -75,7 +77,7 @@ const { steps, cols = 4 } = Astro.props;
       grid-template-columns: 1fr;
     }
     .order-steps li {
-      padding: 20px 0 22px;
+      padding: 24px;
     }
   }
 </style>

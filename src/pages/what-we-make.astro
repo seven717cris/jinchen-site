@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PlateStudy from '../components/PlateStudy.astro';
+import AssemblyStudy from '../components/AssemblyStudy.astro';
+import Direction from '../components/Direction.astro';
 import ProductImage from '../components/ProductImage.astro';
 import { exampleNote, partTypes } from '../data/site';
 
@@ -8,6 +11,16 @@ import { exampleNote, partTypes } from '../data/site';
  * Kinds of welded structures we make, shown as examples. No sizes, specifications or
  * certifications on this page: every part is quoted from the buyer's drawing.
  */
+// Optional drawing prompts. These describe the information a buyer can share,
+// without specifying a standard size, an engineering limit or an order requirement.
+const drawingTips: Record<string, string> = {
+  'solar-ground-mount': 'Show the post and rafter sections, member lengths, hole positions and the quantity of each part.',
+  'pipe-supports-racks': 'Mark the overall frame width and height, member sections and the fixing pattern at each base.',
+  'rooftop-equipment-supports': 'Include the equipment footprint, mounting points, leg positions and required frame height.',
+  'anchor-bolt-cages': 'Include the bolt count, bolt circle, thread size, projection above the template and plate thickness.',
+  'base-embedded-plates': 'Show the plate outline, thickness and hole coordinates. Mark any stiffeners, studs or weld details.',
+  'custom-fabrications': 'Show how the parts fit together. Mark the welds and any dimensions that must match another assembly.',
+};
 const origin = Astro.site!;
 const breadcrumbLd = {
   '@context': 'https://schema.org',
@@ -29,7 +42,7 @@ const breadcrumbLd = {
   description="Welded steel structures made to your drawing in Nanjing: solar ground mounts, pipe racks, rooftop equipment supports, anchor bolt cages, base and embedded plates."
   jsonLd={[breadcrumbLd]}
 >
-  <div class="wrap page-head">
+  <div class="wrap page-head showcase">
     <Breadcrumbs
       items={[
         { href: '/', label: 'Home' },
@@ -37,7 +50,8 @@ const breadcrumbLd = {
       ]}
     />
     <h1>What we make</h1>
-    <p class="lede">
+    <PlateStudy />
+    <p class="lede" data-enter="statement">
       Welded steel structures, made to your drawing. These are examples of what we fabricate, not
       standard parts. Send your drawing for a quote.
     </p>
@@ -50,20 +64,26 @@ const breadcrumbLd = {
           partTypes.map((t) => (
             <li class="type" id={t.id}>
               <ProductImage
-                image={{ ...t.image, sizes: '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw' }}
+                image={{ ...t.image, sizes: '(max-width: 740px) 100vw, 45vw' }}
                 caption={t.caption}
               />
-              <h2>
-                {t.name.split(' ').map((word) => [
-                  word.includes('-') ? <span class="whole">{word}</span> : word,
-                  ' ',
-                ])}
-              </h2>
-              <p class="muted">{t.text}</p>
-              <p class="example">{exampleNote}</p>
-              <a class="quote-link" href={`/contact/?type=${t.id}`}>
-                Send your drawing for a quote
-              </a>
+              <div class="copy">
+                <h2>{t.name.split(' ').map((word,i) => [i ? ' ' : '', word.includes('-') ? <span>{word}</span> : word])}</h2>
+                <p class="spec">{t.text}</p>
+                <p class="example">{exampleNote}</p>
+                <div class="drawing-tip">
+                  <h3>Useful drawing details</h3>
+                  <p>{drawingTips[t.id]}</p>
+                </div>
+                <div class="type-links">
+                  <a class="underlink" href={`/contact/?type=${t.id}`}>
+                    Send your drawing for a quote <Direction diagonal />
+                  </a>
+                  {t.id === 'anchor-bolt-cages' && (
+                    <a href="#anchor-assembly" class="underlink">See the assembly <Direction /></a>
+                  )}
+                </div>
+              </div>
             </li>
           ))
         }
@@ -71,12 +91,14 @@ const breadcrumbLd = {
     </div>
   </section>
 
+  <AssemblyStudy catalog />
+
   <section class="section more" aria-labelledby="more-title">
     <div class="wrap more-grid">
       <h2 id="more-title">Samples, inspection and shipping</h2>
       <p class="lede">
         How an order runs, where we check it and answers to the questions buyers ask:
-        <a href="/how-we-work/">How we work &rarr;</a>
+        <a class="underlink" href="/how-we-work/">How we work <Direction /></a>
       </p>
     </div>
   </section>
@@ -88,103 +110,65 @@ const breadcrumbLd = {
         <p class="lede">
           Send it anyway. We tell you before quoting if anything can't be made as drawn.
         </p>
-        <a class="btn btn-primary" href="/contact/?type=other">Send your drawing for a quote</a>
+        <a class="wide-link" href="/contact/?type=other">Send your drawing for a quote <Direction /></a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .types-section {
-    padding-bottom: clamp(80px, 10vw, 140px);
-  }
-  .types {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(36px, 4vw, 56px) clamp(20px, 2.4vw, 32px);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+  .types-section { background:#f4f5f6; }
+  .types { margin:0; padding:0; list-style:none; }
   .type {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 5;
-    gap: 12px;
-    scroll-margin-top: calc(var(--header-h) + 24px);
+    padding-block: clamp(58px,6vw,120px);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+    gap: 6vw;
+    scroll-margin-top:-22px;
   }
-  .type :global(.frame) {
-    margin-bottom: 6px;
+  .type + .type { border-top: 1px solid #d4d7da; }
+  .type :global(.frame) { position:relative; background:#fff; }
+  .type :global(.frame figcaption) {
+    position:absolute;
+    bottom:12px;
+    left:12px;
+    background: #fff;
+    border-radius: 7px;
+    color:#24272c;
+    font-size:.83rem;
+    padding: 6px 10px;
   }
-  .type h2 {
-    font-size: clamp(1.7rem, 2.6vw, 2.3rem);
-    font-stretch: 76%;
-    font-weight: 700;
-    line-height: 1.05;
+  .type:nth-child(even) :global(.frame) { order:1; }
+  .type h2 { font-size:clamp(2rem,3.5vw,4.25rem); text-wrap:balance; }
+  .type h2 span { white-space: nowrap; }
+  .copy { display:grid; gap: .95rem; }
+  .spec { color:#292c32; font-size:clamp(1.1rem,1.38vw,1.55rem); }
+  .example { color:var(--ink-2); font-size: .95rem; }
+  .drawing-tip { border-top:1px solid #d4d7da; padding-top:1.15rem; margin-top:.3rem; }
+  .drawing-tip h3 { font-size:1.075rem; letter-spacing:-.025em; font-weight:555; }
+  .drawing-tip p { margin-top:.45em; color:var(--ink-2); }
+  .type-links { display:flex; flex-wrap:wrap; gap: 5px 2vw; }
+  .more-grid,.cta-inner {
+    display:grid;
+    grid-template-columns:1.16fr 1fr;
+    align-items:center;
+    gap: 28px 6vw;
   }
-  .type .muted {
-    max-width: 42ch;
+  .more-grid h2,.cta-title { font-size:clamp(2.55rem,4.5vw,6rem); }
+  .more-grid a { font-size:.88em; }
+  .cta { padding-block:clamp(70px,8.5vw,146px); border-bottom: 1px solid var(--rule); }
+  .cta-side { display:grid; gap:30px; }
+  .cta-side .wide-link { width:100%; }
+  @media(max-width:900px) {
+    .type { gap:4vw; }
+    .type-links { font-size:1rem; }
+    .more-grid,.cta-inner { grid-template-columns:1fr; }
   }
-  /* Keep 'ground-mount' on one line. */
-  .whole {
-    white-space: nowrap;
-  }
-  .example {
-    max-width: 42ch;
-    color: var(--fg-2);
-    font-size: 0.92rem;
-  }
-  .quote-link {
-    justify-self: start;
-    color: var(--link);
-    font-weight: 600;
-  }
-  .more {
-    background: var(--surface);
-  }
-  .more-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: 18px 64px;
-    align-items: baseline;
-  }
-  .more-grid a {
-    color: var(--link);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .cta {
-    padding-block: clamp(72px, 9vw, 128px);
-  }
-  .cta-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 28px 64px;
-    align-items: end;
-  }
-  .cta-title {
-    font-size: clamp(2.4rem, 5vw, 4.6rem);
-    font-stretch: 72%;
-    font-weight: 720;
-    line-height: 1;
-  }
-  .cta-side {
-    display: grid;
-    justify-items: start;
-    gap: 22px;
-  }
-  @media (max-width: 1000px) {
-    .types {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 640px) {
-    .types {
-      grid-template-columns: 1fr;
-    }
-    .cta-inner,
-    .more-grid {
-      grid-template-columns: 1fr;
-    }
+  @media(max-width:740px) {
+    .type { grid-template-columns:1fr; gap: 28px; margin:0; padding-block:46px; }
+    .type:nth-child(even) :global(.frame) { order:0; }
+    .type :global(.frame figcaption) { inset:auto auto 8px 8px; font-size:.76rem; }
+    .type-links { flex-direction:column; align-items:start; }
   }
 </style>

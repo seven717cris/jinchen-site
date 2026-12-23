@@ -341,6 +341,252 @@
       "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
       "renderedOn": "2026-12-19",
       "blender": "5.3.1"
+    },
+    {
+      "id": "home-column",
+      "product": "Column base plate, studio and detail views",
+      "source": "base-embedded-plates",
+      "files": [
+        "images/column/column-640.webp",
+        "images/column/column-1000.webp",
+        "images/column/column-1600.webp",
+        "images/column/detail-800.webp",
+        "images/column/detail-1600.webp"
+      ],
+      "drawing": "images/column/column.svg",
+      "script": "renders/column_study.py",
+      "exportScript": "renders/export-column.mjs",
+      "view": {
+        "azimuth": -37,
+        "elevation": 30,
+        "projection": "orthographic",
+        "detailLens": 74
+      },
+      "caption": "3D rendering — example design",
+      "parameters": {
+        "plate": [
+          440,
+          440,
+          28
+        ],
+        "holes": [
+          160,
+          34
+        ],
+        "column": [
+          200,
+          200,
+          9,
+          15,
+          13
+        ],
+        "column_height": 330,
+        "stiffener_height": 150,
+        "stiffener_thickness": 12,
+        "flange_stiffener_offset": 55
+      },
+      "lighting": "Studio area lights only. No external image or background.",
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-23",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "home-cage",
+      "product": "Anchor bolt cage, assembly illustration",
+      "source": "anchor-bolt-cages",
+      "files": [
+        "images/column/cage.webp",
+        "images/column/cage.webm",
+        "images/column/cage.mp4"
+      ],
+      "script": "renders/cage_motion.py",
+      "exportScript": "renders/export-cage.mjs",
+      "view": {
+        "azimuth": [
+          -88,
+          -31
+        ],
+        "elevation": [
+          37,
+          24
+        ],
+        "projection": "orthographic",
+        "frames": 96,
+        "fps": 24
+      },
+      "caption": "3D rendering — example design",
+      "parameters": {
+        "bolts": 8,
+        "bolt_diameter": 30,
+        "bolt_length": 900,
+        "thread_length": 170,
+        "thread_pitch": 3.5,
+        "bolt_circle": 480,
+        "ring_outer": 590,
+        "ring_inner": 350,
+        "ring_thickness": 14,
+        "tie_rings": [
+          0.36,
+          0.66
+        ],
+        "tie_bar": 12
+      },
+      "lighting": "Studio area lights only. No external image or background.",
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-23",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "scroll-cage",
+      "files": [
+        "images/studio/cage.webp",
+        "images/studio/cage-768.webp",
+        "images/studio/turn.webp",
+        "images/studio/locked.webp"
+      ],
+      "product": "Anchor bolt cage, scroll-controlled tightening detail",
+      "source": "anchor-bolt-cages",
+      "script": "renders/scroll_cage.py",
+      "projection": "src/data/projection.json",
+      "parameters": {
+        "bolts": 8,
+        "bolt_diameter": 30,
+        "bolt_length": 900,
+        "thread_length": 170,
+        "thread_pitch": 3.5,
+        "bolt_circle": 480,
+        "ring_outer": 590,
+        "ring_inner": 350,
+        "ring_thickness": 14,
+        "tie_rings": [
+          0.36,
+          0.66
+        ],
+        "tie_bar": 12,
+        "nutTravel": 81,
+        "turntableFrames": 144,
+        "displayTurns": 2
+      },
+      "view": {
+        "projection": "orthographic",
+        "azimuth": -67.5,
+        "elevation": 31
+      },
+      "notes": "Display rotation is slowed for visibility. An illustration only, not installation instructions.",
+      "exportScript": "renders/export-studio.mjs",
+      "caption": "3D rendering — example design",
+      "lighting": "Procedural materials and studio lights only, no external images.",
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-23",
+      "blender": "5.3.1"
+    },
+    {
+      "id": "studio-collection",
+      "files": [
+        "images/studio/floor-960.webp",
+        "images/studio/floor-1920.webp",
+        "images/studio/rail.webp",
+        "images/studio/tube.webp",
+        "images/studio/frame.webp",
+        "images/studio/ring.webp",
+        "images/studio/plate.webp",
+        "images/studio/weld.webp",
+        "images/studio/single.webp",
+        "images/studio/stack.webp",
+        "images/studio/post.webp"
+      ],
+      "product": "Steel sections, welded joints, anchor ring and base plates, editorial details",
+      "script": "renders/studio_collection.py",
+      "parameters": {
+        "units": "mm",
+        "floor": "floor() in studio_collection.py",
+        "rail": {
+          "count": 7,
+          "length": 770,
+          "section": [
+            80,
+            70,
+            6
+          ]
+        },
+        "tube": {
+          "count": 7,
+          "length": 760,
+          "diameters": [
+            86,
+            74
+          ]
+        },
+        "frame": {
+          "sections": [
+            [
+              100,
+              120,
+              6
+            ],
+            [
+              70,
+              120,
+              6
+            ],
+            [
+              80,
+              80,
+              5
+            ]
+          ],
+          "feet": [
+            160,
+            160,
+            15
+          ]
+        },
+        "ring": "anchor-bolt-cages",
+        "plate": "base-embedded-plates",
+        "weld": {
+          "base": [
+            450,
+            310,
+            22
+          ],
+          "tube": [
+            106,
+            88,
+            366
+          ]
+        },
+        "single": {
+          "plate": [
+            315,
+            325,
+            27
+          ],
+          "holes": 4,
+          "holeDiameter": 44
+        },
+        "stack": {
+          "plate": "single",
+          "count": 5
+        },
+        "post": {
+          "diameters": [
+            138,
+            116
+          ],
+          "length": 630
+        }
+      },
+      "view": {
+        "projection": "orthographic",
+        "cameras": "floor() and detail() in studio_collection.py"
+      },
+      "notes": "Illustrative geometry only. Dimensions are for the scene, not published product specifications.",
+      "exportScript": "renders/export-studio.mjs",
+      "caption": "3D rendering — example design",
+      "lighting": "Procedural materials and studio lights only, no external images.",
+      "ownDesign": "我方自主设计，未参考任何客户图纸。Our own design, drawn from common practice for this kind of part. Not based on any customer's or other company's drawing, sample or product. Shows no scaffold, guardrail, ladder or platform part, no people and no brand.",
+      "renderedOn": "2026-12-23",
+      "blender": "5.3.1"
     }
   ],
   "backgrounds": [

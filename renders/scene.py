@@ -1265,9 +1265,10 @@ def main():
         (Path(out) / f"{name}.ok").write_text(bpy.app.version_string)
 
 
-try:
-    main()
-except Exception:
-    # The Store version of Blender hides its console, so leave the error in a file.
-    (Path(sys.argv[sys.argv.index("--") + 1]) / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
-    sys.exit(1)
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        # The Store version of Blender hides its console, so leave the error in a file.
+        (Path(sys.argv[sys.argv.index("--") + 1]) / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        sys.exit(1)

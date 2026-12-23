@@ -1,0 +1,10 @@
+---
+const { diagonal = false } = Astro.props;
+---
+<svg
+  class:list={['direction', { diagonal }]}
+  width="22" height="22" viewBox="0 0 24 24"
+  aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"
+>
+  <path d={diagonal ? 'M5 19 19 5 M5 5h14v14' : 'M2 12h19m-8-8 8 8-8 8'} />
+</svg>

@@ -13,6 +13,7 @@ import { otherPartType, partTypes, site } from '../data/site';
  * nothing can be sent with or without JavaScript.
  */
 const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPartType];
+const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
 ---
 
 <form
@@ -133,9 +134,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   </div>
 
   {
-    site.turnstileSiteKey && (
+    turnstileSiteKey && (
       <div class="field">
-        <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} />
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} />
         <p class="error" id="e-turnstile" aria-live="assertive" data-live></p>
       </div>
     )
@@ -160,7 +161,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 </form>
 
 {
-  site.turnstileSiteKey && (
+  turnstileSiteKey && (
     <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
   )
 }
@@ -168,7 +169,14 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 <script>
   type FieldErrors = Record<string, string>;
 
-  // A form without an action is the preview demo: leave it alone.
+  // Product links also work in a non-submitting preview.
+  const select = document.querySelector<HTMLSelectElement>('form.inquiry select[name="products"]');
+  const wanted = new URLSearchParams(location.search).get('type');
+  if (select && wanted && Array.from(select.options).some((o) => o.value === wanted)) {
+    select.value = wanted;
+  }
+
+  // Attach submission handlers only to the live form.
   const form = document.querySelector<HTMLFormElement>('form.inquiry[action]');
   if (form) {
     const status = form.querySelector<HTMLElement>('.status')!;
@@ -176,13 +184,6 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     const fallbackEmail = form.dataset.fallbackEmail || '';
     // Field errors are shown in place by this script; without it, the browser checks the fields.
     form.noValidate = true;
-
-    // Pre-select the part type the visitor came from (?type=<id>).
-    const select = form.querySelector<HTMLSelectElement>('select[name="products"]');
-    const wanted = new URLSearchParams(location.search).get('type');
-    if (select && wanted && Array.from(select.options).some((o) => o.value === wanted)) {
-      select.value = wanted;
-    }
 
     const showErrors = (errors: FieldErrors) => {
       form.querySelectorAll<HTMLElement>('.error').forEach((el) => {
@@ -365,8 +366,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     min-width: 0;
   }
   label {
-    font-weight: 600;
-    font-stretch: 104%;
+    font-weight: 525;
+    font-stretch: 100%;
   }
   .opt {
     color: var(--fg-2);
@@ -378,10 +379,10 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   select,
   textarea {
     width: 100%;
-    min-height: 48px;
-    padding: 11px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    min-height: 52px;
+    padding: 13px 15px;
+    border: 1px solid #858b95;
+    border-radius: 12px;
     background: var(--surface);
     color: var(--fg);
     font: inherit;
@@ -409,7 +410,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     font-weight: 550;
   }
   select {
-    max-width: 420px;
+    max-width: 100%;
+    cursor: pointer;
   }
   .check {
     display: flex;
@@ -418,7 +420,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     font-weight: 450;
     cursor: pointer;
   }
+  .check:hover input { scale: var(--icon-hover); }
   .check input {
+    transition: scale var(--icon-ease);
     flex: none;
     width: 20px;
     height: 20px;

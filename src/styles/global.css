@@ -544,9 +544,6 @@ details.faq > div {
  * the same time. Under reduced motion there is no transition at all.
  */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
   ::view-transition {
     background: var(--bg);
   }

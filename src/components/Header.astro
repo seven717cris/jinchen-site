@@ -1,450 +1,224 @@
 ---
 import Logo from './Logo.astro';
+import Direction from './Direction.astro';
 import { partTypes, site } from '../data/site';
 
 const path = Astro.url.pathname;
-const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
+const pages = [
+  ['Home', '/'], ['What we make', '/what-we-make/'], ['Factory', '/factory/'],
+  ['How we work', '/how-we-work/'], ['Contact', '/contact/'],
+];
 ---
-
-<header class="site-header" data-header>
-  <div class="wrap bar">
-    <a class="wordmark" href="/" aria-label={`${site.brand} home page`}><Logo /></a>
-
-    <nav class="nav" aria-label="Main">
-      <ul class="nav-list">
-        <li class="has-sub" data-sub>
-          <a class="nav-link" href="/what-we-make/" aria-current={current('/what-we-make/')}
-            >What we make</a
-          >
-          <button
-            class="sub-toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="sub-types"
-            data-sub-toggle
-          >
-            <span class="sr-only">Show part types</span>
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
-              ></path>
-            </svg>
-          </button>
-          <div class="sub" id="sub-types" hidden data-sub-panel>
-            <ul>
-              {
-                partTypes.map((t) => (
-                  <li>
-                    <a href={`/what-we-make/#${t.id}`}>{t.name}</a>
-                  </li>
-                ))
-              }
-              <li class="sub-all"><a href="/contact/?type=other">Other / my own drawing</a></li>
-            </ul>
-          </div>
-        </li>
-        <li><a class="nav-link" href="/factory/" aria-current={current('/factory/')}>Factory</a></li>
-        <li>
-          <a class="nav-link" href="/how-we-work/" aria-current={current('/how-we-work/')}
-            >How we work</a
-          >
-        </li>
-        <li><a class="nav-link" href="/contact/" aria-current={current('/contact/')}>Contact</a></li>
-      </ul>
-    </nav>
-
-    <a class="btn btn-primary cta" href="/contact/">Request a quote</a>
-
-    <button
-      class="menu-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      data-menu-toggle
-    >
-      <span class="when-closed">Menu</span>
-      <span class="when-open">Close</span>
-    </button>
-  </div>
+<header class:list={['site-header', { reverse: path === '/' || path === '/factory/' }]} data-header>
+  <a class="underlink header-quote" href="/contact/"><span class="desktop-quote">Request a quote</span><span class="phone-quote">Quote</span><Direction diagonal /></a>
+  <a class="wordmark" href="/" aria-label={`${site.brand} home page`}><Logo variant="mono" /></a>
+  <button class="menu icon" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navigation" data-menu-toggle hidden><span></span><span></span></button>
+  <a href="#site-navigation" class="fallback">Menu</a>
 </header>
 
-<div class="mobile-menu on-deep" id="mobile-menu" hidden data-menu>
-  <nav class="wrap mm" aria-label="Main">
-    <ul class="mm-list">
-      <li>
-        <a href="/what-we-make/">What we make</a>
-        <ul class="mm-sub">
-          {
-            partTypes.map((t) => (
-              <li>
-                <a href={`/what-we-make/#${t.id}`}>{t.name}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </li>
-      <li><a href="/factory/">Factory</a></li>
-      <li><a href="/how-we-work/">How we work</a></li>
-      <li><a href="/contact/">Contact</a></li>
-    </ul>
-    <a class="btn btn-primary mm-cta" href="/contact/">Request a quote</a>
-  </nav>
-</div>
+<dialog id="navigation" aria-label="Site navigation">
+  <div class="panel">
+    <form method="dialog"><button class="close icon" type="submit" aria-label="Close menu" autofocus><span></span><span></span></button></form>
+    <nav aria-label="Main">
+      {pages.map(([name, link], i) => (
+        <a href={link} class="menu-link" aria-current={path === link ? 'page' : undefined} style={`--i:${i}`}>
+          <Direction diagonal />{name}
+        </a>
+      ))}
+    </nav>
+    <nav class="parts" aria-label="Part types">
+      {partTypes.map(t => <a href={`/what-we-make/#${t.id}`}>{t.name}</a>)}
+      <a href="/contact/?type=other">Other / my own drawing</a>
+    </nav>
+  </div>
+</dialog>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  const root = document.documentElement;
-
-  // "What we make" dropdown. Hovering opens it for a moment; a click on the
-  // arrow (or Enter, Space) pins it open until the next click, Escape, a click
-  // outside or focus leaving it. It never closes while focus is inside.
-  const sub = document.querySelector<HTMLElement>('[data-sub]');
-  const subToggle = document.querySelector<HTMLButtonElement>('[data-sub-toggle]');
-  const subPanel = document.querySelector<HTMLElement>('[data-sub-panel]');
-  let closeTimer = 0;
-  let pinned = false;
-  const setSub = (open: boolean, pin = false) => {
-    if (!subToggle || !subPanel) return;
-    clearTimeout(closeTimer);
-    pinned = open && pin;
-    subToggle.setAttribute('aria-expanded', String(open));
-    subPanel.hidden = !open;
-  };
-  if (sub && subToggle && subPanel) {
-    subToggle.addEventListener('click', () => {
-      if (subPanel.hidden) setSub(true, true);
-      else if (!pinned) setSub(true, true); // opened by hover: the click keeps it open
-      else setSub(false);
+  const bar = document.querySelector<HTMLElement>('[data-header]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#navigation')!;
+  const trigger = bar.querySelector<HTMLButtonElement>('button')!;
+  if (typeof dialog.showModal === 'function') {
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => {
+      dialog.showModal();
+      trigger.setAttribute('aria-expanded', 'true');
+      dialog.scrollTop = 0;
     });
-    sub.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !subPanel.hidden) {
-        setSub(false);
-        subToggle.focus();
-      }
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
     });
-    sub.addEventListener('focusin', () => clearTimeout(closeTimer));
-    sub.addEventListener('focusout', (e) => {
-      if (!sub.contains(e.relatedTarget as Node | null)) setSub(false);
-    });
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      sub.addEventListener('mouseenter', () => {
-        clearTimeout(closeTimer);
-        if (subPanel.hidden) setSub(true);
-      });
-      sub.addEventListener('mouseleave', () => {
-        if (pinned || sub.contains(document.activeElement)) return;
-        closeTimer = window.setTimeout(() => setSub(false), 180);
-      });
-    }
-    document.addEventListener('click', (e) => {
-      if (!sub.contains(e.target as Node)) setSub(false);
-    });
+    dialog.addEventListener('close', () => trigger.setAttribute('aria-expanded', 'false'));
   }
-
-  // Full-screen menu on small screens. While it is open, Tab moves only
-  // between the Close button and the menu's links; everything else is inert.
-  const menu = document.querySelector<HTMLElement>('[data-menu]');
-  const menuToggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const outside = () =>
-    document.querySelectorAll<HTMLElement>(
-      '.skip-link, [data-header] .wordmark, [data-header] .nav, [data-header] .cta, main, footer',
-    );
-  const placeMenu = () => {
-    if (!menu || !header) return;
-    // Start the menu below the bar, wherever the bar sits (the preview banner can push it down).
-    const barBottom = Math.max(header.getBoundingClientRect().bottom, 0);
-    menu.style.setProperty('--menu-top', `${Math.round(barBottom) + 28}px`);
-  };
-  const menuOpen = () => Boolean(menu && !menu.hidden);
-  const setMenu = (open: boolean) => {
-    if (!menu || !menuToggle) return;
-    placeMenu();
-    menu.hidden = !open;
-    menuToggle.setAttribute('aria-expanded', String(open));
-    root.classList.toggle('menu-open', open);
-    header?.classList.remove('is-hidden');
-    outside().forEach((el) => el.toggleAttribute('inert', open));
-    if (open) menu.querySelector<HTMLElement>('a')?.focus();
-  };
-  menuToggle?.addEventListener('click', () => setMenu(!menuOpen()));
-  document.addEventListener('keydown', (e) => {
-    if (!menuOpen() || !menu || !menuToggle) return;
-    if (e.key === 'Escape') {
-      setMenu(false);
-      menuToggle.focus();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const ring = [menuToggle, ...menu.querySelectorAll<HTMLElement>('a[href], button')];
-    const at = ring.indexOf(document.activeElement as HTMLElement);
-    const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
-    e.preventDefault();
-    ring[next].focus();
-  });
-  // The bar can change height while the menu is open (text size, banner, rotation).
-  if (header && 'ResizeObserver' in window) {
-    new ResizeObserver(() => {
-      if (menuOpen()) placeMenu();
-    }).observe(header);
+  // One fixed masthead. Adapt the foreground to the panel travelling underneath.
+  let queued = false;
+  function updateHeader() {
+    const under = document.elementFromPoint(window.innerWidth * .32, bar.offsetHeight / 2);
+    const dark = under?.closest('[data-tone="dark"],.on-deep');
+    bar.classList.toggle('away', window.scrollY > 38);
+    bar.classList.toggle('reverse', !!dark);
+    queued = false;
   }
-  matchMedia('(min-width: 900px)').addEventListener('change', (e) => {
-    if (!e.matches || !menuOpen()) return;
-    const hadFocus =
-      menu?.contains(document.activeElement) || document.activeElement === menuToggle;
-    setMenu(false);
-    // The menu button is gone at this width: hand focus to the visible navigation.
-    if (hadFocus) header?.querySelector<HTMLElement>('.nav-link')?.focus();
+  function scheduleHeader() {
+    if (queued || dialog.open) return;
+    queued = true;
+    requestAnimationFrame(updateHeader);
+  }
+  ['scroll','resize'].forEach(name => window.addEventListener(name, scheduleHeader, { passive: true }));
+  dialog.addEventListener('close', scheduleHeader);
+  // The initial tone is server-rendered. Query the viewport after history
+  // restoration or a deep link, without forcing layout during first paint.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted || location.hash) scheduleHeader();
   });
-
-  // Hide the bar while scrolling down, bring it back on the way up. It stays
-  // while the menu or dropdown is open or while it has keyboard focus.
-  let lastY = scrollY;
-  let ticking = false;
-  const busy = () =>
-    root.classList.contains('menu-open') ||
-    Boolean(subPanel && !subPanel.hidden) ||
-    Boolean(header?.querySelector(':focus-visible'));
-  const onScroll = () => {
-    const y = scrollY;
-    header?.classList.toggle('is-scrolled', y > 8);
-    if (!busy() && y > 160 && y > lastY + 6) header?.classList.add('is-hidden');
-    else if (y < lastY - 6 || y <= 160) header?.classList.remove('is-hidden');
-    lastY = y;
-    ticking = false;
-  };
-  header?.addEventListener('focusin', () => header.classList.remove('is-hidden'));
-  addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(onScroll);
-      }
-    },
-    { passive: true },
-  );
-  onScroll();
 </script>
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(1.1);
-    backdrop-filter: blur(12px) saturate(1.1);
-    border-bottom: 1px solid transparent;
-    transition:
-      transform 0.35s var(--ease),
-      border-color 0.2s var(--ease),
-      background-color 0.2s var(--ease);
+    position: fixed;
+    z-index: 20;
     view-transition-name: site-header;
-  }
-  .site-header.is-scrolled {
-    border-bottom-color: var(--rule);
-  }
-  .site-header.is-hidden {
-    transform: translateY(-100%);
-  }
-  /* Never hide the bar while something in it has keyboard focus. */
-  .site-header.is-hidden:has(:focus-visible) {
-    transform: none;
-  }
-  :global(html.menu-open) .site-header {
-    --fg: var(--on-deep);
-    --fg-2: var(--on-deep-2);
-    --rule: var(--deep-line);
-    --btn-bg: var(--on-deep);
-    --btn-fg: var(--deep);
-    background: var(--deep);
-    border-bottom-color: var(--deep-line);
-  }
-  :global(html.menu-open) {
-    overflow: hidden;
-  }
-
-  .bar {
+    inset: 0 0 auto;
+    pointer-events: none;
+    height: var(--header-h);
+    padding-inline: var(--edge);
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 0 28px;
-    min-height: var(--header-h);
+    color: #111215;
+    --back: 255 255 255;
+    --link: currentColor;
+    transition: background-color .32s, color .32s;
   }
-  /* Logo: 44 px high (about 147 px wide); 34 px on phones. See AGENTS.md "Brand". */
-  .wordmark {
-    display: block;
-    padding-block: 6px;
-    line-height: 0;
-  }
-  .wordmark :global(.logo) {
-    width: auto;
-    height: 44px;
-  }
-
-  .nav-list {
-    display: flex;
-    align-items: center;
-    gap: 34px;
-    margin-left: 28px;
-    padding: 0;
-    list-style: none;
-  }
-  .nav-link {
-    display: inline-block;
-    padding: 10px 0;
-    color: var(--fg);
-    font-weight: 540;
-    text-decoration: none;
-  }
-  .nav-link:hover,
-  .nav-link[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.5em;
-  }
-  .has-sub {
+  .reverse { color: #fff; --back: 11 14 20; }
+  :global(html:not(.js)) .site-header { background-color: rgb(var(--back)); }
+  .away { background-color: rgb(var(--back) / .88); backdrop-filter: blur(14px); }
+  .site-header > * { pointer-events: auto; color: inherit; }
+  .header-quote { justify-self: start; min-height: 44px; font-size: clamp(.92rem,1.24vw,1.25rem); }
+  .header-quote :global(svg) { width: 1.18em; }
+  .phone-quote { display:none; }
+  .wordmark { display: block; padding: 2px; transition: transform .5s var(--ease); }
+  .wordmark :global(svg) { width: clamp(106px, 9.1vw, 168px); }
+  .wordmark:is(:hover,:focus-visible) { transform: scale(1.07); }
+  .icon, .fallback {
+    justify-self: end;
+    width: 54px;
+    height: 52px;
     position: relative;
-    display: flex;
-    align-items: center;
-    gap: 2px;
+    padding: 0;
+    margin-right: -10px;
+    appearance: none;
+    color: inherit;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
-  .sub-toggle {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
+  .fallback { height: auto; text-decoration: none; text-align: right; margin: 0; }
+  .menu:not([hidden]) + .fallback { display: none; }
+  .icon span {
+    position: absolute;
+    height: 2px;
+    width: 34px;
+    left: 10px;
+    top: calc(50% - 6px);
+    background: currentColor;
+    transition: transform .45s var(--ease);
+  }
+  .menu span + span { top: calc(50% + 4px); }
+  .icon { transition: scale var(--icon-ease); }
+  .icon:is(:hover,:focus-visible) { scale: var(--icon-hover); }
+  .close span { top: 50%; transform: rotate(45deg); }
+  .close span + span { transform: rotate(-45deg); }
+  :global(html:has(#navigation[open])) { overflow: hidden; }
+  dialog {
+    position: fixed;
+    margin: 0 0 0 auto;
     padding: 0;
     border: 0;
-    background: none;
-    color: var(--fg-2);
-    cursor: pointer;
-  }
-  .sub-toggle[aria-expanded='true'] svg {
-    transform: rotate(180deg);
-  }
-  .sub {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: -18px;
-    min-width: 260px;
-    padding: 8px;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
-  }
-  .sub ul {
-    display: grid;
-    padding: 0;
-    list-style: none;
-  }
-  .sub a {
-    display: block;
-    padding: 10px 12px;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .sub a:hover {
-    background: var(--bg);
-  }
-  .sub-all {
-    margin-top: 4px;
-    border-top: 1px solid var(--rule);
-  }
-  .sub-all a {
-    color: var(--fg-2);
-  }
-
-  .cta {
-    min-height: 44px;
-    padding: 0 1.15rem;
-    font-size: 0.97rem;
-  }
-  .menu-toggle {
-    display: none;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--rule);
-    border-radius: 2px;
-    background: none;
-    color: var(--fg);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .when-open {
-    display: none;
-  }
-  .menu-toggle[aria-expanded='true'] .when-open {
-    display: inline;
-  }
-  .menu-toggle[aria-expanded='true'] .when-closed {
-    display: none;
-  }
-
-  .mobile-menu {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
+    max-height: none;
+    max-width: none;
+    width: max(46vw, 590px);
+    height: 100%;
     overflow-y: auto;
-    padding-top: var(--menu-top, calc(var(--header-h) + 28px));
-    padding-bottom: 40px;
+    overscroll-behavior: contain;
+    background: #fff;
+    color: #111;
+    transform: translateX(100%);
+    transition: transform .61s var(--ease), display .61s allow-discrete, overlay .61s allow-discrete;
   }
-  .mobile-menu[hidden] {
-    display: none;
+  dialog[open] { transform: none; }
+  dialog::backdrop {
+    background-color: rgb(6 10 17 / 0);
+    transition: background-color .52s, display .61s allow-discrete, overlay .61s allow-discrete;
   }
-  .mm {
-    display: grid;
-    gap: 36px;
+  dialog[open]::backdrop { background-color: rgb(6 10 17 / .34); }
+  @starting-style {
+    dialog[open] { transform: translateX(100%); }
+    dialog[open]::backdrop { background-color: rgb(6 10 17 / 0); }
   }
-  .mm-list {
-    display: grid;
-    gap: 14px;
-    padding: 0;
-    list-style: none;
+  .panel {
+    min-height: 100%;
+    padding: 0 var(--edge) clamp(26px, 4.6svh, 68px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
-  .mm-list > li > a {
-    color: var(--fg);
-    font-size: clamp(2.4rem, 11vw, 3.4rem);
-    font-stretch: 72%;
-    font-weight: 720;
-    line-height: 1.05;
+  form { height: var(--header-h); display: flex; align-items: center; justify-content: end; }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: .35em;
     text-decoration: none;
+    font-size: clamp(2.7rem, min(4.65vw,7.9svh),6rem);
+    font-weight: 485;
+    letter-spacing: -.059em;
+    line-height: 1.04;
+    color: #505257;
+    padding-block: .22em;
+    transition: color .35s, padding-right .5s var(--ease);
   }
-  .mm-sub {
+  .menu-link :global(svg) {
+    width: .64em;
+    color: #8c929a;
+    transition: scale var(--icon-ease), color .36s;
+  }
+  .menu-link[aria-current] { color: #101010; }
+  .menu-link:is(:hover,:focus-visible) { padding-right: .18em; color: black; }
+  .menu-link:is(:hover,:focus-visible) :global(svg) { color: currentColor; scale: var(--icon-hover); }
+  .parts {
+    border-top: 1px solid #dbdde1;
+    padding-top: 1.2rem;
     display: grid;
-    gap: 4px;
-    margin: 10px 0 8px;
-    padding: 0 0 0 4px;
-    list-style: none;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem 2rem;
+    margin-top: auto;
   }
-  .mm-sub a {
-    color: var(--fg-2);
-    font-size: 1.1rem;
+  .parts a {
     text-decoration: none;
+    color: #434649;
+    letter-spacing: -.02em;
+    font-size: clamp(.9rem,1.06vw,1.12rem);
+    line-height: 1.25;
+    transition: color .28s, transform .4s var(--ease);
   }
-  .mm-cta {
-    justify-self: start;
+  .parts a:is(:hover,:focus-visible) { transform: translateX(6px); color: #000; }
+  @keyframes stagger-in {
+    from { transform: translateX(55px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
   }
-
-  @media (max-width: 899px) {
-    .bar {
-      grid-template-columns: 1fr auto auto;
-      gap: 0 12px;
-    }
-    .nav {
-      display: none;
-    }
-    .menu-toggle {
-      display: inline-flex;
-      align-items: center;
-    }
+  @media(prefers-reduced-motion:no-preference) {
+    [open] .menu-link { animation: stagger-in var(--reveal-time) calc(50ms + var(--i) * 40ms) var(--reveal-ease) backwards; }
+    [open] .parts { animation: stagger-in var(--reveal-time) .22s var(--reveal-ease) backwards; }
   }
-  @media (max-width: 519px) {
-    .cta {
-      display: none;
-    }
-    .wordmark :global(.logo) {
-      height: 34px;
-    }
+  @media(max-width:680px) {
+    dialog { width: 100%; }
+    .menu-link { font-size: clamp(2rem,10.5vw,3.7rem); }
+    .parts { gap: 16px 18px; }
+    .wordmark :global(svg) { width: clamp(88px,24vw,115px); }
+    .header-quote { font-size: .86rem; }
+    .desktop-quote { display:none; }
+    .phone-quote { display:inline; font-size:.92rem; }
+    .icon span { width:28px; left: 16px; }
+    .panel { gap: 28px; }
   }
 </style>

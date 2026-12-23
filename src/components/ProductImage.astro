@@ -1,9 +1,5 @@
 ---
-/**
- * One product picture in a plain frame, with the caption the
- * compliance rules require for its kind. Works for SVG drawings and for
- * raster renders or photos (pass srcset and sizes for responsive images).
- */
+/** Keep the distinction between a product example, line drawing and factory photo in the markup. */
 interface Props {
   image: {
     src: string;
@@ -20,14 +16,7 @@ interface Props {
 
 const { image, eager = false, caption } = Astro.props;
 
-// The kind label is required wording (see compliance/rules.json and
-// compliance/renders.json): renders must never be mistaken for photos of
-// finished stock.
-const kindLabel = {
-  render: '3D rendering — example design',
-  drawing: 'Illustration, not to scale',
-  photo: 'Photo',
-}[image.kind];
+const note = [image.kind === 'drawing' && 'Illustration, not to scale', caption].filter(Boolean).join('. ');
 ---
 
 <figure class="frame">
@@ -43,5 +32,5 @@ const kindLabel = {
     decoding="async"
     data-kind={image.kind}
   />
-  <figcaption>{caption ? `${kindLabel}. ${caption}` : kindLabel}</figcaption>
+  {note && <figcaption>{note}</figcaption>}
 </figure>

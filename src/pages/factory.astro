@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Photo from '../components/Photo.astro';
+import Direction from '../components/Direction.astro';
 import ProcessTable from '../components/ProcessTable.astro';
 import { commitments, equipment, otherEquipment, photos } from '../data/site';
 
@@ -25,12 +26,12 @@ for (const len of rowLengths) {
 }
 if (at < equipment.length) rows.push(equipment.slice(at));
 const ratioOf = (m: Machine) => m.media.width / m.media.height;
-/* Content is 1192 px wide from 1391 px up, about 91vw below. */
+/* Allocate the source width in proportion to each full-height crop. */
 const sizesFor = (row: Machine[], m: Machine) => {
   const share = ratioOf(m) / row.reduce((sum, x) => sum + ratioOf(x), 0);
   return [
     '(max-width: 860px) 91vw',
-    `(min-width: 1391px) ${Math.round(share * 1192)}px`,
+    `(min-width: 1880px) ${Math.round(share * 1692)}px`,
     `${Math.round(share * 91)}vw`,
   ].join(', ');
 };
@@ -43,15 +44,19 @@ const alsoText =
   title="Factory and equipment"
   description="Our factory in Nanjing, where your parts are made to your drawing: tube cutting, plate shearing, punching, drilling, bending, thread rolling, welding and packing."
 >
-  <div class="wrap page-head">
+  <div class="factory-cover on-deep" data-tone="dark">
+    <img class="cover-arc" src={photos.robotArc.src} srcset={photos.robotArc.srcset} sizes="100vw" data-kind="photo"
+      width={photos.robotArc.width} height={photos.robotArc.height} alt={photos.robotArc.alt} fetchpriority="high" />
     <Breadcrumbs
       items={[
         { href: '/', label: 'Home' },
         { href: '/factory/', label: 'Factory' },
       ]}
     />
-    <h1>Factory and equipment</h1>
-    <p class="lede">
+    <h1 data-enter>Factory and equipment</h1>
+  </div>
+  <div class="wrap shop-intro">
+    <p class="lede" data-enter="statement">
       Our factory is in Nanjing, in the same city as our office. In the factory we cut tube, shear
       plate, punch, drill, bend plate and tube, roll threads, weld, make our own tooling and pack.
       Hot-dip galvanizing is done by partner plants.
@@ -64,15 +69,14 @@ const alsoText =
         media={photos.exterior}
         title="Factory building"
         ratio="1200 / 1599"
-        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 584px, 46vw"
-        eager
+        sizes="(max-width: 640px) 92vw, (min-width: 1880px) 836px, 46vw"
         caption="Photo: our factory building in Nanjing"
       />
       <Photo
         media={photos.interior}
         title="Workshop"
         ratio="1200 / 1599"
-        sizes="(max-width: 640px) 92vw, (min-width: 1391px) 584px, 46vw"
+        sizes="(max-width: 640px) 92vw, (min-width: 1880px) 836px, 46vw"
         caption="Photo: inside our workshop"
       />
     </div>
@@ -110,7 +114,7 @@ const alsoText =
 
   <section class="section" aria-labelledby="processes">
     <div class="wrap stack">
-      <h2 id="processes">Processes and equipment</h2>
+      <h2 data-enter id="processes">Processes and equipment</h2>
       <ProcessTable />
     </div>
   </section>
@@ -126,6 +130,7 @@ const alsoText =
         <p>
           If anything on the drawing can't be made as shown, we tell you before quoting, not after.
         </p>
+        <a class="underlink" href="/contact/">Send a drawing <Direction diagonal /></a>
       </div>
     </div>
   </section>
@@ -182,7 +187,44 @@ const alsoText =
   </section>
 </Base>
 
+<script>
+  import { reduce, track, unit } from '../scripts/scroll';
+  const cover = document.querySelector<HTMLElement>('.factory-cover')!;
+  const robot = cover.querySelector<HTMLElement>('.cover-arc')!;
+  track(cover, box => {
+    const amount = reduce.matches ? 0 : unit(-box.top/box.height);
+    robot.style.transform = 'translate3d(0,' + (amount * 12) + '%,0) scale(' + (1 + amount*.06) + ')';
+  });
+</script>
+
 <style>
+  .factory-cover {
+    margin-top:calc(-1 * var(--header-h));
+    height:76svh;
+    min-height:460px;
+    position:relative;
+    isolation:isolate;
+    overflow:clip;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-end;
+    gap:1.5rem;
+    padding:var(--edge);
+  }
+  .cover-arc { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:59% 64%; filter:saturate(.68); z-index:-2; }
+  .factory-cover::before {
+    content:''; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(180deg,#080e197d,transparent 37%, #090e18aa),linear-gradient(90deg,#10172459,transparent);
+  }
+  .factory-cover :global(.crumbs a) { color:white; }
+  .factory-cover h1 { max-width: 13ch; font-weight:530; font-size:clamp(3.5rem,8.25vw,10.1rem); line-height:.93; }
+  .shop-intro { text-align:center; margin-block: clamp(60px,7vw,120px) clamp(28px,3.5vw,72px); }
+  .shop-intro p { margin:auto; max-width:49ch; font-size:clamp(1.29rem,2.13vw,2.5rem); letter-spacing:-.036em; text-wrap:balance; line-height:1.24; }
+  .section + .section:not(.on-deep) { padding-block:clamp(44px,5.4vw,96px); }
+  .section:not(.on-deep) + .section:not(.on-deep) { border-top:1px solid var(--line); }
+  .section:not(.on-deep) .split h2 { font-size:clamp(2rem,3.47vw,4.2rem); }
+  .section .split { font-size:clamp(1.08rem,1.41vw,1.51rem); }
   .views-section {
     padding-block: clamp(24px, 3vw, 40px) clamp(48px, 6vw, 80px);
   }
@@ -238,9 +280,9 @@ const alsoText =
     hyphens: auto;
     overflow-wrap: break-word;
     margin-top: 8px;
-    font-size: 1.35rem;
-    font-stretch: 86%;
-    font-weight: 680;
+    font-size: clamp(1.33rem, 1.89vw, 2.2rem);
+    font-stretch: 100%;
+    font-weight: 505;
   }
   .also {
     margin-top: clamp(32px, 4vw, 48px);

@@ -1,0 +1,284 @@
+---
+import Direction from './Direction.astro';
+import projection from '../data/projection.json';
+
+// In the studio camera both axes use cage width as the unit of length.
+// Each nut has its own position, but the eight instances share one texture.
+const { points, tile, travel, washer, frames } = projection;
+const { catalog = false } = Astro.props;
+const href = catalog ? '/contact/?type=anchor-bolt-cages' : '/what-we-make/#anchor-bolt-cages';
+---
+<section id="anchor-assembly" class="assembly on-deep" data-assembly data-tone="dark" aria-labelledby="anchor-heading"
+  data-frames={frames} style={`--atlas: ${Math.sqrt(frames)};--nut: ${tile*100}%;--lift: ${-travel/tile*100}%;--washer: ${washer/tile*100}%`}>
+  <div class="assembly-screen">
+    <h2 id="anchor-heading">Anchor <span>bolt cage</span></h2>
+    <div class="assembly-art" role="img" aria-label="Eight steel anchor bolts and hex nuts held in alignment by two ring plates.">
+      <img class="poster" src="/images/studio/locked.webp" width="688" height="1204" alt="" data-kind="render" loading="lazy" />
+      <template>
+        <div class="layers">
+          <img class="body" src="/images/studio/cage.webp" srcset="/images/studio/cage-768.webp 768w, /images/studio/cage.webp 1408w"
+            sizes="(max-width: 600px) 113vw, 100vw" width="1408" height="2464" alt="" data-kind="render" loading="eager" decoding="async" />
+          {points.map(([x,y]) => (
+            <div class="axis" style={`left:${x*100}%;top:${y / 1.75*100}%`}>
+              <div class="nut">
+                <img src="/images/studio/turn.webp" alt="" width="1488" height="1488" loading="eager" decoding="async" data-kind="render" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </template>
+    </div>
+    <div class="assembly-info">
+      <div class="assembly-instruction" aria-hidden="true">
+        <span class="guideline"></span>
+        <span class="action">Scroll to tighten</span><span class="reverse">Scroll up to loosen</span>
+      </div>
+      <a class="underlink" href={href}>
+        {catalog ? 'Request a quote' : 'Cages & templates'} <Direction diagonal />
+      </a>
+    </div>
+    <div aria-hidden="true" class="travel"><span></span></div>
+  </div>
+</section>
+
+<script>
+  import { reduce, smooth, track, unit } from '../scripts/scroll';
+  document.querySelectorAll<HTMLElement>('[data-assembly]').forEach(section => {
+    const scene = section.querySelector<HTMLElement>('.assembly-screen')!;
+    const frames = Number(section.dataset.frames);
+    const cols = Math.sqrt(frames);
+    let old = -1;
+    let lastPosition = -1, lastHeight = 0, lastWidth = 0, lastClearance = 0;
+    const header = document.querySelector<HTMLElement>('[data-header]')!;
+    const template = section.querySelector('template')!;
+    const art = section.querySelector<HTMLElement>('.assembly-art')!;
+    let requested = false;
+    let failed = false;
+    // Native lazy loading can fetch several screens in advance. Hold the close-up
+    // and the turntable until the visitor approaches this section or its link.
+    async function loadLayers() {
+      if (requested || reduce.matches) return;
+      requested = true;
+      const layers = document.importNode(template.content.firstElementChild!, true) as HTMLElement;
+      try {
+        await Promise.all(Array.from(layers.querySelectorAll('img'), img => img.decode()));
+        art.replaceChildren(layers);
+      } catch {
+        // A lost connection should leave a single usable illustration.
+        failed = true;
+        section.classList.remove('scrub');
+      }
+    }
+    let near = !('IntersectionObserver' in window);
+    const refresh = () => {
+      section.classList.toggle('scrub', !failed && !reduce.matches);
+      if (near) void loadLayers();
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        if (!near || reduce.matches) return;
+        void loadLayers();
+        observer.disconnect();
+      }, { rootMargin: '840px' });
+      observer.observe(section);
+    }
+    document.querySelectorAll('a[href="#anchor-assembly"]').forEach(link => {
+      for (const event of ['pointerenter', 'focus', 'click']) {
+        link.addEventListener(event, loadLayers, {once:true});
+      }
+    });
+    refresh();
+    reduce.addEventListener('change', refresh);
+    track(section, box => {
+      const h = scene.offsetHeight;
+      const span = box.height - h;
+      const clearance = header.offsetHeight + 16;
+      const p = reduce.matches || span < 1 ? 1 : unit(-box.top / span);
+      // Read layout before changing any styles. Once a full view is reached,
+      // scrolling toward the next section needs no more texture updates.
+      if (p === lastPosition && box.width === lastWidth && h === lastHeight && clearance === lastClearance) return;
+      lastPosition = p;
+      lastWidth = box.width;
+      lastHeight = h;
+      lastClearance = clearance;
+      const modelW = Math.max(1, art.offsetWidth);
+      // Direct axial travel. The turn count is slowed for the illustration,
+      // with no timing curve or autoplay between scroll positions.
+      const progress = unit(p / .845);
+      const i = Math.round(progress * 2 * frames) % frames;
+      const style = scene.style;
+      if (old !== i) {
+        style.setProperty('--frame-x', -100 * (i % cols) / cols + '%');
+        style.setProperty('--frame-y', -100 * Math.floor(i / cols) / cols + '%');
+        old = i;
+      }
+      style.setProperty('--remaining', String(1 - progress));
+      style.setProperty('--contact', String(.1 + .82 * smooth((progress - .85) / .15)));
+      style.setProperty('--progress', String(progress));
+      scene.classList.toggle('seated', progress >= .997);
+      // Keep the top ring in frame while the camera moves from the whole
+      // assembly to the contact surfaces. Only this camera uses easing.
+      const zoom = smooth(p / .255) * (1 - smooth((p - .868) / .132));
+      const closeW = Math.min(box.width * 1.13, (h - clearance) * 1.49);
+      const endY = Math.max(clearance - closeW * .069, h * .47 - closeW * .333);
+      style.setProperty('--target', endY + 'px');
+      style.setProperty('--magnify', String(1 + zoom * (closeW / modelW - 1)));
+      style.setProperty('--approach', String(zoom));
+      scene.classList.toggle('close-view', zoom >= .46);
+    });
+  });
+</script>
+
+<style>
+  .assembly {
+    position: relative;
+    background: #090a0c;
+    scroll-margin-top: calc(-1 * var(--header-h) - 24px);
+    isolation: isolate;
+  }
+  .assembly-screen {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 440px;
+    overflow: hidden;
+    overflow: clip;
+    background: #090a0c;
+    --remaining: 0;
+    --progress: 1;
+    --approach: 0;
+    --magnify: 1;
+    --title-top: max(calc(var(--header-h) + 10px), 11.5svh);
+    --title-size: min(11.94vw, 16.2svh);
+    --start: max(25.8svh, calc(var(--title-top) + var(--title-size) * .96));
+    --art-limit: min(39.8svh, calc((96svh - var(--start)) / 1.75));
+    --contact: .92;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scrub { height: calc(max(100svh, 440px) + clamp(1160px, 208svh, 2400px)); }
+    .scrub .assembly-screen { position: sticky; top: 0; --remaining: 1; --progress: 0; --contact: .1; }
+  }
+  h2 {
+    color: white;
+    text-align: center;
+    font-size: var(--title-size);
+    line-height: .88;
+    font-weight: 535;
+    font-stretch: 100%;
+    letter-spacing: -.049em;
+    word-spacing: .038em;
+    position: absolute;
+    top: var(--title-top);
+    width: 100%;
+    transform: translateY(calc(var(--approach) * -36%));
+    opacity: calc(1 - var(--approach)*2.2);
+  }
+  .close-view h2 { visibility: hidden; }
+  .assembly-art {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: min(77%, var(--art-limit));
+    aspect-ratio: 4/7;
+    transform-origin: center top;
+    --offset: calc(var(--start) + (var(--target, 0px) - var(--start)) * var(--approach));
+    transform: translate3d(-50%, var(--offset), 0) scale(var(--magnify));
+    pointer-events: none;
+    user-select: none;
+  }
+  .poster,.layers,.body { width: 100%; height: 100%; }
+  .axis {
+    position: absolute;
+    width: var(--nut);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+  .axis::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side, #090d16 46%, #090d16c2 69%, transparent 100%);
+    transform: translateY(var(--washer)) scale(1.07,.54);
+    opacity: var(--contact);
+  }
+  .nut {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translateY(calc(var(--lift) * var(--remaining)));
+  }
+  .nut img {
+    max-width: none;
+    width: calc(100% * var(--atlas));
+    height: auto;
+    transform: translate(var(--frame-x, 0%), var(--frame-y, 0%));
+  }
+  .assembly-info {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 11svh var(--edge) max(5.8svh, 29px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(transparent,#090a0ce6);
+    font-weight: 500;
+    font-size: clamp(.94rem, 1.26vw, 1.3rem);
+    pointer-events: none;
+  }
+  .assembly-info a { pointer-events: auto; color: white; }
+  .assembly-instruction { display: none; }
+  .scrub .assembly-instruction {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .assembly:not(.scrub) .assembly-info { justify-content: flex-end; }
+  .guideline {
+    width: 2px;
+    height: 28px;
+    background: #ffffff66;
+    position: relative;
+  }
+  .guideline::after {
+    content:'';
+    position: absolute;
+    top: calc(73% * var(--progress));
+    width: 100%;
+    height: 27%;
+    background: white;
+  }
+  .action, .reverse {
+    grid-area: 1/2;
+    transition: transform .35s var(--ease), opacity .35s;
+  }
+  .reverse { transform: translateY(12px); opacity: 0; }
+  .seated .action { transform: translateY(-12px); opacity: 0; }
+  .seated .reverse { opacity: 1; transform: none; }
+  .travel { position: absolute; bottom: 0; width: 100%; height: 3px; background: #ffffff1f; }
+  .travel span { display: block; height: 100%; background: #f0f2f5; transform-origin: left; transform: scaleX(var(--progress)); }
+  @media(max-width:699px) {
+    .assembly-screen {
+      --title-top: max(66px, 10.5svh);
+      --title-size: min(19vw, 10.6svh);
+      --start: max(30.6svh, calc(var(--title-top) + var(--title-size) * 1.84));
+      --art-limit: min(33.5svh, calc((90svh - var(--start)) / 1.75));
+    }
+    h2 span { display: block; }
+    .assembly-info { font-size: clamp(.82rem,3.5vw,.96rem); gap: 8px; padding-bottom: 5.5svh; }
+    .scrub .assembly-instruction { column-gap: 8px; }
+  }
+  @media (max-height: 520px) {
+    .assembly-screen {
+      min-height: 0;
+      --title-top: calc(var(--header-h) + 5px);
+      --title-size: min(11vw, 13.2svh);
+      --start: calc(var(--title-top) + var(--title-size));
+      --art-limit: min(37.6svh, calc((96svh - var(--start)) / 1.75));
+    }
+    .scrub { height: calc(100svh + 990px); }
+    h2 span { display: inline; }
+    .assembly-info { padding-block: 8svh 4svh; }
+  }
+</style>

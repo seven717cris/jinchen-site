@@ -5,7 +5,7 @@ import { partTypes, site } from '../data/site';
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer on-deep">
+<footer class="site-footer on-deep" data-tone="dark" id="site-navigation">
   <div class="wrap top">
     <div class="intro">
       <a class="brand" href="/" aria-label={`${site.brand} home page`}><Logo variant="mono" /></a>
@@ -26,6 +26,8 @@ const year = new Date().getFullYear();
     <nav class="col" aria-label="Company">
       <p class="head">Company</p>
       <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/what-we-make/">What we make</a></li>
         <li><a href="/factory/">Factory</a></li>
         <li><a href="/how-we-work/">How we work</a></li>
         <li><a href="/contact/">Request a quote</a></li>
@@ -44,10 +46,6 @@ const year = new Date().getFullYear();
     </div>
   </div>
 
-  <div class="wrap mark" aria-hidden="true">
-    <Logo variant="mono" />
-  </div>
-
   <div class="wrap">
     <div class="legal">
       <p>{`© ${year} ${site.legalName}`}</p>
@@ -59,11 +57,12 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    padding-top: clamp(64px, 8vw, 112px);
+    padding-top: clamp(64px, 8vw, 128px);
   }
   .top {
     display: grid;
-    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1fr 1.25fr .72fr 1.1fr;
+    padding-bottom: clamp(58px, 9vw, 156px);
     gap: 40px;
   }
   .intro {
@@ -76,14 +75,17 @@ const year = new Date().getFullYear();
     max-width: 18ch;
     color: var(--fg);
     font-size: clamp(1.5rem, 2.4vw, 2rem);
-    font-stretch: 80%;
-    font-weight: 640;
+    font-stretch: 100%;
+    font-weight: 495;
+    letter-spacing: -.045em;
     line-height: 1.12;
   }
   .head {
-    margin-bottom: 14px;
-    color: var(--fg-2);
-    font-size: 0.92rem;
+    margin-bottom: 24px;
+    color: white;
+    font-size: clamp(1.3rem, 2vw, 2rem);
+    letter-spacing: -.04em;
+    font-weight: 475;
   }
   ul {
     display: grid;
@@ -92,22 +94,11 @@ const year = new Date().getFullYear();
     list-style: none;
   }
   ul a {
-    color: var(--fg);
+    color: var(--fg-2);
     text-decoration: none;
   }
   ul a:hover {
-    text-decoration: underline;
-  }
-  .mark {
-    margin-top: clamp(56px, 8vw, 120px);
-  }
-  /* The one-color logo, very faint, as a large mark (dark grounds only). */
-  .mark {
-    color: color-mix(in srgb, var(--on-deep) 11%, var(--deep));
-  }
-  .mark :global(.logo) {
-    width: 100%;
-    height: auto;
+    color: white;
   }
   .brand {
     display: block;
@@ -135,7 +126,7 @@ const year = new Date().getFullYear();
     margin-left: auto;
     color: var(--fg);
   }
-  @media (max-width: 900px) {
+  @media (max-width: 980px) {
     .top {
       grid-template-columns: 1fr 1fr;
     }
