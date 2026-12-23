@@ -1,0 +1,66 @@
+---
+import { languages, localPath } from '../i18n/languages.mjs';
+const { path } = Astro.props;
+const flags = import.meta.glob('/node_modules/flag-icons/flags/4x3/{us,es,it,fr,tr,in,vn,kr,jp}.svg', {
+  query: '?url&no-inline', import: 'default', eager: true,
+}) as Record<string, string>;
+const flagImage = (id:string) => flags['/node_modules/flag-icons/flags/4x3/' + id + '.svg'];
+---
+<details class="language" data-language-menu>
+  <summary aria-label="Language">
+    <img src={flagImage('us')} alt="" width="20" height="15" />
+    <span>EN</span>
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true"><path d="m1 1 5 5 5-5" stroke="currentColor" stroke-width="1.5"/></svg>
+  </summary>
+  <nav aria-label="Language">
+    {languages.map(({code, name, flag}) => (
+      <a data-locale={code} lang={code} hreflang={code} href={localPath(code,path)} aria-current={code === 'en' ? 'page' : undefined}>
+        <img src={flagImage(flag)} alt="" width="20" height="15" />
+        {name}<small>{code.toUpperCase()}</small>
+      </a>
+    ))}
+  </nav>
+</details>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-language-menu]')!;
+  const trigger = menu.querySelector('summary')!;
+  function retainLocation() {
+    for (const link of menu.querySelectorAll('a')) {
+      const url = new URL(link.href);
+      const type = new URLSearchParams(location.search).get('type');
+      if (type && /^[a-z-]+$/.test(type)) url.searchParams.set('type',type);
+      url.hash = location.hash;
+      link.href = url.href;
+    }
+  }
+  retainLocation();
+  window.addEventListener('hashchange', retainLocation);
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target as Node)) menu.open = false;
+  });
+  menu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { menu.open = false; trigger.focus(); }
+  });
+  menu.addEventListener('focusout', e => {
+    if (e.relatedTarget && !menu.contains(e.relatedTarget as Node)) menu.open = false;
+  });
+</script>
+<style>
+  .language { position:relative; margin-right:10px; font-size: .9rem; letter-spacing:0; }
+  summary { display:flex; align-items:center; min-height:44px; gap:7px; cursor:pointer; font-weight:550; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  [open] summary svg { rotate:180deg; }
+  nav { position:absolute; top:calc(100% + 6px); right:0; padding:6px; width:218px;
+    background:#181a1e; border-radius:13px; color:#fff; max-height:calc(100svh - var(--header-h) - 14px);
+    overflow:auto; overscroll-behavior:contain; box-shadow:0 14px 40px #0003; }
+  a { padding:10px; display:flex; align-items:center; gap:12px; min-height:44px; text-decoration:none; color:inherit; border-radius:8px; }
+  a:hover, a:focus-visible, a[aria-current] { background:#383c43; }
+  small { margin-left:auto; color:#c1c6cd; }
+  img { width:20px; height:15px; object-fit:cover; }
+  @media(max-width:480px) {
+    .language { margin-right:0; }
+    summary img { display:none; }
+    summary { gap:4px; font-size:.81rem; min-width:40px; justify-content:center; }
+    nav { right:-32px; }
+  }
+</style>

@@ -39,6 +39,7 @@ export function checkFiles(
   current: File[],
   added: File[],
   email = '',
+  localize?: (key: string) => string,
 ): { accepted: File[]; errors: string[] } {
   const byEmail = (what: string) => (email ? ` Please email ${what} to ${email}.` : '');
   const accepted: File[] = [];
@@ -49,23 +50,23 @@ export function checkFiles(
     if ([...current, ...accepted].some((f) => sameFile(f, file))) continue;
     const ext = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase() ?? '';
     if (MODELS.includes(ext)) {
-      errors.push(
+      errors.push(localize ? file.name + ' · ' + localize('3D models must be sent by email.') + ' ' + email :
         `${file.name}: 3D models can't be sent through this form.` +
           (byEmail('it') || ` Send a ${FORMATS} drawing instead.`),
       );
     } else if (!extensionOf(file.name)) {
-      errors.push(`${file.name}: this format isn't accepted. Use ${FORMATS}.`);
+      errors.push(localize ? file.name + ' · ' + localize('Unsupported file type.') + ' ' + FORMATS : `${file.name}: this format isn't accepted. Use ${FORMATS}.`);
     } else if (file.size === 0) {
-      errors.push(`${file.name}: this file is empty. Export it again, then add it.`);
+      errors.push(localize ? file.name + ' · ' + localize('This file is empty.') : `${file.name}: this file is empty. Export it again, then add it.`);
     } else if (file.size > MAX_FILE_MB * MB) {
-      errors.push(
+      errors.push(localize ? file.name + ' · ' + localize('File size limit exceeded.') + ' ' + MAX_FILE_MB + ' MB · ' + email :
         `${file.name} is ${formatSize(file.size)}, over the ${MAX_FILE_MB} MB limit.` +
           (byEmail('it') || ' Choose a smaller file.'),
       );
     } else if (current.length + accepted.length >= MAX_FILES) {
       over += 1;
     } else if (total + file.size > MAX_TOTAL_MB * MB) {
-      errors.push(
+      errors.push(localize ? file.name + ' · ' + localize('Total size limit exceeded.') + ' ' + MAX_TOTAL_MB + ' MB · ' + email :
         `${file.name} wasn't added: your files would come to more than ${MAX_TOTAL_MB} MB in total. Remove a file` +
           (email ? `, or email your files to ${email}.` : ' first.'),
       );
@@ -75,7 +76,7 @@ export function checkFiles(
     }
   }
   if (over) {
-    errors.push(
+    errors.push(localize ? localize('Too many files.') + ' ' + MAX_FILES + ' · +' + over :
       `You can attach up to ${MAX_FILES} files. ${over === 1 ? '1 file was' : `${over} files were`} not added.`,
     );
   }

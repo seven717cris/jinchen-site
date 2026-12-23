@@ -33,7 +33,8 @@ const initial = 68;
     const sync = () => {
       const value = range.valueAsNumber;
       study.style.setProperty('--cut', value + '%');
-      range.setAttribute('aria-valuetext', value + '% steel, ' + (100 - value) + '% drawing');
+      range.setAttribute('aria-valuetext', value + '% ' + (study.dataset.steel || 'steel') + ', ' +
+        (100 - value) + '% ' + (study.dataset.drawing || 'drawing'));
     };
     const interrupt = () => study.classList.remove('intro');
     range.addEventListener('input', () => { interrupt(); sync(); });

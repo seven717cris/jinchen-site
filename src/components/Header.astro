@@ -1,4 +1,5 @@
 ---
+import LanguageMenu from './LanguageMenu.astro';
 import Logo from './Logo.astro';
 import Direction from './Direction.astro';
 import { partTypes, site } from '../data/site';
@@ -6,14 +7,17 @@ import { partTypes, site } from '../data/site';
 const path = Astro.url.pathname;
 const pages = [
   ['Home', '/'], ['What we make', '/what-we-make/'], ['Factory', '/factory/'],
-  ['How we work', '/how-we-work/'], ['Contact', '/contact/'],
+  ['How we work', '/how-we-work/'], ['News', '/news/'], ['Contact', '/contact/'],
 ];
 ---
 <header class:list={['site-header', { reverse: path === '/' || path === '/factory/' }]} data-header>
   <a class="underlink header-quote" href="/contact/"><span class="desktop-quote">Request a quote</span><span class="phone-quote">Quote</span><Direction diagonal /></a>
   <a class="wordmark" href="/" aria-label={`${site.brand} home page`}><Logo variant="mono" /></a>
+  <div class="tools">
+  <LanguageMenu path={path === '/404/' ? '/404.html' : path} />
   <button class="menu icon" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navigation" data-menu-toggle hidden><span></span><span></span></button>
   <a href="#site-navigation" class="fallback">Menu</a>
+  </div>
 </header>
 
 <dialog id="navigation" aria-label="Site navigation">
@@ -21,7 +25,7 @@ const pages = [
     <form method="dialog"><button class="close icon" type="submit" aria-label="Close menu" autofocus><span></span><span></span></button></form>
     <nav aria-label="Main">
       {pages.map(([name, link], i) => (
-        <a href={link} class="menu-link" aria-current={path === link ? 'page' : undefined} style={`--i:${i}`}>
+        <a href={link} class="menu-link" aria-current={path === link || (link === '/news/' && path.startsWith('/news/')) ? 'page' : undefined} style={`--i:${i}`}>
           <Direction diagonal />{name}
         </a>
       ))}
@@ -36,7 +40,7 @@ const pages = [
 <script>
   const bar = document.querySelector<HTMLElement>('[data-header]')!;
   const dialog = document.querySelector<HTMLDialogElement>('#navigation')!;
-  const trigger = bar.querySelector<HTMLButtonElement>('button')!;
+  const trigger = bar.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
   if (typeof dialog.showModal === 'function') {
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
@@ -93,6 +97,7 @@ const pages = [
   :global(html:not(.js)) .site-header { background-color: rgb(var(--back)); }
   .away { background-color: rgb(var(--back) / .88); backdrop-filter: blur(14px); }
   .site-header > * { pointer-events: auto; color: inherit; }
+  .tools { justify-self: end; display: flex; align-items: center; }
   .header-quote { justify-self: start; min-height: 44px; font-size: clamp(.92rem,1.24vw,1.25rem); }
   .header-quote :global(svg) { width: 1.18em; }
   .phone-quote { display:none; }

@@ -167,6 +167,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
 }
 
 <script>
+  import { msg, translated } from '../scripts/messages';
   type FieldErrors = Record<string, string>;
 
   // Product links also work in a non-submitting preview.
@@ -196,7 +197,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
       for (const [field, message] of Object.entries(errors)) {
         const el = form.querySelector<HTMLElement>(`#e-${field}`);
         if (el) {
-          el.textContent = message;
+          el.textContent = msg(message);
           el.hidden = false;
         }
         const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
@@ -254,7 +255,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
     // when the inquiry then fails, so every send that doesn't succeed gets a new one.
     const challenge = form.querySelector('.cf-turnstile');
     const orEmail = fallbackEmail ? `, or email ${fallbackEmail}` : '';
-    const retryCheck = `If the check doesn't appear or won't start, reload the page${orEmail}.`;
+    const retryCheck = translated ? msg('Reload the page or email') + ' ' + fallbackEmail : `If the check doesn't appear or won't start, reload the page${orEmail}.`;
     const resetChallenge = () => {
       // A missing or broken widget can leave its used response in the form.
       const response = form.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
@@ -264,7 +265,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
       } catch {
         // Keep the original submission error visible if the widget has stopped working.
         const error = form.querySelector<HTMLElement>('#e-turnstile');
-        if (error) error.textContent = `The spam check couldn't restart. Reload the page${orEmail}.`;
+        if (error) error.textContent = translated ? retryCheck : `The spam check couldn't restart. Reload the page${orEmail}.`;
       }
     };
 
@@ -277,7 +278,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
       const errors = validate(data);
       if (Object.keys(errors).length) {
         showErrors(errors);
-        status.textContent = 'Check the highlighted fields.';
+        status.textContent = msg('Check the highlighted fields.');
         return;
       }
       // Don't upload drawings the Worker would refuse for a missing token.
@@ -285,7 +286,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
         const message = (window as any).turnstile
           ? 'Complete the spam check and try again.'
           : "The spam check hasn't loaded. Wait a moment and try again.";
-        showErrors({ turnstile: `${message} ${retryCheck}` });
+        showErrors({ turnstile: `${msg(message)} ${retryCheck}` });
         status.textContent = '';
         return;
       }
@@ -303,32 +304,39 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
 
       state = 'sending';
       button.disabled = true;
-      status.textContent = 'Sending…';
+      status.textContent = msg('Sending…');
       try {
         const res = await post(form.action, data, (share) => {
           if (files.length) {
-            status.textContent = share < 1 ? `Sending files… ${Math.floor(share * 100)}%` : 'Sending…';
+            status.textContent = share < 1 ? `${msg('Sending files…')} ${Math.floor(share * 100)}%` : msg('Sending…');
           }
         });
         const json = res.json;
         if (res.ok && json.ok) {
           state = 'sent';
-          status.textContent = 'Inquiry sent.';
-          location.assign('/inquiry/sent/');
+          status.textContent = msg('Inquiry sent.');
+          const lang = document.documentElement.lang;
+          location.assign((lang === 'en' ? '' : '/' + lang) + '/inquiry/sent/');
           return;
         }
         if (res.status === 400 && json.error === 'validation' && json.fields) {
-          showErrors(json.fields);
-          status.textContent = 'Check the highlighted fields.';
+          const fields = json.fields as FieldErrors;
+          if (translated) {
+            for (const name of Object.keys(fields)) {
+              fields[name] = name === 'files' ? 'Check the file type, size and number of attachments.' : 'Please check this field.';
+            }
+          }
+          showErrors(fields);
+          status.textContent = msg('Check the highlighted fields.');
         } else if (res.status === 400 && json.error === 'turnstile') {
-          showErrors({ turnstile: `The spam check expired. Complete it again and retry. ${retryCheck}` });
+          showErrors({ turnstile: `${msg('The spam check expired. Complete it again and retry.')} ${retryCheck}` });
           status.textContent = '';
         } else if (res.status === 413) {
           showErrors({ files: 'Your files are too large to send. Remove one, then send again.' });
-          status.textContent = 'Check the highlighted fields.';
+          status.textContent = msg('Check the highlighted fields.');
         } else if (res.status === 429) {
           status.textContent = fallbackEmail
-            ? `Too many inquiries from this connection. Email ${fallbackEmail} instead.`
+            ? `${msg('Too many inquiries from this connection. Email')} ${fallbackEmail}${translated ? '' : ' instead.'}`
             : 'Too many inquiries from this connection. Try again in an hour.';
         } else {
           throw new Error(`HTTP ${res.status}`);
@@ -336,7 +344,7 @@ const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
       } catch {
         if (state === 'sent') return;
         status.textContent = fallbackEmail
-          ? `Your inquiry was not sent. Try again, or email ${fallbackEmail}.`
+          ? `${msg('Your inquiry was not sent. Try again, or email')} ${fallbackEmail}.`
           : 'Your inquiry was not sent. Check your connection and try again.';
       } finally {
         if (state !== 'sent') {

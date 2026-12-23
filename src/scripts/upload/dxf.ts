@@ -1,4 +1,5 @@
 /** Drawing preview of a DXF file. This module and its worker load only when one is picked. */
+import { msg, translated } from '../messages';
 import type { DxfPicture, DxfReply } from './dxf.worker';
 import { PreviewNote, runWorker, TOO_SLOW, type PreviewContext } from './shared';
 
@@ -32,7 +33,7 @@ export async function dxfPreview({ host, file, signal, progress }: PreviewContex
   const picture = svg('svg', {
     viewBox: `${-pad} ${-pad} ${width + pad * 2} ${height + pad * 2}`,
     role: 'img',
-    'aria-label': `Drawing preview of ${file.name}`,
+    'aria-label': translated ? `${msg('Drawing preview')} ${file.name}` : `Drawing preview of ${file.name}`,
   });
   picture.append(
     svg('path', {
@@ -56,5 +57,6 @@ export async function dxfPreview({ host, file, signal, progress }: PreviewContex
     picture.append(text);
   }
   host.append(picture);
+  if (translated) return msg('Drawing preview') + ' · ' + shapes + '. ' + msg('The preview omits hatching and may use different fonts.');
   return `Drawing preview, ${shapes} ${shapes === 1 ? 'line or curve' : 'lines and curves'}. Hatching isn't shown, and fonts may look different.`;
 }

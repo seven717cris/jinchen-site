@@ -2,3 +2,4 @@
 import './check-env.test.mjs';
 import './deploy.test.mjs';
 import './inquiry.test.mjs';
+import './news-release.test.mjs';

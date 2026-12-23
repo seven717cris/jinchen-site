@@ -52,7 +52,6 @@
 }
 .roller span { grid-area:1/1; }
 .roller .extra { position: relative; top: 1.3em; visibility:hidden; }
-.roller .extra::before { content: 'design.'; }
 .hero-rail {
   position: absolute;
   z-index: 3;

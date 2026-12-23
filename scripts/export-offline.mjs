@@ -3,23 +3,24 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const folder=path.dirname(fileURLToPath(import.meta.url));
 const source=path.resolve(folder,'../dist');
-const output=path.resolve(folder,'../.cache/offline');
+const output=path.resolve(folder,'../.cache/' + (process.argv.includes('--languages') ? 'languages' : 'offline'));
 if(fs.existsSync(output))throw Error('Output already exists. Preserve your previous export by moving .cache/offline first.');
 if(!fs.readFileSync(path.join(source,'index.html'),'utf8').includes('noindex, nofollow'))throw Error('Preview required');
 const approved=['.webp','.svg','.png','.css','.js','.woff2','.ico','.txt','.html','.mp4','.webm','.xml','.wasm','.pdf'];
 const pages=[];
 const uri=code=>'data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const js=key=>fs.readFileSync(path.resolve(source,'_astro',key),'utf8');
+const inlineShared = code => code.replace(/from"(\.\/(?:scroll|messages)\.[^"]+\.js)"/g, (_, key) => 'from"' + uri(js(key)) + '"');
 function bundle(name){
   let entry=fs.readFileSync(path.join(source,name),'utf8');
-  entry=entry.replace(/from"(\.\/scroll\.[^"]+\.js)"/g,(_,key)=>'from"'+uri(js(key))+'"');
+  entry=inlineShared(entry);
   if(name.includes('FileField')){
     // Offline file URLs cannot use module fetch. Keep the same DXF reader with its helpers
     // in a data URL and instantiate its worker from the packaged worker code.
     const api=entry.replace(/document\.querySelectorAll\(\x60\[data-upload\]\x60\)\.forEach\(\w+\);/,'');
     if(api===entry)throw Error('File field init changed');
     entry=entry.replace(/import\(\x60(\.\/dxf\.[^\x60]+\.js)\x60\)/g,(_,key)=>{
-      let dxf=js(key).replace(/from"\.\/FileField[^"]+\.js"/g,'from"'+uri(api)+'"');
+      let dxf=inlineShared(js(key)).replace(/from"\.\/FileField[^"]+\.js"/g,'from"'+uri(api)+'"');
       dxf=dxf.replace(/new Worker\(new URL\(\x60\/(_astro\/workers\/[^\x60]+)\x60[^)]*\),/g,(_,file)=>'new Worker("'+uri(fs.readFileSync(path.join(source,file),'utf8'))+'",');
       if(dxf.includes('import.meta.url'))throw Error('Worker path missed');
       return 'import("'+uri(dxf)+'")';

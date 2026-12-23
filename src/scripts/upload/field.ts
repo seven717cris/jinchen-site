@@ -4,6 +4,7 @@
  * chosen files stay in the input itself, so the form posts them as `files`
  * with or without this script.
  */
+import { msg, translated } from '../messages';
 import { checkFiles, extensionOf, formatSize, MAX_FILES } from './rules';
 import { FAILED, NOT_LOADED, PreviewNote, type PreviewContext } from './shared';
 
@@ -49,14 +50,14 @@ export function setUpFileField(root: HTMLElement) {
     list.hidden = items.length === 0;
     sync();
     showErrors([]);
-    announce(`${item.file.name} removed. ${count()}`);
+    announce(translated ? `${item.file.name} ${msg('File removed.')} ${count()}` : `${item.file.name} removed. ${count()}`);
     const next = items[Math.min(at, items.length - 1)]?.row.querySelector<HTMLElement>('.up-remove');
     (next ?? input).focus();
   };
-  const count = () => `${items.length} of ${MAX_FILES} files attached.`;
+  const count = () => translated ? `${msg('Attached files')} ${items.length}/${MAX_FILES}` : `${items.length} of ${MAX_FILES} files attached.`;
 
   const add = (files: File[]) => {
-    const { accepted, errors } = checkFiles(items.map((i) => i.file), files, email);
+    const { accepted, errors } = checkFiles(items.map((i) => i.file), files, email, translated ? msg : undefined);
     const added = accepted.map((file): Item => {
       const item: Item = { file, row: document.createElement('li'), abort: new AbortController() };
       buildRow(item, () => remove(item), announce);
@@ -67,7 +68,7 @@ export function setUpFileField(root: HTMLElement) {
     list.hidden = items.length === 0;
     sync();
     showErrors(errors);
-    if (added.length) announce(`${added.map((i) => i.file.name).join(', ')} added. ${count()}`);
+    if (added.length) announce(translated ? `${msg('File added.')} ${count()}` : `${added.map((i) => i.file.name).join(', ')} added. ${count()}`);
   };
 
   input.addEventListener('change', () => add(Array.from(input.files ?? [])));
@@ -122,15 +123,15 @@ function buildRow({ file, row, abort }: Item, onRemove: () => void, announce: (t
   const head = el('div', 'up-head');
   const name = el('span', 'up-name', file.name);
   const size = el('span', 'up-size', `${extension.toUpperCase()}, ${formatSize(file.size)}`);
-  const button = el('button', 'up-remove', 'Remove');
+  const button = el('button', 'up-remove', msg('Remove'));
   button.type = 'button';
-  button.setAttribute('aria-label', `Remove ${file.name}`);
+  button.setAttribute('aria-label', `${msg('Remove')} ${file.name}`);
   button.addEventListener('click', onRemove);
   head.append(name, size, button);
   const host = el('div', 'up-view');
   host.dataset.kind = extension;
   const bar = el('progress', 'up-progress');
-  bar.setAttribute('aria-label', `Preview of ${file.name}`);
+  bar.setAttribute('aria-label', `${msg('Preview of')} ${file.name}`);
   bar.hidden = true;
   const note = el('p', 'up-note');
   row.append(head, host, bar, note);
@@ -140,7 +141,7 @@ function buildRow({ file, row, abort }: Item, onRemove: () => void, announce: (t
     file,
     signal: abort.signal,
     progress: (text, share) => {
-      note.textContent = share === null ? text : `${text} ${Math.round(share * 100)}%`;
+      note.textContent = share === null ? msg(text) : `${msg(text)} ${Math.round(share * 100)}%`;
       bar.hidden = false;
       if (share === null) bar.removeAttribute('value');
       else bar.value = share;
@@ -148,12 +149,13 @@ function buildRow({ file, row, abort }: Item, onRemove: () => void, announce: (t
   };
   preview(extension, context)
     .then((text) => {
-      note.textContent = text;
+      note.textContent = msg(text);
     })
     .catch((reason: unknown) => {
       if (abort.signal.aborted) return;
       host.replaceChildren();
-      note.textContent = reason instanceof PreviewNote ? reason.message : FAILED;
+      note.textContent = translated ? msg('This file cannot be previewed.') + ' ' + msg('File added.')
+        : reason instanceof PreviewNote ? reason.message : FAILED;
       row.dataset.failed = '';
     })
     .finally(() => {
@@ -196,7 +198,7 @@ async function pdfPreview(context: PreviewContext): Promise<string> {
   if (!start.includes('%PDF-')) throw new Error(FAILED);
   if (!navigator.pdfViewerEnabled) return "File added. This browser can't show PDFs on the page.";
   const frame = document.createElement('iframe');
-  frame.title = `Preview of ${file.name}`;
+  frame.title = `${msg('Preview of')} ${file.name}`;
   frame.src = `${localUrl(context, 'application/pdf')}#page=1&toolbar=0&navpanes=0&view=FitH`;
   host.append(frame);
   return 'PDF preview, starting at page 1.';
@@ -205,11 +207,11 @@ async function pdfPreview(context: PreviewContext): Promise<string> {
 async function imagePreview(context: PreviewContext): Promise<string> {
   const { file, host } = context;
   const image = new Image();
-  image.alt = `Preview of ${file.name}`;
+  image.alt = `${msg('Preview of')} ${file.name}`;
   image.src = localUrl(context, /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg');
   await image.decode().catch(() => {
     throw new Error(FAILED);
   });
   host.append(image);
-  return `Image, ${image.naturalWidth} × ${image.naturalHeight} pixels.`;
+  return `${msg('Image')}, ${image.naturalWidth} × ${image.naturalHeight} ${msg('pixels')}.`;
 }

@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Direction from '../../components/Direction.astro';
+import { news } from '../../data/news';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return news.map((guide, i) => ({
+    params: { slug: guide.slug },
+    props: { guide, next: news[(i+1) % news.length] },
+  }));
+}
+interface Props { guide: typeof news[number]; next: typeof news[number] }
+const { guide, next } = Astro.props;
+const { title, summary, updated, product, sections, topic, href } = guide;
+const image = guide.image;
+const data = {
+  '@context': 'https://schema.org', '@type': 'Article', inLanguage: 'en',
+  headline: title, description: summary, image: new URL(image.src, Astro.site).href,
+  author: { '@type': 'Organization', name: site.brand, url: Astro.site!.href },
+  dateModified: updated, mainEntityOfPage: new URL(href, Astro.site).href,
+};
+---
+<Base title={title} description={summary} jsonLd={[data]} shareImage={image.src}>
+  <article class="wrap">
+    <a class="underlink back" href="/news/">News <Direction /></a>
+    <header>
+      <h1>{title}</h1>
+      <div class="byline"><span>{topic}</span><span>{site.brand}</span><time datetime={updated}>{updated}</time></div>
+    </header>
+    <div class="story">
+      <aside>
+        <img src={image.src} srcset={image.srcset} sizes="(max-width:800px) 92vw, 36vw"
+          alt={image.alt} width={image.width} height={image.height} />
+        <p>Related product</p>
+        <a class="underlink" href={'/what-we-make/#' + product.id}>{product.name} <Direction diagonal /></a>
+      </aside>
+      <div>
+        <p class="lede">{summary}</p>
+        {sections.map(section => <section><h2>{section.heading}</h2><p>{section.body}</p></section>)}
+        <a class="btn btn-primary" href={'/contact/?type=' + product.id}>Send your drawing for a quote <Direction diagonal /></a>
+      </div>
+    </div>
+    {next !== guide && <a class="next" href={next.href}><span>Read next</span><h2>{next.title}</h2><Direction diagonal /></a>}
+  </article>
+</Base>
+<style>
+  article { padding-block:clamp(24px,3vw,52px) clamp(72px,8vw,150px); }
+  .back { flex-direction:row-reverse; }
+  .back :global(svg) { rotate:180deg; }
+  header { border-bottom:1px solid var(--line); padding:clamp(30px,4vw,78px) 0; }
+  h1 { max-width:24ch; font-size:clamp(2.35rem,5.25vw,6rem); line-height:1.04; }
+  .byline { margin-top:26px; display:flex; gap:20px; color:var(--ink-2); font-size:.93rem; }
+  .story { display:grid; grid-template-columns:minmax(0, .82fr) minmax(0,1.18fr); align-items:start; gap:7vw; padding-block:clamp(35px,5vw,90px); }
+  aside { position:sticky; top:calc(var(--header-h) + 24px); }
+  img { border-radius:var(--curve); width:100%; }
+  aside p,.next span { font-size:.91rem; color:var(--ink-2); margin:1.4em 0 .4em; }
+  h2 { font-size:clamp(1.6rem,2.42vw,3.1rem); line-height:1.1; }
+  section { margin-top:2.35em; }
+  section p { margin-top:.8em; line-height:1.64; max-width:62ch; font-size:clamp(1.05rem,1.19vw,1.32rem); }
+  .btn { margin-top:2.3em; white-space:normal; }
+  .next { display:grid; gap:14px; grid-template-columns:1fr auto; border-top:1px solid var(--line); text-decoration:none; }
+  .next span { grid-column:1/-1; }
+  .next :global(svg) { width:2rem; }
+  @media(max-width:800px) { .story { grid-template-columns:1fr; gap:32px; } aside { position:static; } }
+</style>

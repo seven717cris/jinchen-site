@@ -1,0 +1,72 @@
+name: Publish reviewed news
+on:
+  schedule:
+    # Tuesday, Thursday and Saturday, 10:00 Asia/Shanghai.
+    - cron: '0 2 * * 2,4,6'
+
+permissions:
+  contents: read
+concurrency:
+  group: jinchen-news-production
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.ref == 'refs/heads/main' && vars.NEWS_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      pull-requests: read
+    outputs:
+      publish: ${{ steps.review.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: review
+        env:
+          NEWS_BASE_SHA: ${{ vars.NEWS_BASE_SHA }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/news-release.mjs
+
+  publish:
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
+    environment: jinchen-news-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://www.jinchenindustrial.com
+      PUBLIC_PREVIEW: 'false'
+      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run check
+      - run: npm run check:worker
+      - run: npm run test:scripts
+      - run: npm test
+      - run: npm run build
+      - run: node --test scripts/test-site.mjs
+      - name: Verify main has not changed during testing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Run the existing production checks and deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy

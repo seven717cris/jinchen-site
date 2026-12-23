@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import { localizedPages } from './scripts/localize.mjs';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 
@@ -19,6 +20,8 @@ const redirects = {
   '/thank-you': '/inquiry/sent/',
 };
 
+const localizedUrls = [];
+
 export default defineConfig({
   site,
   redirects,
@@ -34,7 +37,9 @@ export default defineConfig({
     },
   },
   integrations: [
+    localizedPages(site, localizedUrls),
     sitemap({
+      customPages: localizedUrls,
       filter: (page) => !page.includes('/thank-you/') && !page.includes('/inquiry/'),
     }),
   ],

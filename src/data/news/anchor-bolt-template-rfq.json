@@ -1,0 +1,21 @@
+{
+  "part": "anchor-bolt-cages",
+  "topic": "Ordering",
+  "updated": "2026-12-23",
+  "title": "What should a quote for anchor bolt cages include?",
+  "summary": "A foundation drawing can show the bolt pattern without saying who supplies the templates. Separate the cage, template and loose hardware before comparing quotes.",
+  "sections": [
+    {
+      "heading": "Count cages and templates separately",
+      "body": "Start with the foundation schedule. Give each cage type a reference and a quantity in complete sets. List the templates on a separate line, even when the same drawing shows both. Say whether a template is supplied with each set, shared across sets or supplied by the buyer."
+    },
+    {
+      "heading": "Match each item to a drawing",
+      "body": "Point to the view that gives the bolt count, bolt circle, thread size and projection. Identify the plate thickness and hole pattern on the template drawing. If the views disagree, flag the difference and ask which revision to use."
+    },
+    {
+      "heading": "Make the scope easy to check",
+      "body": "A useful line in your request might read “Cage A, drawing AC-A, revision B, complete sets. Quote the upper template separately. Show nuts and washers as included or excluded.” Replace the sample references with yours and add both quantities."
+    }
+  ]
+}
