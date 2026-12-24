@@ -1,0 +1,160 @@
+---
+/** The drawing and the steel share the same projection, including every bolt and rib. */
+const initial = 68;
+---
+<figure class="study" data-study style={`--cut: ${initial}%`}>
+  <div class="stage">
+    <div class="layers">
+      <img class="drawing" src="/images/column/column.svg" width="1200" height="1020" alt="" aria-hidden="true"
+        data-kind="drawing" fetchpriority="high" />
+      <img class="steel" src="/images/column/column-1000.webp"
+        srcset="/images/column/column-640.webp 640w, /images/column/column-1000.webp 1000w, /images/column/column-1600.webp 1600w"
+        sizes="(max-width: 759px) 100vw, 56vw" width="1600" height="1360"
+        alt="Illustrated column base plate with welded stiffeners, an H-section and anchor bolts" data-kind="render"
+        fetchpriority="high" loading="eager" />
+      <input type="range" min="0" max="100" value={initial} aria-label="Compare the drawing and the steel column base plate"
+        aria-describedby="study-description" />
+      <span class="cut" aria-hidden="true">
+        <span class="grip">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55">
+            <path d="M8.5 6.5 3 12l5.5 5.5"/><path d="M15.5 6.5 21 12l-5.5 5.5" />
+          </svg>
+        </span>
+      </span>
+    </div>
+  </div>
+  <figcaption id="study-description" class="sr-only">Drag or use the arrow keys to compare the column base plate with the drawing. Illustration, not to scale.</figcaption>
+</figure>
+
+<script>
+  const study = document.querySelector<HTMLElement>('[data-study]');
+  const range = study?.querySelector('input');
+  if (study && range) {
+    const sync = () => {
+      const value = range.valueAsNumber;
+      study.style.setProperty('--cut', value + '%');
+      range.setAttribute('aria-valuetext', value + '% ' + (study.dataset.steel || 'steel') + ', ' +
+        (100 - value) + '% ' + (study.dataset.drawing || 'drawing'));
+    };
+    const interrupt = () => study.classList.remove('intro');
+    range.addEventListener('input', () => { interrupt(); sync(); });
+    range.addEventListener('pointerdown', interrupt);
+    range.addEventListener('focus', interrupt);
+    study.addEventListener('animationend', (e) => {
+      if (e.target === study.querySelector('.cut')) interrupt();
+    });
+    sync();
+    study.classList.add('ready', 'intro');
+  }
+</script>
+
+<style>
+  .study {
+    position: absolute;
+    width: min(55.5%, 106svh);
+    top: 47%;
+    left: 69.5%;
+    transform: translate(-50%, -50%);
+    user-select: none;
+    margin: 0;
+  }
+  .stage { position: relative; aspect-ratio: 1200 / 1020; }
+  .layers, .layers img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .layers img { pointer-events: none; }
+  .steel {
+    mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent),
+      linear-gradient(black 0%, black 91%, transparent);
+    mask-composite: intersect;
+  }
+  .drawing {
+    clip-path: inset(0 0 0 var(--cut));
+    filter: brightness(0) invert(1);
+  }
+  .ready .steel { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+  .study:not(.ready) :is(.drawing, input, .cut) { visibility: hidden; }
+  .layers input {
+    --handle: 48px;
+    appearance: none;
+    position: absolute;
+    inset: 7% auto auto calc(var(--handle) * -.5);
+    width: calc(100% + var(--handle));
+    height: 87%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 1;
+    touch-action: pan-y;
+  }
+  .layers input::-webkit-slider-thumb {
+    appearance: none; width: var(--handle); height: var(--handle); border: 0;
+  }
+  .layers input::-moz-range-thumb { width: var(--handle); height: var(--handle); border: 0; }
+  .cut {
+    position: absolute;
+    top: 5%;
+    bottom: 5%;
+    left: 0;
+    width: 100%;
+    transform: translate3d(var(--cut),0,0);
+    pointer-events: none;
+  }
+  .cut::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -.75px;
+    width: 1.5px;
+    background: linear-gradient(transparent,white 8% 92%,transparent);
+  }
+  .grip {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    translate: -50% -50%;
+    width: clamp(46px,3.9vw,72px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #12161d;
+    background: white;
+    transition: scale var(--icon-ease);
+  }
+  input:focus-visible + .cut .grip { outline: 3px solid var(--grip-ring, white); outline-offset: 4px; }
+  input:is(:hover,:focus-visible) + .cut .grip { scale: var(--icon-hover); }
+  input:active + .cut .grip { scale: .93; }
+  /* Keep the two image clips and the handle in sync without animating an
+     inherited custom property or laying out the handle on every frame. */
+  @keyframes slide-grip {
+    0%, 10% { transform: translate3d(12%,0,0); }
+    78% { transform: translate3d(77%,0,0); }
+    100% { transform: translate3d(68%,0,0); }
+  }
+  @keyframes show-steel {
+    0%, 10% { clip-path: inset(0 88% 0 0); }
+    78% { clip-path: inset(0 23% 0 0); }
+    100% { clip-path: inset(0 32% 0 0); }
+  }
+  @keyframes hide-drawing {
+    0%, 10% { clip-path: inset(0 0 0 12%); }
+    78% { clip-path: inset(0 0 0 77%); }
+    100% { clip-path: inset(0 0 0 68%); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro :is(.cut,.steel,.drawing) {
+      animation-duration: 1.85s;
+      animation-timing-function: cubic-bezier(.53,0,.16,1);
+      animation-fill-mode: backwards;
+    }
+    .intro .cut { animation-name: slide-grip; }
+    .intro .steel { animation-name: show-steel; }
+    .intro .drawing { animation-name: hide-drawing; }
+  }
+  @media(max-width: 759px) and (orientation:portrait) {
+    .study { width:min(97vw,64svh); left:50%; top: 42.5%; }
+    .layers input { --handle: 24px; }
+    .grip { width: 42px; }
+    .cut::before { width: 1px; left: -.5px; }
+  }
+</style>

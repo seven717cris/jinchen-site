@@ -1,0 +1,21 @@
+{
+  "part": "base-embedded-plates",
+  "topic": "Drawings",
+  "updated": "2026-12-23",
+  "title": "Does your base plate drawing call for a loose plate or a welded assembly?",
+  "summary": "A plate outline and hole pattern describe only part of a welded base. Make clear where the supplier’s work ends so every quote covers the same parts.",
+  "sections": [
+    {
+      "heading": "Check the assembly view",
+      "body": "Compare the plate detail with the assembly drawing. Look for studs, stiffeners or a short section shown only in the assembly. Mark each item as supplied loose, welded to the plate or supplied by others."
+    },
+    {
+      "heading": "Separate similar plates",
+      "body": "Use a separate row for each combination of thickness, hole pattern and welded attachments. Include a reference edge for hole positions and a view showing the side that receives the attachments."
+    },
+    {
+      "heading": "Name the unit in the price request",
+      "body": "Ask for a price per loose plate or per complete welded assembly. Add the finish and quantity beside that unit. If you want to compare both options, request separate prices against the same drawing revision."
+    }
+  ]
+}

@@ -1,143 +1,177 @@
 ---
 import { home } from '../data/site';
-
-const rows = [
-  { words: home.band, outline: false },
-  {
-    words: [
-      'Made to order',
-      'Quoted per size',
-      'Free samples, shipping included',
-      'Five inspection points',
-      'Galvanized steel stillages (post pallets)',
-      'Export documents prepared',
-    ],
-    outline: true,
-  },
+const commitments = [
+  'Made to order',
+  'Quoted per size',
+  'Free samples, shipping included',
+  'Five inspection points',
+  'Galvanized steel stillages (post pallets)',
+  'Export documents prepared',
 ];
 ---
-
-<section class="band" aria-label="What we do">
-  {
-    rows.map((row, i) => (
-      <div class:list={['row', { outline: row.outline, reverse: i % 2 === 1 }]}>
-        <ul class="track">
-          {row.words.map((w) => (
-            <li>{w}</li>
-          ))}
-        </ul>
-        <ul class="track" aria-hidden="true">
-          {row.words.map((w) => (
-            <li>{w}</li>
-          ))}
-        </ul>
-      </div>
-    ))
-  }
-  <button class="motion" type="button" aria-pressed="false" data-motion-toggle>Pause motion</button>
-</section>
-
+<div class="band" id="process-band" role="region" aria-label="What we do" data-band>
+  {[home.band, commitments].map((items) => (
+    <div class="lane">
+      <ul>{items.map(item => <li>{item}</li>)}</ul>
+    </div>
+  ))}
+</div>
 <script>
-  const root = document.documentElement;
-  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]');
-  const sync = () => {
-    const paused = root.dataset.motion === 'paused';
-    toggles.forEach((t) => {
-      t.setAttribute('aria-pressed', String(paused));
-      t.textContent = paused ? 'Play motion' : 'Pause motion';
-    });
-  };
-  toggles.forEach((t) =>
-    t.addEventListener('click', () => {
-      const paused = root.dataset.motion !== 'paused';
-      if (paused) root.dataset.motion = 'paused';
-      else delete root.dataset.motion;
-      try {
-        localStorage.setItem('jc-motion', paused ? 'paused' : 'on');
-      } catch {}
-      sync();
-    }),
-  );
-  sync();
-</script>
+  import { reduce } from '../scripts/scroll';
 
+  function runBand(band: HTMLElement) {
+    const lanes = Array.from(band.querySelectorAll<HTMLElement>('.lane'));
+    const runs: Animation[] = [];
+    let visible = false;
+    let playing = false;
+    let needsLayout = true;
+    let frame = 0;
+    let rate = 1;
+    let lastY = 0;
+    let lastTime = 0;
+
+    function speed(value: number) {
+      rate = value;
+      // Changing the rate keeps the phase intact, including at the join.
+      for (const run of runs) run.updatePlaybackRate(value);
+    }
+
+    function easeSpeed(now: number) {
+      const dt = Math.max(1, Math.min(72, now - lastTime));
+      const y = scrollY;
+      const velocity = Math.abs(y - lastY) / dt;
+      lastY = y;
+      lastTime = now;
+      const desired = 1 + Math.min(4.5, velocity * 2.35);
+      const response = desired > rate ? 78 : 315;
+      const next = rate + (desired - rate) * (1 - Math.exp(-dt / response));
+      if (next < 1.012 && desired === 1) {
+        speed(1);
+        frame = 0;
+        return;
+      }
+      speed(next);
+      frame = requestAnimationFrame(easeSpeed);
+    }
+
+    function onScroll() {
+      if (frame) return;
+      lastTime = performance.now() - 16;
+      frame = requestAnimationFrame(easeSpeed);
+    }
+
+    function updatePlayback() {
+      const active = visible && !document.hidden && !reduce.matches;
+      if (active && needsLayout) layout();
+      if (active === playing) return;
+      playing = active;
+      if (playing) {
+        lastY = scrollY;
+        for (const run of runs) run.play();
+        window.addEventListener('scroll', onScroll, { passive: true });
+      } else {
+        window.removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        speed(1);
+        for (const run of runs) run.pause();
+      }
+    }
+
+    function layout() {
+      needsLayout = false;
+      const width = band.clientWidth;
+      const baseline = Math.max(34, Math.min(62, width * .038));
+      const lengths = lanes.map(lane => lane.children[0].getBoundingClientRect().width);
+      lanes.forEach((lane, i) => {
+        const before = runs[i];
+        const phase = before?.effect?.getComputedTiming().progress ?? 0;
+        before?.cancel();
+        while (lane.children.length > 1) lane.lastElementChild!.remove();
+        const span = lengths[i];
+        if (!span) return;
+
+        // Only one readable list per lane. The extra cycles fill the viewport
+        // even on a wide monitor and are excluded from accessibility navigation.
+        for (let n = 0; n < Math.ceil(width / span); n++) {
+          const copy = lane.children[0].cloneNode(true) as HTMLElement;
+          copy.setAttribute('aria-hidden', 'true');
+          copy.inert = true;
+          lane.append(copy);
+        }
+        const duration = span / (i ? baseline * .66 : baseline) * 1000;
+        const run = lane.animate(
+          [{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(' + -span + 'px,0,0)' }],
+          { duration, iterations: Infinity, direction: i ? 'reverse' : 'normal', easing: 'linear' },
+        );
+        run.currentTime = (i ? 1 - phase : phase) * duration;
+        run.playbackRate = rate;
+        runs[i] = run;
+      });
+    }
+
+    function syncMotion() {
+      // Reserve single-line tracks now. Wait for the band to approach the
+      // viewport before measuring the text, duplicating lists or animating.
+      band.classList.toggle('flow', !reduce.matches);
+      needsLayout = true;
+      if (reduce.matches) {
+        for (const run of runs) run.cancel();
+        runs.length = 0;
+        for (const lane of lanes) {
+          while (lane.children.length > 1) lane.lastElementChild!.remove();
+        }
+      }
+      updatePlayback();
+    }
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }, { rootMargin: '100px' });
+    visibility.observe(band);
+    const resize = new ResizeObserver(() => {
+      needsLayout = true;
+      updatePlayback();
+    });
+    resize.observe(band);
+    for (const lane of lanes) resize.observe(lane.children[0]);
+    reduce.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', updatePlayback);
+    syncMotion();
+  }
+
+  if ('IntersectionObserver' in window && 'ResizeObserver' in window && 'animate' in Element.prototype) {
+    document.querySelectorAll<HTMLElement>('[data-band]').forEach(runBand);
+  }
+</script>
 <style>
-  .band {
-    position: relative;
-    overflow: hidden;
-    padding-block: clamp(22px, 3vw, 40px) clamp(52px, 5vw, 64px);
-    background: var(--band);
-    color: var(--on-band);
+  .band { overflow: hidden; overflow: clip; padding-block: clamp(42px,6vw,94px); }
+  .lane { font-size: clamp(1.72rem,4.9vw,6rem); }
+  .lane + .lane {
+    margin-top: .8em;
+    color: var(--fg-2);
+    font-size: clamp(1.02rem,1.95vw,2.4rem);
   }
-  .row {
-    display: flex;
-    width: max-content;
-  }
-  .track {
-    display: flex;
-    flex: none;
-    margin: 0;
-    padding: 0;
+  ul {
     list-style: none;
-    animation: band-slide 48s linear infinite;
-  }
-  .reverse .track {
-    animation-direction: reverse;
-    animation-duration: 56s;
-  }
-  :global(html[data-motion='paused']) .track {
-    animation-play-state: paused;
-  }
-  li {
+    margin: 0;
     display: flex;
+    padding: 0;
     align-items: center;
-    padding-right: 0.5em;
-    font-size: clamp(2.5rem, 6.6vw, 6.2rem);
-    font-stretch: 70%;
-    font-weight: 720;
-    line-height: 1.12;
-    white-space: nowrap;
+    text-align: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-weight: 470;
+    letter-spacing: -.05em;
+    line-height: 1.06;
   }
-  /* A small ring between words, like a punched hole. */
-  li::after {
-    content: '';
-    width: 0.26em;
-    height: 0.26em;
-    margin-left: 0.5em;
-    border: 0.055em solid var(--on-band);
-    border-radius: 50%;
-    opacity: 0.7;
-  }
-  .outline li {
-    color: transparent;
-    -webkit-text-stroke: 1.2px var(--on-band);
-  }
-  .motion {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 14px;
-    min-height: 32px;
-    padding: 0 10px;
-    border: 1px solid color-mix(in srgb, var(--on-band) 45%, transparent);
-    border-radius: 2px;
-    background: none;
-    color: var(--on-band);
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-  .motion:focus-visible {
-    outline-color: var(--on-band);
-  }
-  /* Nothing moves under reduced motion, so the button would do nothing. */
-  @media (prefers-reduced-motion: reduce) {
-    .motion {
-      display: none;
-    }
-  }
-  @keyframes band-slide {
-    to {
-      transform: translateX(-100%);
-    }
-  }
+  .lane + .lane ul { letter-spacing: -.03em; }
+  li { display: flex; align-items: center; }
+  .flow .lane { display: flex; width: max-content; }
+  .flow ul { flex: none; width: max-content; flex-wrap: nowrap; }
+  .flow li::before { content: ''; width:.19em; height:.19em; background:currentColor; border-radius:50%; margin:0 .65em; }
+  .band:not(.flow) { padding-inline: var(--gutter); }
+  .band:not(.flow) ul { gap: 10px 18px; font-size:clamp(1.1rem,2vw,2rem); }
+  .band:not(.flow) .lane + .lane ul { font-size:1rem; }
 </style>

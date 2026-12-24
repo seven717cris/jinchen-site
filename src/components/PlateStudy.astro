@@ -1,0 +1,42 @@
+---
+/** Five instances of the original plate. Axial separation follows the scroll position. */
+---
+<div class="plates" data-plates aria-hidden="true">
+  {[-2,-1,0,1,2].map((shift,i) => (
+    <div style={`--step:${shift};--pause:${i * 65}ms`}>
+      <img src="/images/studio/single.webp" width="760" height="760" decoding="async" data-kind="render" fetchpriority="high" alt="" />
+    </div>
+  ))}
+</div>
+<script>
+  import { reduce, smooth, track } from '../scripts/scroll';
+  const stack = document.querySelector<HTMLElement>('[data-plates]')!;
+  track(stack, box => {
+    const span = Math.max(1,box.height * 1.25);
+    const amount = reduce.matches ? 0 : smooth((stack.offsetTop - box.top) / span);
+    stack.style.setProperty('--spacing', String(amount));
+  });
+</script>
+<style>
+  .plates {
+    width: min(42vw,45svh,570px);
+    aspect-ratio:1;
+    margin: clamp(.5rem,1vw,1.75rem) auto;
+    position: relative;
+    pointer-events:none;
+    --spacing: 0;
+  }
+  .plates div {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(calc(var(--step) * (13% + 18% * var(--spacing))),calc(var(--step) * (2.36% + 3.26% * var(--spacing))),0);
+  }
+  .plates img { width:100%; filter: drop-shadow(-3px -1px 4px #0c121a32); }
+  @keyframes arrange {
+    from { opacity:0; transform:translate3d(65%,11%,0); }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .plates img { animation: arrange 1s var(--pause) var(--ease) backwards; }
+  }
+  @media(max-width:660px) { .plates { width: 54vw; margin: 7vw auto; } }
+</style>

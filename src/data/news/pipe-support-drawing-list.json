@@ -1,0 +1,21 @@
+{
+  "part": "pipe-supports-racks",
+  "topic": "Drawings",
+  "updated": "2026-12-23",
+  "title": "How do you match pipe support numbers to fabrication drawings?",
+  "summary": "Several support locations can share one fabrication drawing. A simple cross-reference keeps repeated frames in the count and obsolete revisions out of the quote.",
+  "sections": [
+    {
+      "heading": "Start with the location marks",
+      "body": "Use one row per support mark. Add the drawing number, revision, quantity, finish and any separate base detail. Keep the location mark even when several rows refer to the same frame."
+    },
+    {
+      "heading": "Group only identical parts",
+      "body": "Suppose supports P-A and P-B both reference drawing F, revision C. Check the base details before adding their quantities. A different fixing pattern needs its own line, even if the frame looks the same in elevation."
+    },
+    {
+      "heading": "Reconcile the totals",
+      "body": "Group the rows by drawing, revision and base detail. Compare each group total with the purchase list. Send both the grouped totals and the original cross-reference so the supplier can trace a question back to a specific mark."
+    }
+  ]
+}

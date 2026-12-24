@@ -1,0 +1,43 @@
+/* Translations can be longer than the original English labels. */
+html:not([lang=en]) :is(h1,h2,h3,.underlink,.wide-link,.menu-link,.btn,td,th,.legal,.col,.meta) {
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+html:not([lang=en]) :is(.btn,.wide-link,.underlink,.menu-link) { min-width:0; }
+html:not([lang=en]) .site-footer .top > * { min-width:0; overflow-wrap:anywhere; }
+html:not([lang=en]) .home-hero h1 {
+  font-size:min(4.4vw,8.5svh);
+  max-width:54%;
+  line-height:1.05;
+}
+html:not([lang=en]) .hero-rail { max-width:38%; line-height:1.25; }
+html:not([lang=en]) .hero-rail a { white-space:normal; }
+html:not([lang=en]) .part .box h3 { font-size:clamp(1rem,5.7cqw,2.2rem); }
+html:not([lang=en]) #anchor-heading { font-size:calc(var(--title-size) * .63); line-height:1.04; }
+html:not([lang=en]) .assembly-info { gap:16px; line-height:1.2; }
+html:not([lang=en]) .menu-link { font-size:clamp(1.65rem,min(4.4vw,6.4svh),4.7rem); text-align:right; }
+html:not([lang=en]) .assembly-info a { text-align:right; }
+html:not([lang=en]) .header-quote { line-height:1.1; }
+html:not([lang=en]) .drawing-cta h2 { font-size:clamp(2.3rem,5.2vw,6.3rem); }
+html:not([lang=en]) .order-layout > * { min-width:0; }
+html:not([lang=en]) :is(.policy,.machine,.quote-message,.type-links) { overflow-wrap:anywhere; }
+html:is([lang=hi],[lang=ja],[lang=ko],[lang=vi]) :is(h1,h2,h3,.menu-link,.lane ul) { letter-spacing:normal; line-height:1.24; }
+html[lang=hi] .home-hero h1 { line-height:1.3; }
+@media(max-width:960px) {
+  html:not([lang=en]) .header-quote .desktop-quote { display:none; }
+  html:not([lang=en]) .header-quote .phone-quote { display:inline; }
+}
+@media(max-width:759px) and (orientation:portrait) {
+  html:not([lang=en]) .home-hero h1 { font-size:min(7.6vw,5svh); max-width:90%; bottom:max(14%,110px); }
+  html:not([lang=en]) .hero-rail { max-width:none; }
+}
+@media(max-width:480px) {
+  html:not([lang=en]) .header-quote { font-size:.77rem; }
+  html:not([lang=en]) .header-quote .phone-quote { font-size:inherit; }
+  html:not([lang=en]) .header-quote .direction { display:none; }
+  html:not([lang=en]) .site-header { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); padding-inline:14px; }
+  html:not([lang=en]) .wordmark svg { width:80px; }
+  html:not([lang=en]) .assembly-info { font-size:.78rem; }
+  html:not([lang=en]) .hero-rail a { max-width:49%; }
+  html:not([lang=en]) .site-header > a { overflow-wrap:normal; }
+}

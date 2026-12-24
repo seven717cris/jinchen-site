@@ -13,10 +13,12 @@ import { otherPartType, partTypes, site } from '../data/site';
  * nothing can be sent with or without JavaScript.
  */
 const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPartType];
+const turnstileSiteKey = site.preview ? null : site.turnstileSiteKey;
 ---
 
 <form
   class="inquiry"
+  data-sent="/inquiry/sent/"
   action={site.preview ? undefined : site.inquiryEndpoint}
   method="post"
   enctype="multipart/form-data"
@@ -133,9 +135,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   </div>
 
   {
-    site.turnstileSiteKey && (
+    turnstileSiteKey && (
       <div class="field">
-        <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} />
+        <div class="cf-turnstile" data-sitekey={turnstileSiteKey} />
         <p class="error" id="e-turnstile" aria-live="assertive" data-live></p>
       </div>
     )
@@ -160,15 +162,23 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 </form>
 
 {
-  site.turnstileSiteKey && (
+  turnstileSiteKey && (
     <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
   )
 }
 
 <script>
+  import { msg, translated } from '../scripts/messages';
   type FieldErrors = Record<string, string>;
 
-  // A form without an action is the preview demo: leave it alone.
+  // Product links also work in a non-submitting preview.
+  const select = document.querySelector<HTMLSelectElement>('form.inquiry select[name="products"]');
+  const wanted = new URLSearchParams(location.search).get('type');
+  if (select && wanted && Array.from(select.options).some((o) => o.value === wanted)) {
+    select.value = wanted;
+  }
+
+  // Attach submission handlers only to the live form.
   const form = document.querySelector<HTMLFormElement>('form.inquiry[action]');
   if (form) {
     const status = form.querySelector<HTMLElement>('.status')!;
@@ -176,13 +186,6 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     const fallbackEmail = form.dataset.fallbackEmail || '';
     // Field errors are shown in place by this script; without it, the browser checks the fields.
     form.noValidate = true;
-
-    // Pre-select the part type the visitor came from (?type=<id>).
-    const select = form.querySelector<HTMLSelectElement>('select[name="products"]');
-    const wanted = new URLSearchParams(location.search).get('type');
-    if (select && wanted && Array.from(select.options).some((o) => o.value === wanted)) {
-      select.value = wanted;
-    }
 
     const showErrors = (errors: FieldErrors) => {
       form.querySelectorAll<HTMLElement>('.error').forEach((el) => {
@@ -195,7 +198,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       for (const [field, message] of Object.entries(errors)) {
         const el = form.querySelector<HTMLElement>(`#e-${field}`);
         if (el) {
-          el.textContent = message;
+          el.textContent = msg(message);
           el.hidden = false;
         }
         const input = form.querySelector<HTMLElement>(`[name="${field}"]`);
@@ -253,7 +256,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     // when the inquiry then fails, so every send that doesn't succeed gets a new one.
     const challenge = form.querySelector('.cf-turnstile');
     const orEmail = fallbackEmail ? `, or email ${fallbackEmail}` : '';
-    const retryCheck = `If the check doesn't appear or won't start, reload the page${orEmail}.`;
+    const retryCheck = translated ? msg('Reload the page or email') + ' ' + fallbackEmail : `If the check doesn't appear or won't start, reload the page${orEmail}.`;
     const resetChallenge = () => {
       // A missing or broken widget can leave its used response in the form.
       const response = form.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
@@ -263,7 +266,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       } catch {
         // Keep the original submission error visible if the widget has stopped working.
         const error = form.querySelector<HTMLElement>('#e-turnstile');
-        if (error) error.textContent = `The spam check couldn't restart. Reload the page${orEmail}.`;
+        if (error) error.textContent = translated ? retryCheck : `The spam check couldn't restart. Reload the page${orEmail}.`;
       }
     };
 
@@ -276,7 +279,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       const errors = validate(data);
       if (Object.keys(errors).length) {
         showErrors(errors);
-        status.textContent = 'Check the highlighted fields.';
+        status.textContent = msg('Check the highlighted fields.');
         return;
       }
       // Don't upload drawings the Worker would refuse for a missing token.
@@ -284,7 +287,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
         const message = (window as any).turnstile
           ? 'Complete the spam check and try again.'
           : "The spam check hasn't loaded. Wait a moment and try again.";
-        showErrors({ turnstile: `${message} ${retryCheck}` });
+        showErrors({ turnstile: `${msg(message)} ${retryCheck}` });
         status.textContent = '';
         return;
       }
@@ -302,32 +305,39 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
 
       state = 'sending';
       button.disabled = true;
-      status.textContent = 'Sending…';
+      status.textContent = msg('Sending…');
       try {
         const res = await post(form.action, data, (share) => {
           if (files.length) {
-            status.textContent = share < 1 ? `Sending files… ${Math.floor(share * 100)}%` : 'Sending…';
+            status.textContent = share < 1 ? `${msg('Sending files…')} ${Math.floor(share * 100)}%` : msg('Sending…');
           }
         });
         const json = res.json;
         if (res.ok && json.ok) {
           state = 'sent';
-          status.textContent = 'Inquiry sent.';
-          location.assign('/inquiry/sent/');
+          status.textContent = msg('Inquiry sent.');
+          // Browser translation can change html[lang] without changing the site's routes.
+          location.assign(form.dataset.sent || '/inquiry/sent/');
           return;
         }
         if (res.status === 400 && json.error === 'validation' && json.fields) {
-          showErrors(json.fields);
-          status.textContent = 'Check the highlighted fields.';
+          const fields = json.fields as FieldErrors;
+          if (translated) {
+            for (const name of Object.keys(fields)) {
+              fields[name] = name === 'files' ? 'Check the file type, size and number of attachments.' : 'Please check this field.';
+            }
+          }
+          showErrors(fields);
+          status.textContent = msg('Check the highlighted fields.');
         } else if (res.status === 400 && json.error === 'turnstile') {
-          showErrors({ turnstile: `The spam check expired. Complete it again and retry. ${retryCheck}` });
+          showErrors({ turnstile: `${msg('The spam check expired. Complete it again and retry.')} ${retryCheck}` });
           status.textContent = '';
         } else if (res.status === 413) {
           showErrors({ files: 'Your files are too large to send. Remove one, then send again.' });
-          status.textContent = 'Check the highlighted fields.';
+          status.textContent = msg('Check the highlighted fields.');
         } else if (res.status === 429) {
           status.textContent = fallbackEmail
-            ? `Too many inquiries from this connection. Email ${fallbackEmail} instead.`
+            ? `${msg('Too many inquiries from this connection. Email')} ${fallbackEmail}${translated ? '' : ' instead.'}`
             : 'Too many inquiries from this connection. Try again in an hour.';
         } else {
           throw new Error(`HTTP ${res.status}`);
@@ -335,7 +345,7 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
       } catch {
         if (state === 'sent') return;
         status.textContent = fallbackEmail
-          ? `Your inquiry was not sent. Try again, or email ${fallbackEmail}.`
+          ? `${msg('Your inquiry was not sent. Try again, or email')} ${fallbackEmail}.`
           : 'Your inquiry was not sent. Check your connection and try again.';
       } finally {
         if (state !== 'sent') {
@@ -365,8 +375,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     min-width: 0;
   }
   label {
-    font-weight: 600;
-    font-stretch: 104%;
+    font-weight: 525;
+    font-stretch: 100%;
   }
   .opt {
     color: var(--fg-2);
@@ -378,10 +388,10 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
   select,
   textarea {
     width: 100%;
-    min-height: 48px;
-    padding: 11px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    min-height: 52px;
+    padding: 13px 15px;
+    border: 1px solid #858b95;
+    border-radius: 12px;
     background: var(--surface);
     color: var(--fg);
     font: inherit;
@@ -409,7 +419,8 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     font-weight: 550;
   }
   select {
-    max-width: 420px;
+    max-width: 100%;
+    cursor: pointer;
   }
   .check {
     display: flex;
@@ -418,7 +429,9 @@ const choices = [...partTypes.map((t) => ({ id: t.id, name: t.name })), otherPar
     font-weight: 450;
     cursor: pointer;
   }
+  .check:hover input { scale: var(--icon-hover); }
   .check input {
+    transition: scale var(--icon-ease);
     flex: none;
     width: 20px;
     height: 20px;

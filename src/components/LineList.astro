@@ -1,124 +1,140 @@
 ---
-/**
- * The kinds of parts we make, as a list of large rows. Each row links to its
- * part type on /what-we-make/ and shows a small copy of its picture with the
- * caption the rules require ("3D rendering — example design", or "not to
- * scale" for an illustration), so a rendering is never taken for a photo.
- */
-import ProductImage from './ProductImage.astro';
+import Direction from './Direction.astro';
 import { partTypes } from '../data/site';
+const covers = ['rail', 'tube', 'frame', 'ring', 'plate', 'weld'];
 ---
-
-<ul class="lines">
-  {
-    partTypes.map((t) => (
-      <li>
-        <a class="row" href={`/what-we-make/#${t.id}`}>
-          <span class="thumb">
-            <ProductImage
-              image={{ ...t.image, sizes: '(max-width: 640px) 92vw, 240px' }}
-              caption={t.caption}
-            />
-          </span>
-          <span class="text">
-            <span class="title">{t.name}</span>
-            <span class="summary">{t.text}</span>
-          </span>
-          <span class="meta" aria-hidden="true">
-            &rarr;
-          </span>
-        </a>
-      </li>
-    ))
-  }
+<ul class="parts">
+  {partTypes.map((part, index) => (
+    <li data-enter="product" style={`--delay:${index % 3 * 75}ms`}>
+      <a class="part" href={`/what-we-make/#${part.id}`} aria-labelledby={`name-${part.id}`}>
+        <div class="box">
+          <h3 id={`name-${part.id}`}>{part.name.split(' ').map((word,i) => [i ? ' ' : '', word.includes('-') ? <span class="hyphen">{word}</span> : word])}</h3>
+          <div class="display-art">
+            <img class="cover" src={`/images/studio/${covers[index]}.webp`} alt="" width="800" height="800" loading="lazy" decoding="async" data-kind="render"/>
+          </div>
+          <figure>
+            <img src={part.image.src} srcset={part.image.srcset}
+              sizes={part.image.srcset ? '(max-width:630px) 90vw, (max-width:960px) 45vw, 30vw' : undefined}
+              width={part.image.width} height={part.image.height} decoding="async" alt={part.image.alt}
+              data-kind={part.image.kind} loading="lazy" fetchpriority="low" />
+            {part.caption && <figcaption>{part.caption}</figcaption>}
+            {part.image.kind === 'drawing' && <figcaption>Illustration, not to scale</figcaption>}
+          </figure>
+          <span class="discover">View details <Direction /></span>
+        </div>
+        <p>{part.text}</p>
+      </a>
+    </li>
+  ))}
 </ul>
 
 <style>
-  .lines {
-    margin: 0;
-    padding: 0;
+  .parts {
     list-style: none;
-    border-top: 1px solid var(--rule);
-  }
-  .lines li {
-    border-bottom: 1px solid var(--rule);
-  }
-  .row {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr) auto;
-    gap: 6px clamp(24px, 3vw, 40px);
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: clamp(36px, 4vw, 72px) clamp(18px,1.65vw,36px);
+    padding: 0;
+    margin: 0;
+  }
+  .part { display: block; color: var(--ink); text-decoration: none; }
+  .box {
+    aspect-ratio: .90;
+    background: #f4f5f6;
+    position: relative;
+    border-radius: var(--curve);
+    overflow: hidden;
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  h3 {
+    position: absolute;
+    inset: 7.5% 6% auto;
+    text-align: center;
+    font-size: clamp(1.23rem, 7.18cqw, 2.85rem);
+    letter-spacing: -.032em;
+    line-height: 1.045;
+    font-weight: 485;
+    z-index: 2;
+    transition: transform .5s var(--ease);
+  }
+  .hyphen { white-space: nowrap; }
+  .display-art {
+    position: absolute;
+    inset: 25% 0 0;
+    overflow: hidden;
+  }
+  .cover {
+    width: 105%;
+    max-width: none;
+    margin-left: -2.5%;
+    height: auto;
+    transition: transform .85s var(--ease), opacity .58s;
+  }
+  .parts li:first-child .cover { width: 123%; margin-left: -12%; }
+  .parts li:nth-child(2) .cover { width: 112%; margin-left: 8%; transform: translate(4%,-6%); }
+  .parts li:nth-child(3) .cover { width: 108%; }
+  .parts li:nth-child(4) .cover { width: 94%; margin-left: 3%; }
+  figure {
+    margin: 0;
+    position: absolute;
+    inset: 27% 0 auto;
+    transform: translateY(10%) scale(1.06);
+    opacity: 0;
+    transition: opacity .46s, transform .65s var(--ease);
+  }
+  figure img { width: 100%; height: auto; }
+  figcaption {
+    position: absolute;
+    bottom: .65em;
+    inset-inline: 0;
+    text-align: center;
+    padding: 5px;
+    color: white;
+    font-size: clamp(.82rem, 3.55cqw, 1rem);
+    background: rgb(10 15 23 / 74%);
+  }
+  .discover {
+    position: absolute;
+    bottom: 0;
+    left: 8%;
+    width: 84%;
+    background: #fff;
+    border-radius: clamp(12px,1.22vw,23px) clamp(12px,1.22vw,23px) 0 0;
+    color: black;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    padding: clamp(20px, 2.4vw, 28px) 0;
-    color: var(--fg);
-    text-decoration: none;
-    transition: padding 0.3s var(--ease);
+    min-height: 16%;
+    padding: .6em 6%;
+    font-size: clamp(.97rem,4.9cqw,1.4rem);
+    font-weight: 510;
+    letter-spacing: -.025em;
+    transition: transform .54s var(--ease);
   }
-  .thumb :global(.frame figcaption) {
-    padding: 6px 10px;
-    font-size: 0.78rem;
-    line-height: 1.35;
+  .discover :global(svg) { width: 1.82em; stroke-width: 1.65; }
+  .part p {
+    font-size: clamp(1rem,1.15vw,1.25rem);
+    line-height: 1.41;
+    letter-spacing: -.015em;
+    margin: 1.12em .22em 0;
+    color: var(--ink-2);
+    transition: color .35s;
   }
-  .text {
-    display: grid;
-    gap: 10px;
+  .part:is(:hover,:focus-visible) p { color: var(--ink); }
+  .part:is(:hover,:focus-visible) h3 { transform: translateY(-.16em); }
+  @media (hover:hover) and (pointer:fine) and (min-width:631px) {
+    .part:not(:hover,:focus-visible) .discover { transform: translateY(102%); }
+    .part:is(:hover,:focus-visible) .cover { transform: scale(1.15) translateY(5%); opacity: 0; }
+    .part:is(:hover,:focus-visible) figure { opacity: 1; transform: none; transition-delay: .1s; }
   }
-  .title {
-    font-size: clamp(2rem, 4.4vw, 3.9rem);
-    text-wrap: balance;
-    font-stretch: 70%;
-    font-weight: 720;
-    line-height: 0.98;
-    letter-spacing: -0.01em;
-  }
-  .meta {
-    color: var(--fg-2);
-  }
-  .summary {
-    max-width: 60ch;
-    color: var(--fg-2);
-  }
-  .row:hover {
-    padding-left: 14px;
-  }
-  .row:hover .title {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.12em;
-  }
-  @media (hover: none), (pointer: coarse) {
-    .row:hover {
-      padding-left: 0;
-    }
-  }
-  /* Phones: the title on top, then a small picture beside the summary. */
-  @media (max-width: 640px) {
-    .row {
-      grid-template-columns: 132px minmax(0, 1fr) auto;
-      grid-template-areas:
-        'title title meta'
-        'thumb summary summary';
-      gap: 14px 16px;
-      align-items: start;
-    }
-    .text {
-      display: contents;
-    }
-    .title {
-      grid-area: title;
-    }
-    .meta {
-      grid-area: meta;
-      align-self: center;
-    }
-    .thumb {
-      grid-area: thumb;
-    }
-    .summary {
-      grid-area: summary;
-    }
-    .thumb :global(.frame figcaption) {
-      padding: 5px 7px;
-      font-size: 0.7rem;
-    }
+  @media (max-width:960px) { .parts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width:630px) {
+    .parts { grid-template-columns: repeat(6,86%); gap:14px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scroll-padding-inline:var(--gutter); margin-inline:calc(-1 * var(--gutter)); padding:5px var(--gutter) 26px; scrollbar-width:thin; scrollbar-color:#9d9fa3 #eff0f1; }
+    li { scroll-snap-align: start; }
+    h3 { font-size: clamp(1.15rem,7.28cqw,1.95rem); }
+    .box { aspect-ratio: .95; }
+    .part p { font-size:.97rem; }
+    .discover { min-height: 17%; }
   }
 </style>

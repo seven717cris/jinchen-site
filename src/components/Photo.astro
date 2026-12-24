@@ -44,11 +44,7 @@ const {
         decoding="async"
         data-kind={media.kind}
       />
-      {media.kind === 'render' ? (
-        <figcaption>{caption ? `3D rendering. ${caption}` : '3D rendering'}</figcaption>
-      ) : (
-        caption && <figcaption>{caption}</figcaption>
-      )}
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   ) : site.preview && shot ? (
     <div class:list={['photo-slot', className]} style={`--ratio: ${ratio}`}>

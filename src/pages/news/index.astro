@@ -1,0 +1,79 @@
+---
+import ProductImage from '../../components/ProductImage.astro';
+import Base from '../../layouts/Base.astro';
+import Direction from '../../components/Direction.astro';
+import { news, topics } from '../../data/news';
+const description = 'Buyer guides to steel fabrication drawings, part lists and requests for quotation.';
+---
+<Base title="News" description={description}>
+  <section class="news">
+    <div class="wrap">
+      <h1>News</h1>
+      <div class="layout">
+        <nav aria-label="News" hidden data-filter>
+          {topics.map((topic, index) => (
+            <button type="button" data-topic={topic} aria-pressed={index === 0} aria-controls="articles">
+              {topic}
+            </button>
+          ))}
+        </nav>
+        <ul id="articles">
+          {news.map(({ href, title, image, product, topic, updated }, i) => (
+            <li data-category={topic}>
+              <a href={href}>
+                <div class="image">
+                  <ProductImage image={{ ...image, sizes: '(max-width: 680px) 90vw, 36vw', alt: '' }}
+                    caption={product.caption} eager={i < 2} />
+                </div>
+                <div class="meta"><span>{topic}</span><time datetime={updated}>{updated}</time></div>
+                <h2>{title} <Direction diagonal /></h2>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-filter]')!;
+  const buttons = Array.from(nav.querySelectorAll('button'));
+  const cards = document.querySelectorAll<HTMLElement>('[data-category]');
+  nav.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      for (const card of cards) {
+        card.hidden = button.dataset.topic !== 'All' && card.dataset.category !== button.dataset.topic;
+      }
+    });
+  }
+</script>
+<style>
+  .news { padding: clamp(28px, 4.5vw, 82px) 0 clamp(80px, 10vw, 176px); background: #f3f4f5; }
+  h1 { margin: 0 0 clamp(32px,5.5vw,110px); }
+  .layout { display: grid; grid-template-columns: minmax(160px,22%) 1fr; gap: 5vw; align-items: start; }
+  nav { background: white; border-radius: var(--curve); padding: 1.12em; position: sticky; top: calc(var(--header-h) + 18px); }
+  nav[hidden] + ul { grid-column: 1/-1; }
+  button {
+    border: 0; width: 100%; font: inherit; font-size: clamp(1rem,1.38vw,1.5rem); cursor: pointer;
+    background: none; color: #585d65; padding: .5em .35em; display:flex; align-items:center; gap: .65em;
+  }
+  button::before { content: ''; display:block; width:.35em; height:.35em; border-radius: 50%; background:#d5d7db; }
+  button[aria-pressed=true], button:hover { color: #0b1784; }
+  button[aria-pressed=true]::before { background: currentColor; }
+  ul { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap: clamp(40px,5vw,90px) 2.5vw; }
+  a { display:block; text-decoration:none; color:var(--ink); }
+  .image { border-radius:var(--curve); overflow:hidden; background:#dfe3e7; }
+  .image :global(img) { width:100%; aspect-ratio:1.68; object-fit:cover; transition:transform .6s var(--ease); }
+  @media(prefers-reduced-motion:no-preference) { a:is(:hover,:focus-visible) :global(img) { transform:scale(1.045); } }
+  .meta { display:flex; justify-content:space-between; color:var(--ink-2); font-size:.84rem; margin:1.3em 0 .75em; }
+  h2 { font-size:clamp(1.36rem,2.06vw,2.65rem); line-height:1.14; letter-spacing:-.035em; }
+  h2 :global(svg) { display:inline-block; vertical-align:baseline; width:.78em; }
+  @media(max-width:900px) {
+    .layout { grid-template-columns: 1fr; gap:28px; }
+    nav:not([hidden]) { display:flex; width:fit-content; flex-wrap:wrap; padding:.35em .65em; position:static; gap:0 .7em; }
+    button { width:auto; min-height:44px; }
+  }
+  @media(max-width:680px) { ul { grid-template-columns: 1fr; } }
+</style>

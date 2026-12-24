@@ -166,7 +166,9 @@ def register(entries):
         {"id": key, **info, "usedBy": [n for n, p in PRODUCTS.items() if p.get("scene", {}).get("hdri") == key]}
         for key, info in HDRIS.items()
     ]
-    data = {"$comment": COMMENT, "renders": [by_id[n] for n in PRODUCTS if n in by_id], "backgrounds": backgrounds}
+    # A product refresh must retain the separately generated homepage studies.
+    order = [*PRODUCTS, *(n for n in by_id if n not in PRODUCTS)]
+    data = {"$comment": COMMENT, "renders": [by_id[n] for n in order if n in by_id], "backgrounds": backgrounds}
     REGISTER.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 

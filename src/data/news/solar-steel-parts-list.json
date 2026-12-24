@@ -1,0 +1,21 @@
+{
+  "part": "solar-ground-mount",
+  "topic": "Ordering",
+  "updated": "2026-12-23",
+  "title": "How do you prepare a steel parts list for a ground-mount solar project?",
+  "summary": "A site layout shows where the rows go. For a fabrication quote, turn each row type into a list of posts, rafters, braces and purlins with traceable quantities.",
+  "sections": [
+    {
+      "heading": "Separate the row types",
+      "body": "Give each layout a short reference. Keep end rows and any rows with different members separate. Link each type to its assembly drawing and revision so changes can be traced."
+    },
+    {
+      "heading": "Count by part mark",
+      "body": "For each member, record its mark, section, cut length, hole detail, finish and quantity per row. Multiply by the number of matching rows. List spare pieces separately so they are not multiplied again."
+    },
+    {
+      "heading": "Check what the price covers",
+      "body": "State which steel members belong in the quote. Identify panels and other items shown only for context. Compare the total for each mark with the latest drawing list before sending the request."
+    }
+  ]
+}
